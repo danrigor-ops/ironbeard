@@ -41,3 +41,7 @@ All seven Godot 4.7.2 headless suites passed: 176 assertions total. No first-tim
 ## Blacksteel forge fitting
 
 19 focused assertions cover v5 migration with salvage unspent, forge-only fitting, save rollback, one-time spending, no-op and invalid IDs, refit, cold reload, real keyboard tab/select/fit actions, and actual guard and dodge stamina math including caps and mutual exclusion. All ten Godot 4.7.2 headless suites passed (243 assertions). Three native 640×360 fixture renders cover locked, stock available, and fitted/refit states. No human balance test or release build was performed.
+
+## Hollow Mines Cable Gallery
+
+19 focused checks cover both routes, the live moving hauler, charge-to-wall collision, stamina behavior with each fitting, an uninterrupted stock-kit fight, pressure gating, the walkable shelter, rescue and route persistence, v6 migration and the follow-up at Ironhold. All eleven Godot 4.7.2 headless suites passed (262 assertions). Reviewed three native 640×360 fixture frames for charge warning, shutdown and rescue. No physical controller, first-time player or release validation.

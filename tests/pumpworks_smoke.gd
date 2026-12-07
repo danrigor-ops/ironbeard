@@ -38,6 +38,8 @@ func _initialize() -> void:
 	v4.erase("pump_bled")
 	v4.erase("blacksteel")
 	v4.erase("fitting")
+	v4.erase("crew_rescued")
+	v4.erase("crew_isolated")
 	v4.version = 4
 	v4.sentinel = true
 	v4.cache = true

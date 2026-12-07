@@ -24,6 +24,8 @@ func _initialize() -> void:
 	v3.erase("pump_bled")
 	v3.erase("blacksteel")
 	v3.erase("fitting")
+	v3.erase("crew_rescued")
+	v3.erase("crew_isolated")
 	v3.version = 3
 	v3.sentinel = true
 	v3.cache = true

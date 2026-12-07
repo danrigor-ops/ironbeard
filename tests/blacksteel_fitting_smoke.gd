@@ -36,6 +36,8 @@ func tap(code: Key) -> void:
 func run() -> void:
 	var v5 := fixture()
 	v5.erase("fitting")
+	v5.erase("crew_rescued")
+	v5.erase("crew_isolated")
 	v5.version = 5
 	write(v5)
 	var ex := Expedition.new(path)

@@ -1,5 +1,6 @@
 extends RefCounted
 const Route = preload("res://world/fallen_route.gd")
+const Cable = preload("res://world/mine_cable_gallery.gd")
 const Mine = preload("res://world/mine_pumpworks.gd")
 const Court = preload("res://world/gatekeeper_court.gd")
 const Landing = preload("res://world/lift_landing.gd")
@@ -19,6 +20,7 @@ var in_landing := false
 var gallery_return: Gallery
 var landing_return: Landing
 var court_return: Court
+var mine_return: Mine
 var note := ""
 var dirty := false
 
@@ -39,6 +41,7 @@ func _enter_barracks(practice: bool) -> void:
 	gallery_return = null
 	landing_return = null
 	court_return = null
+	mine_return = null
 	route = Route.new()
 	route.fighter = _make_fighter()
 	route.shortcut_open = ledger.data.shortcut
@@ -62,6 +65,7 @@ func enter_gallery() -> bool:
 	gallery_return = null
 	landing_return = null
 	court_return = null
+	mine_return = null
 	drill = false
 	at_forge = false
 	route = gallery
@@ -138,14 +142,48 @@ func _leave_mine(retry := false) -> void:
 	elif ledger.data.pump_bled:
 		route.status = "The first pump is depressurized."
 
+func _enter_cable(mine: Mine) -> void:
+	mine.cable_requested = false
+	mine_return = mine
+	var cable := Cable.new()
+	cable.fighter = mine.fighter
+	if ledger.data.crew_rescued:
+		cable.restore_crew(ledger.data.crew_isolated)
+	route = cable
+
+func _leave_cable(retry := false) -> void:
+	var cable := route as Cable
+	route = mine_return
+	mine_return = null
+	route.player = Mine.CABLE_DOOR
+	if retry and cable.fighter.hp <= 0:
+		var ready := _make_fighter()
+		route.fighter = ready
+		court_return.fighter = ready
+		landing_return.fighter = ready
+		gallery_return.fighter = ready
+	if ledger.data.crew_rescued:
+		route.status = "Mara and the lift crew are safe. Return to Ironhold."
+
 func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 	if at_forge:
 		return
 	route.step(heading,action,guard)
+	if route is Cable:
+		if route.claimed and ledger.capture_rescue((route as Cable).isolated):
+			dirty = true
+			save_pending()
+		if route.returned:
+			_leave_cable()
+		return
 	if route is Mine:
 		if ledger.capture_pump(route.shortcut_open,route.claimed):
 			dirty = true
 			save_pending()
+		var mine := route as Mine
+		if mine.cable_requested and ledger.data.pump_bled:
+			_enter_cable(mine)
+			return
 		if route.returned:
 			_leave_mine()
 		return
@@ -183,7 +221,9 @@ func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 			save_pending()
 			at_forge = true
 			if not dirty:
-				if ledger.data.blacksteel:
+				if ledger.data.crew_rescued:
+					note = "The smith: Mara came back with my punch. She says the machine can be saved, too." if ledger.data.crew_isolated else "The smith: The crew made it. Mara can help rig the lower lift."
+				elif ledger.data.blacksteel:
 					note = "The smith: Blacksteel. I can fit it for guard work or give your roll more room." if ledger.blacksteel_stock() == 1 else "The smith can refit your blacksteel without spending more."
 				elif ledger.data.shift_log:
 					note = "The smith: Sealed at third bell? Then this wasn't an accident."
@@ -214,6 +254,9 @@ func reset_or_drill() -> void:
 		if not dirty:
 			note = ""
 		_enter_barracks(true)
+	elif route is Cable:
+		save_pending()
+		_leave_cable(true)
 	elif route is Mine:
 		save_pending()
 		_leave_mine(true)

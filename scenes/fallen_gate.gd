@@ -1,5 +1,6 @@
 extends Node2D
 const Route = preload("res://world/fallen_route.gd")
+const Cable = preload("res://world/mine_cable_gallery.gd")
 const Mine = preload("res://world/mine_pumpworks.gd")
 const Court = preload("res://world/gatekeeper_court.gd")
 const Landing = preload("res://world/lift_landing.gd")
@@ -20,6 +21,7 @@ const RAIL = preload(art + "gate.png")
 const COFFER = preload(art + "chest.png")
 const OPEN_COFFER = preload(art + "chest_open.png")
 const TORCHES := [preload(art + "torch0.png"), preload(art + "torch1.png")]
+const HAULER = preload(art + "hauler.png")
 const SENTINEL = preload(art + "sentinel.png")
 const ARMOUR_ICON = preload("res://art/vendor/spritecook/armour.png")
 const BORIN = preload(art + "borin_motion.png")
@@ -98,7 +100,8 @@ func _draw() -> void:
 	var landing: bool = expedition.in_landing
 	var court := route as Court
 	var mine := route as Mine
-	var map: Array = Mine.MAP if mine != null else (Court.MAP if court != null else (Landing.MAP if landing else (Gallery.MAP if gallery else Route.TILES)))
+	var cable := route as Cable
+	var map: Array = Cable.MAP if cable != null else (Mine.MAP if mine != null else (Court.MAP if court != null else (Landing.MAP if landing else (Gallery.MAP if gallery else Route.TILES))))
 	for y in map.size():
 		for x in map[y].length():
 			var p := Vector2(x*32,y*32)
@@ -110,7 +113,7 @@ func _draw() -> void:
 				continue
 			if t == "#":
 				var wall_color := Color(0.65,0.61,0.60) if (x+y)%6 < 1 else Color(0.49,0.47,0.49)
-				draw_texture(WALL,p,wall_color if mine == null else wall_color * Color("#82adae"))
+				draw_texture(WALL,p,wall_color if mine == null and cable == null else wall_color * Color("#82adae"))
 			else:
 				draw_texture(FLOOR if y in [1,5,8] and (x+y)%3 != 2 else FLOOR_PLAIN,p,Color("#a99a9b") if court != null else (Color("#a29a8e") if landing else (Color("#8f9d9b") if gallery else Color(0.70,0.66,0.71))))
 			if t == "D":
@@ -133,13 +136,21 @@ func _draw() -> void:
 			if court != null and t == "D" and court.shortcut_open:
 				draw_texture(STEP_EXIT,p,Color("#cab895"))
 	var lamps := [Vector2(144,80),Vector2(144,224),Vector2(300,144),Vector2(396,144),Vector2(529,129)] if landing else ([Vector2(256,96),Vector2(431,56),Vector2(529,209),Vector2(592,132)] if gallery else TORCH_SPOTS)
-	if mine != null:
+	if cable != null:
+		lamps = [Vector2(112,112),Vector2(240,48),Vector2(398,111),Vector2(560,105),Vector2(575,205)]
+	elif mine != null:
 		lamps = [Vector2(112,205),Vector2(224,112),Vector2(400,106),Vector2(463,128),Vector2(528,197)]
 	elif court != null:
 		lamps = [Vector2(112,144),Vector2(304,144),Vector2(528,87),Vector2(592,207)]
 	for p in lamps:
 		torch_at(p)
-	if mine != null:
+	if cable != null:
+		draw_signal_latch(Cable.ISOLATOR,cable.isolated)
+		var shelter := Cable.CREW - Vector2(16,19)
+		draw_texture(OPEN_COFFER if cable.claimed else COFFER,shelter,Color("#97a99a"))
+		if not cable.claimed:
+			draw_circle(Cable.CREW-Vector2(0,12),9,Color(0.84,0.57,0.20,0.35))
+	elif mine != null:
 		draw_signal_latch(Mine.RELIEF,mine.shortcut_open)
 		draw_texture(OPEN_COFFER if mine.claimed else COFFER,Mine.COFFER-Vector2(16,19),Color("#99b8ad"))
 	elif landing:
@@ -157,7 +168,7 @@ func _draw() -> void:
 		draw_texture(OPEN_COFFER if route.claimed else COFFER,Route.CHEST-Vector2(16,19))
 	var player: Vector2 = route.player.round()
 	var enemy: Vector2 = route.enemy.round()
-	if route.foe_state == Route.Sentry.WINDUP and not gallery and court == null:
+	if route.foe_state == Route.Sentry.WINDUP and not gallery and court == null and cable == null:
 		var end := enemy + route.foe_direction * 58.0
 		draw_line(enemy,end.round(),Color("#8c4734"),6)
 		draw_line(enemy,end.round(),Color("#ffc778"),2 if clock%12 < 7 else 1)
@@ -167,14 +178,33 @@ func _draw() -> void:
 	if route.foe_state != Route.Sentry.DEAD and enemy.y >= player.y:
 		draw_foe(enemy)
 	if route.foe_state == Route.Sentry.DEAD and not landing and mine == null:
-		draw_texture_rect(SENTINEL,Rect2(enemy-Vector2(14,9),Vector2(28,12)),false,Color("#656071"))
+		draw_texture_rect(HAULER if cable != null else SENTINEL,Rect2(enemy-Vector2(14,9),Vector2(28,12)),false,Color("#656071"))
 	if route.foe_state == Route.Sentry.WINDUP:
 		if gallery:
 			draw_gallery_telegraph(enemy)
 		elif court != null:
 			draw_court_telegraph(court,enemy)
+		elif cable != null:
+			draw_cable_warning(cable,enemy)
 	draw_impact(enemy)
 	hud()
+
+func draw_cable_warning(cable: Cable, at: Vector2) -> void:
+	var fwd := cable.foe_direction
+	if cable.charging:
+		for i in range(3):
+			var p := at-fwd*float(12+6*i)+fwd.orthogonal()*float(i*3-3)
+			draw_rect(Rect2(p.round(),Vector2(4,2)),Color("#d9a878"))
+		return
+	var end := at
+	for i in range(1,Cable.CHARGE_TICKS+1):
+		var next := at + fwd*Cable.CHARGE_SPEED*i
+		if not cable.walkable(next):
+			break
+		end = next
+	draw_line(at,end.round(),Color("#523c32"),9,false)
+	draw_line(at,end.round(),Color("#eab285"),3,false)
+	draw_line((end+fwd.orthogonal()*10.0).round(),(end-fwd.orthogonal()*10.0).round(),Color("#eab285"),1,false)
 
 func draw_vent(mine: Mine, p: Vector2, cell: int) -> void:
 	var phase := mine.vent_phase()
@@ -312,8 +342,8 @@ func draw_foe(p: Vector2) -> void:
 		var boss_tone := Color("#b98d78") if shade == Color.WHITE else shade
 		draw_texture_rect(SENTINEL,Rect2(p-Vector2(64,105),Vector2(128,128)),false,boss_tone)
 		return
-	draw_texture_rect(SENTINEL,Rect2(p-Vector2(32,49),Vector2(64,64)),false,shade)
-	var max_hp := Gallery.WATCH_HP if expedition.in_gallery else 65
+	draw_texture_rect(HAULER if route is Cable else SENTINEL,Rect2(p-Vector2(32,49),Vector2(64,64)),false,shade)
+	var max_hp := Cable.MAX_HP if route is Cable else (Gallery.WATCH_HP if expedition.in_gallery else 65)
 	if route.foe_state == Route.Sentry.STAGGER or route.foe_hp < max_hp:
 		draw_rect(Rect2(p-Vector2(16,48),Vector2(32,3)),Color("#25171a"))
 		draw_rect(Rect2(p-Vector2(16,48),Vector2(roundi(32.0*route.foe_hp/float(max_hp)),3)),Color("#c16557"))
@@ -362,8 +392,8 @@ func hud() -> void:
 	# 320px playfield + 40px HUD, with a restrained objective header above the wall.
 	draw_rect(Rect2(0,0,640,26),Color("#17181e"))
 	draw_rect(Rect2(0,25,640,1),Color("#665350"))
-	var room_title := "PUMPWORKS" if route is Mine else ("GATE COURT" if route is Court else ("LIFT LANDING" if expedition.in_landing else ("SIGNAL GALLERY" if expedition.in_gallery else "COURIER BARRACKS")))
-	draw_string(font,Vector2(14,19),("HOLLOW MINES  /  " if route is Mine else "FALLEN GATE  /  ")+room_title,HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("#e4c8a3"))
+	var room_title := "CABLE GALLERY" if route is Cable else ("PUMPWORKS" if route is Mine else ("GATE COURT" if route is Court else ("LIFT LANDING" if expedition.in_landing else ("SIGNAL GALLERY" if expedition.in_gallery else "COURIER BARRACKS"))))
+	draw_string(font,Vector2(14,19),("HOLLOW MINES  /  " if route is Mine or route is Cable else "FALLEN GATE  /  ")+room_title,HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("#e4c8a3"))
 	if route is Court and route.foe_hp > 0:
 		draw_string(font,Vector2(268,13),"THE GATEKEEPER",HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color("#d9a686"))
 		draw_rect(Rect2(268,16,108,4),Color("#372826"))
@@ -380,5 +410,5 @@ func hud() -> void:
 	if route.returned or route.fighter.hp <= 0:
 		draw_rect(Rect2(145,126,350,97),Color(0.10,0.10,0.14,0.96))
 		draw_rect(Rect2(145,126,350,97),Color("#977e60"),false,1)
-		draw_string(font,Vector2(163,164),"Courier’s cache recovered" if route.returned else ("Borin fell in the pumps" if route is Mine else "Borin fell at the gate"),HORIZONTAL_ALIGNMENT_LEFT,-1,25,Color("#e4c8a3"))
-		draw_string(font,Vector2(165,197),"Q / START to return to Gate Court" if route is Mine else ("Q / START to return to the lift" if route is Court else ("Q / START to return to Ironhold" if expedition.in_gallery else "Q / START to retry or return to the forge")),HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("#c9b394"))
+		draw_string(font,Vector2(163,164),"Courier’s cache recovered" if route.returned else ("Borin fell in the mines" if route is Mine or route is Cable else "Borin fell at the gate"),HORIZONTAL_ALIGNMENT_LEFT,-1,25,Color("#e4c8a3"))
+		draw_string(font,Vector2(165,197),"Q / START to return to Pumpworks" if route is Cable else ("Q / START to return to Gate Court" if route is Mine else ("Q / START to return to the lift" if route is Court else ("Q / START to return to Ironhold" if expedition.in_gallery else "Q / START to retry or return to the forge"))),HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("#c9b394"))

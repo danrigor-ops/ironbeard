@@ -7,4 +7,4 @@
 - [ ] Endgame and polish: expeditions, hunts, rematches, difficulty, NG+, UI/controller, environment animation, soundtrack, accessibility.
 - [ ] QA and release: complete runs, all classes, economy and saves, measure campaign time, Windows and web exports, release package, documentation and approval for playable public release.
 
-Next: build the mine rescue route and test both blacksteel fittings against meaningful dodge and perfect-block options. Gatekeeper presentation, character animation and first-time playtesting still need work.
+Next: use the rescued lift crew to establish the lower mine traversal and open a path toward the Devourer. Gatekeeper presentation, character animation and first-time playtesting still need work.

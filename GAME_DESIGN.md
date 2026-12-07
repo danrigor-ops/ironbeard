@@ -27,6 +27,8 @@ The Signal Gallery is the first authored counterexample to a strict upgrade ladd
 
 The Lift Landing is a quieter beat between encounters. A physical bridge puzzle leads to the first piece of documentary evidence, and the smith acknowledges what Borin found. This discovery reveals the crew stair into the Gate Court. The main route across the lift deck remains open without the log. The Gatekeeper alternates a long narrow hammer strike and a close wide chain, with punish windows after misses and perfect blocks. Defeat opens the Hollow Mines stair into the Pumpworks. The mine starts with a pressure hazard that can be timed on the direct path or bypassed on a longer dry catwalk. A relief valve disables the floor hazard, opens a useful shortcut and allows recovery of blacksteel. Blacksteel reshapes one shield fitting rather than replacing the two axe identities. Oath Brace refunds 12 stamina on a perfect block; Fleet Hinge reduces dodge cost from 24 to 18. One blank supports either configuration at the forge, not both at once. No mining grind or further currency is required to refit.
 
+The Cable Gallery puts those choices in an actual encounter. The hauler locks a direction, charges through space, and can hit masonry, overrun the player, or be stopped with a perfect block. A longer service approach isolates power instead. Mara and the lift crew return by either route, but Ironhold remembers whether the machinery survived.
+
 ## Campaign spine
 
 | Chapter | Authored reason to explore | Boss |
