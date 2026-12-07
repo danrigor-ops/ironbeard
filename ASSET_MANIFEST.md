@@ -47,6 +47,7 @@ Do not copy an asset merely because a thumbnail is public. Record creator, sourc
 | `ember_lava_0.png` | `dungeon/floor/lava_0.png` | `e886424c6ec09e9cb1c7983fb4286707844cf083e78b322540a0b70fbe792e04` |
 | `ember_lava_1.png` | `dungeon/floor/lava_1.png` | `7f34c21a43b341d50d21a5b1fefaf8e526f21f946d0b7469006700ac30775ff6` |
 | `ember_lava_2.png` | `dungeon/floor/lava_2.png` | `9ed5cdee742138b00e34a5e49eafd1dcdf0ff78f4206516495f2a55a27588521` |
+| `iron_colossus.png` | `monster/nonliving/stone_golem.png` | `a28389f555424713caa2d5423926742fab3e112571fbebd3d1e534c6881c8894` |
 | `torch0.png` | `dungeon/wall/torches/torch_0.png` | `4a84f6fa2fb5cc26d585128ffd9745d02d657e687f73614b19d1ea32a398d7c8` |
 | `torch1.png` | `dungeon/wall/torches/torch_1.png` | `d61e6f49f19e885dc7483fe319255d229c711ae49bc061a58d5fe73eaceb7303` |
 | `exit.png` | `dungeon/gateways/return.png` | `ae0dffd87e8db1bc20dc8f24fa7de9bd9b245faedf15fa401c56abb1ad5cca6b` |
@@ -62,3 +63,5 @@ The blacksteel tabs reuse the documented SpriteCook armour icon. The two tints a
 The Drowned King uses the documented CC0 wight sprite as an internal 128 px stand-in. Rising-channel foam and the visible flood crest are engine-drawn effects. No additional generation credits were used.
 
 The Emberforge animates the three imported native 32 px lava frames and uses the previously documented walls and grates. The color modulation, heat indicator and embers are rendered in Godot.
+
+The Iron Colossus displays the documented CC0 stone golem at integer 4× during encounter testing. The exposed core, purge radius and sparks are in-engine layers; the boss visual is not final.

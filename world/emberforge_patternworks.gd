@@ -20,6 +20,7 @@ const MARK := Vector2(336,176)
 const OUTLET := Vector2(560,176)
 const TARGETS := [Vector2(375,176),Vector2(405,176),Vector2(344,130)]
 
+var casting_requested := false
 var mode := Temper.NONE
 var pending_temper := ""
 var hits := [0,0,0]
@@ -34,7 +35,7 @@ func tile(c: Vector2i) -> String:
 	if c.y < 0 or c.y >= MAP.size() or c.x < 0 or c.x >= MAP[c.y].length():
 		return "#"
 	var t: String = MAP[c.y][c.x]
-	return "#" if t == "X" else t
+	return t
 
 func step(heading: Vector2, action := "", guard := false) -> void:
 	super.step(heading,action,guard)
@@ -58,7 +59,7 @@ func hint() -> String:
 	if selected != "":
 		return "E / B: Remove the temper" if selected == Temper.NONE else "E / B: Fit "+Temper.label(selected)
 	if player.distance_to(MARK) < 23.0: return "Face right. K / Y: Test the heavy swing"
-	if player.distance_to(OUTLET) < 35.0: return "E / B: Inspect the casting door"
+	if player.distance_to(OUTLET) < 35.0: return "E / B: Enter the casting chamber"
 	return ""
 
 func interact() -> void:
@@ -76,7 +77,7 @@ func interact() -> void:
 		else:
 			pending_temper = selected
 	elif player.distance_to(OUTLET) < 35.0:
-		status = "The casting door is sealed. The iron beyond is still moving."
+		casting_requested = true
 
 func confirm_temper(id: String) -> void:
 	mode = id

@@ -90,3 +90,8 @@ All seven Godot 4.7.2 headless suites passed: 176 assertions total. No first-tim
 ## Emberforge Patternworks
 
 24 focused assertions verify v16 migration, transition from the recovered blank, actual heavy speed/cost/reach differences, live contact at the near/far/side plates, unchanged resource templates and light attacks, failed-save rollback, free clearing and refitting, cold persistence, and the same temper following either axe. All twenty-one Godot 4.7.2 headless suites passed (474 assertions). Three native Linux software-GL fixtures cover the benches and test hits. The three verified SpriteCook CC0 icons were imported unchanged. No first-time player testing or export verification was performed.
+
+
+## Iron Colossus at Emberforge
+
+18 focused checks cover v17 migration, physical entry and exit collision, timing and reach differences in actual encounters, the two phase timings, shield and purge behavior, an assisted zero-damage victory with the untempered stock axe, KO return, and safe cold restore. All twenty-two Godot 4.7.2 headless suites passed (492 assertions). Three native Linux software-GL fixtures show the piston wind-up, purge radius and exposed core. The CC0 boss sprite is temporary; no human duration or export result was verified.

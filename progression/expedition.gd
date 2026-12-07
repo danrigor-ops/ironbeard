@@ -1,5 +1,6 @@
 extends RefCounted
 const Route = preload("res://world/fallen_route.gd")
+const Casting = preload("res://world/emberforge_casting.gd")
 const Patterns = preload("res://world/emberforge_patternworks.gd")
 const Furnace = preload("res://world/emberforge_furnace.gd")
 const Memorial = preload("res://world/sunken_memorial.gd")
@@ -41,6 +42,7 @@ var sluice_return: Sluice
 var boulevard_return: Boulevard
 var memorial_return: Memorial
 var furnace_return: Furnace
+var patterns_return: Patterns
 var note := ""
 var dirty := false
 
@@ -72,6 +74,7 @@ func _enter_barracks(practice: bool) -> void:
 	boulevard_return = null
 	memorial_return = null
 	furnace_return = null
+	patterns_return = null
 	route = Route.new()
 	route.fighter = _make_fighter()
 	route.shortcut_open = ledger.data.shortcut
@@ -106,6 +109,7 @@ func enter_gallery() -> bool:
 	boulevard_return = null
 	memorial_return = null
 	furnace_return = null
+	patterns_return = null
 	drill = false
 	at_forge = false
 	route = gallery
@@ -407,16 +411,45 @@ func _try_temper(patterns: Patterns, id: String) -> void:
 	dirty = false
 	note = ""
 
+func _enter_casting(patterns: Patterns) -> void:
+	patterns.casting_requested = false
+	patterns_return = patterns
+	var casting := Casting.new()
+	casting.fighter = patterns.fighter
+	if ledger.data.iron_colossus:
+		casting.restore_victory()
+	route = casting
+
+func _leave_casting(retry := false) -> void:
+	var casting := route as Casting
+	route = patterns_return
+	patterns_return = null
+	route.player = Patterns.OUTLET
+	if retry and casting.fighter.hp <= 0:
+		var ready := _make_fighter()
+		for room: Route in [route,furnace_return,memorial_return,boulevard_return,sluice_return,hall_return,granary_return,bastion_return,den_return,canal_return,cable_return,mine_return,court_return,landing_return,gallery_return]:
+			room.fighter = ready
+
 func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 	if at_forge:
 		return
 	route.step(heading,action,guard)
+	if route is Casting:
+		if route.foe_state == Route.Sentry.DEAD and ledger.capture_colossus():
+			dirty = true
+			save_pending()
+		if route.returned:
+			_leave_casting()
+		return
 	if route is Patterns:
 		var patterns := route as Patterns
 		if patterns.pending_temper != "":
 			var id := patterns.pending_temper
 			patterns.pending_temper = ""
 			_try_temper(patterns,id)
+		if patterns.casting_requested and ledger.data.tempered_blank:
+			_enter_casting(patterns)
+			return
 		if route.returned:
 			_leave_patterns()
 		return
@@ -615,6 +648,9 @@ func reset_or_drill() -> void:
 		if not dirty:
 			note = ""
 		_enter_barracks(true)
+	elif route is Casting:
+		save_pending()
+		_leave_casting(true)
 	elif route is Patterns:
 		save_pending()
 		_leave_patterns()

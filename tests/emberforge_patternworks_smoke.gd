@@ -41,7 +41,7 @@ func _initialize() -> void:
 		quit(1)
 		return
 	check(r.player == Patterns.ENTRY and r.fighter == ex.furnace_return.fighter,"patternworks enters with the same fighter")
-	check(not r.walkable(Patterns.OUTLET),"casting door is not open yet")
+	check(r.walkable(Patterns.OUTLET),"casting door is usable from the Patternworks")
 	check(arrive(ex,r,Patterns.QUICK_STATION),"approach the Quick Edge bench using real movement")
 	check(r.mode == Temper.QUICK and ex.ledger.data.weapon_temper == r.mode and r.fighter.profile.heavy.x == 15,"Quick Edge saves and changes the live profile")
 	check(r.fighter.profile.heavy.z == 18 and r.fighter.profile.reach_px.y == 58 and r.fighter.profile.stamina_cost.y == 24,"Quick Edge shortens recovery at the cost of reach")
