@@ -6,7 +6,7 @@ const Fighter = preload("res://combat/fighter.gd")
 const WEAPONS := [preload("res://combat/vanguard.tres"), preload("res://combat/berserker.tres"), preload("res://combat/guardian.tres")]
 const TARGET = preload("res://art/fallen/sentinel.png")
 const Motion = preload("res://art/borin_motion.gd")
-const BORIN = preload("res://art/fallen/borin_motion.png")
+const Art = preload("res://art/hero_motion.gd")
 const Inputs = preload("res://scenes/player_inputs.gd")
 
 var fighter := Fighter.new(WEAPONS[0])
@@ -60,13 +60,7 @@ func _draw() -> void:
 	draw_rect(Rect2(32,88,576,198),Color("#58525c"),false,2)
 	var p := at.round()
 	var kit := fighter.kit
-	if kit.id == HeroKit.BORIN:
-		draw_texture_rect_region(BORIN,Rect2(p-Vector2(36,57),Vector2(72,72)),Motion.frame(fighter,moving,steps))
-	else:
-		# This debug marker is deliberately not exposed as a field character sprite.
-		var tone := Color("#cd8060") if kit.id == HeroKit.DURGAN else Color("#76b9ac")
-		draw_rect(Rect2(p-Vector2(16,14),Vector2(32,28)),tone)
-		draw_line(p,p+fighter.facing*23,Color("#f7dab6"),2)
+	draw_texture_rect_region(Art.texture(kit.id),Rect2(p-Vector2(36,65),Vector2(72,72)),Motion.frame(fighter,moving,steps))
 	if kit.ward:
 		draw_arc(p,24,0,TAU,18,Color("#8ed2c7"),1,false)
 	if fighter.phase == Fighter.Phase.ACTIVE:

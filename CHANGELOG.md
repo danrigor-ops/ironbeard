@@ -47,3 +47,5 @@
 - Added XP for first-time achievements, level-based training points, three forge-learned techniques and v30 save support.
 
 - Added distinct Fury and Rune Ward mechanics to the internal lab for Durgan and Thrain. No campaign roster change.
+
+- Replaced Durgan and Thrain’s lab debug markers with first-pass original, four-facing runtime atlases.

@@ -166,3 +166,7 @@ All 32 headless suites passed (820 assertions, including 142 in this route).
 ## Durgan and Thrain class mechanics (lab only)
 
 20 targeted checks verify first contact versus whiff, one charge or spend per swing, unblocked blows versus hazards, the actual powered heavy and one-hit ward, guard interactions, and switching all three class kits with mapped scene actions. All 38 headless suites passed (936 assertions), including the untrained Borin route through credits. Three native 640×360 frames show the internal lab status. These are not campaign, final art or three-class balance tests.
+
+## Hero motion atlases
+
+76 checks verify the matching atlas contract, all 56 individual poses with transparent margins, exact visible side-view mirroring, clean alpha, and distinct rear and raised-weapon cells. All 39 Godot suites passed (1,012 assertions). Three native 640×360 lab frames show Durgan's base stance, his raised hammer, and Thrain's rune-maul swing. These are first-pass lab assets, not validated campaign art or final hurt/death animation.
