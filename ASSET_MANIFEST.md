@@ -53,6 +53,7 @@ Do not copy an asset merely because a thumbnail is public. Record creator, sourc
 | `ash_eye.png` | `monster/nonliving/orb_of_fire_new.png` | `63b3672186890841b0dc2a929feec9dedaf39ec204831f796017e9ed93435a50` |
 | `ash_general.png` | `monster/hell_knight_new.png` | `8e0fb8f6a69f70a4d7e523b8e4ff0f09d24ca1301846617c31744fa83866e188` |
 | `ancient_warden.png` | `monster/nonliving/crystal_guardian.png` | `bf69f591c14b519e3cf0a06bc77d71172fd5d63f03ab0102abeb49c14f093837` |
+| `hollow_king.png` | `monster/undead/ancient_lich_new.png` | `59aa7f3e3d86c1c50d3616106f6c3d17d2fee1fb95ed1d215735112ed5accfcd` |
 | `torch0.png` | `dungeon/wall/torches/torch_0.png` | `4a84f6fa2fb5cc26d585128ffd9745d02d657e687f73614b19d1ea32a398d7c8` |
 | `torch1.png` | `dungeon/wall/torches/torch_1.png` | `d61e6f49f19e885dc7483fe319255d229c711ae49bc061a58d5fe73eaceb7303` |
 | `exit.png` | `dungeon/gateways/return.png` | `ae0dffd87e8db1bc20dc8f24fa7de9bd9b245faedf15fa401c56abb1ad5cca6b` |
@@ -82,3 +83,5 @@ The Echo Workshop draws a translucent copy of Borin’s existing atlas as the re
 The Ancient Warden uses the documented CC0 crystal guardian at integer 4× as an internal encounter sprite. The travelling current, real safe gaps and announcement are drawn in Godot. The grounding echo reuses Borin’s approved atlas. No paid generation or imports.
 
 The Binding Vault reuses the existing licensed cracked wall, grates, orb and the unchanged CC0 SpriteCook scroll for the optional slate. Conduits, indicators and sparks are drawn in-engine. No new asset spending or generation.
+
+The Hollow King uses the documented CC0 ancient lich at integer 4× as an internal encounter sprite only. The collars and lectern reuse existing assets, including the free SpriteCook scroll. Attack warning and line effects are rendered in-engine. No paid generation or imports.

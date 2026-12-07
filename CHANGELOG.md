@@ -31,3 +31,4 @@
 - Opened the Echo Workshop from the First Works. Record a temporary echo on the west plate and hold the east to unseal the Warden approach, optionally extending the recording with the rubbing. Checkpoint v23 preserves the open seal.
 - Connected the Warden Sanctum. The Ancient Warden sweeps a moving wall through alternate marked gaps. A one-use recording grounds a second gap and lengthens the recovery. Victory opens the Throne Beneath stair (checkpoint v24).
 - Opened the Binding Vault below the Warden. Strike each exposed collar to unseal the internal passage. The optional slate reveals the king’s role in the disaster. Checkpoint v25 stores each cut and the completed reading separately.
+- Opened the Hollow King hall with three acts, a distinct optional confession response and checkpoint v26 victory. The route currently ends before the return to Ironhold.

@@ -1,5 +1,6 @@
 extends RefCounted
 const Route = preload("res://world/fallen_route.gd")
+const Throne = preload("res://world/throne_hollow_king.gd")
 const Vault = preload("res://world/throne_binding_vault.gd")
 const Warden = preload("res://world/forgotten_warden_sanctum.gd")
 const Workshop = preload("res://world/forgotten_echo_workshop.gd")
@@ -57,6 +58,7 @@ var command_return: Command
 var works_return: Works
 var workshop_return: Workshop
 var warden_return: Warden
+var vault_return: Vault
 var note := ""
 var dirty := false
 
@@ -96,6 +98,7 @@ func _enter_barracks(practice: bool) -> void:
 	works_return = null
 	workshop_return = null
 	warden_return = null
+	vault_return = null
 	route = Route.new()
 	route.fighter = _make_fighter()
 	route.shortcut_open = ledger.data.shortcut
@@ -138,6 +141,7 @@ func enter_gallery() -> bool:
 	works_return = null
 	workshop_return = null
 	warden_return = null
+	vault_return = null
 	drill = false
 	at_forge = false
 	route = gallery
@@ -610,10 +614,38 @@ func _leave_binding_vault() -> void:
 	warden_return = null
 	route.player = Warden.OUTLET
 
+func _enter_throne(vault: Vault) -> void:
+	vault.throne_requested = false
+	vault_return = vault
+	var throne := Throne.new()
+	throne.fighter = vault.fighter
+	throne.confession_known = ledger.data.royal_confession
+	if ledger.data.hollow_king:
+		throne.restore_victory()
+	route = throne
+
+func _leave_throne() -> void:
+	var throne := route as Throne
+	route = vault_return
+	vault_return = null
+	route.player = Vault.OUTLET
+	if throne.fighter.hp <= 0:
+		var ready := _make_fighter()
+		for room: Route in [route,warden_return,workshop_return,works_return,command_return,wings_return,terrace_return,casting_return,patterns_return,furnace_return,memorial_return,boulevard_return,sluice_return,hall_return,granary_return,bastion_return,den_return,canal_return,cable_return,mine_return,court_return,landing_return,gallery_return]:
+			room.fighter = ready
+		route.status = "Back outside the throne hall. The vault bindings remain cut."
+
 func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 	if at_forge:
 		return
 	route.step(heading,action,guard)
+	if route is Throne:
+		if route.foe_state == Route.Sentry.DEAD and ledger.capture_hollow_king():
+			dirty = true
+			save_pending()
+		if route.returned:
+			_leave_throne()
+		return
 	if route is Vault:
 		var vault := route as Vault
 		if ledger.capture_binding_cuts(vault.north_severed,vault.south_severed):
@@ -622,6 +654,9 @@ func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 			dirty = true
 		if dirty:
 			save_pending()
+		if vault.throne_requested and ledger.data.north_binding_cut and ledger.data.south_binding_cut:
+			_enter_throne(vault)
+			return
 		if route.returned:
 			_leave_binding_vault()
 		return
@@ -916,6 +951,9 @@ func reset_or_drill() -> void:
 		if not dirty:
 			note = ""
 		_enter_barracks(true)
+	elif route is Throne:
+		save_pending()
+		_leave_throne()
 	elif route is Vault:
 		save_pending()
 		_leave_binding_vault()

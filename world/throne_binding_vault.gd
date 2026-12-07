@@ -33,6 +33,7 @@ var north_severed := false
 var south_severed := false
 var slate_saved := false
 var slate_page := 0
+var throne_requested := false
 var sparks := [0,0]
 var flash_block := [0,0]
 
@@ -46,7 +47,7 @@ func tile(c: Vector2i) -> String:
 	if c.y < 0 or c.y >= MAP.size() or c.x < 0 or c.x >= MAP[c.y].length():
 		return "#"
 	var t: String = MAP[c.y][c.x]
-	return "#" if t == "X" else t
+	return ("." if shortcut_open else "#") if t == "X" else t
 
 func severed(index: int) -> bool:
 	return north_severed if index == 0 else south_severed
@@ -103,7 +104,7 @@ func hint() -> String:
 			if severed(i): return "Collar cut"
 			return "J / X: Strike pale collar" if exposed(i) else "Collar charged. Wait for pale."
 	if player.distance_to(OUTLET) < 35.0:
-		return "Throne hall ahead"
+		return "E / B: Enter the throne hall" if shortcut_open else "The binding still holds"
 	return ""
 
 func interact() -> void:
@@ -118,4 +119,4 @@ func interact() -> void:
 		if slate_page == CONFESSION.size():
 			slate_saved = true
 	elif shortcut_open and player.distance_to(OUTLET) < 35.0:
-		status = "On the last door, someone's fingernails have worn away the Crown."
+		throne_requested = true

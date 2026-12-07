@@ -7,4 +7,4 @@
 - [ ] Endgame and polish: expeditions, hunts, rematches, difficulty, NG+, UI/controller, environment animation, soundtrack, accessibility.
 - [ ] QA and release: complete runs, all classes, economy and saves, measure campaign time, Windows and web exports, release package, documentation and approval for playable public release.
 
-Next: connect the Hollow King’s hall. Turn the binding into a multi-phase fight and give the optional confession a narrative payoff. Final boss and character sprites, game audio and first-time playtesting still need work.
+Next: connect the return to Ironhold and an epilogue that reflects the player’s discoveries and decisions. Final boss and character sprites, game audio and first-time playtesting still need work.

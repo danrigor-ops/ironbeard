@@ -61,4 +61,6 @@
 - **Tested:** All twenty-eight Godot suites passed (617 automated assertions; 19 new). Three native 640×360 graphical fixtures reviewed. The boss art remains a licensed stand-in. No export or human playtime verified.
 - **Throne Beneath / Binding Vault:** The Warden stair leads to two clocked collars that take physical attack contact only during their pale windows. Cut both to open the center, then optionally read the king’s three-entry confession. Version 25 saves each cut and the completed testimony independently.
 - **Tested:** All twenty-nine Godot suites passed (638 automated assertions; 21 new). Reviewed three native 640×360 graphical fixtures. No measured first-time playtime or release export.
-- **Next:** Connect the Hollow King beyond the Binding Vault and bring the confession back in the confrontation.
+- **Throne Beneath / Hollow King:** The connected throne hall contains three acts: armoured shell, two severable collars, and a last voice with paired fixed strikes. The optional confession can be read aloud for a different response and longer first opening. Checkpoint v26 saves victory and the open way home; the epilogue is not yet connected.
+- **Tested:** All thirty Godot suites passed (655 automated assertions; 17 new). Four native 640×360 frames reviewed. The CC0 encounter sprite is temporary. No campaign duration or release export verified.
+- **Next:** Connect the return to Ironhold and the epilogue.

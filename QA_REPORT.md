@@ -126,3 +126,7 @@ All seven Godot 4.7.2 headless suites passed: 176 assertions total. No first-tim
 ## Throne Beneath / Binding Vault
 
 21 focused checks cover v24 migration, walking the actual Warden stair, gate collision and impossible bypass, wrong-facing swings, charged and pale contact, cold partial restore, full passage, optional page reading and reset, ability to reach the threshold without evidence, and impossible save combinations. All twenty-nine Godot 4.7.2 headless suites passed (638 assertions); three native 640×360 software-GL fixtures capture the pale collar, a cut, and the revealed royal testimony. The Hollow King fight, measured playtime and release exports are pending.
+
+## Throne Beneath / Hollow King
+
+17 focused checks cover v25 migration, true entrance and exit geometry, retry with an intact binding checkpoint, phase protections, the fixed consecutive sigils, optional testimony, no-damage assisted stock-axe victories with and without it, cold victory restore and invalid prerequisites. All thirty Godot 4.7.2 headless suites passed (655 assertions); four native 640×360 software-GL fixture frames show the lectern, collars, second order and opened exit. The ending sequence, measured first-time duration and release exports are still pending.
