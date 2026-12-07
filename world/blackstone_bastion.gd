@@ -21,6 +21,7 @@ const SPEED := 5.2
 const RANGE := 210.0
 const RECORD_TEXT := "Blackstone levy: bread for the families was diverted to the Crown."
 
+var granary_requested := false
 var bolt := Vector2.ZERO
 var bolt_heading := Vector2.ZERO
 var bolt_ticks := 0
@@ -122,7 +123,7 @@ func hint() -> String:
 	if player.distance_to(RECORD) < 35.0:
 		return "E / B: Check the levy record"
 	if player.distance_to(EAST_GATE) < 36.0:
-		return "E / B: Inspect the granary gate" if shortcut_open else "Granary gate: counterweight locked"
+		return "E / B: Enter the granary" if shortcut_open else "Granary gate: counterweight locked"
 	return ""
 
 func interact() -> void:
@@ -138,4 +139,4 @@ func interact() -> void:
 		else:
 			status = RECORD_TEXT
 	elif player.distance_to(EAST_GATE) < 36.0 and shortcut_open:
-		status = "The granary gate is open. The current build ends here."
+		granary_requested = true

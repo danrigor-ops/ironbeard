@@ -1,5 +1,6 @@
 extends RefCounted
 const Route = preload("res://world/fallen_route.gd")
+const Granary = preload("res://world/blackstone_granary.gd")
 const Bastion = preload("res://world/blackstone_bastion.gd")
 const Den = preload("res://world/mine_devourer_den.gd")
 const Canal = preload("res://world/mine_lower_canal.gd")
@@ -27,6 +28,7 @@ var mine_return: Mine
 var cable_return: Cable
 var canal_return: Canal
 var den_return: Den
+var bastion_return: Bastion
 var note := ""
 var dirty := false
 
@@ -51,6 +53,7 @@ func _enter_barracks(practice: bool) -> void:
 	cable_return = null
 	canal_return = null
 	den_return = null
+	bastion_return = null
 	route = Route.new()
 	route.fighter = _make_fighter()
 	route.shortcut_open = ledger.data.shortcut
@@ -78,6 +81,7 @@ func enter_gallery() -> bool:
 	cable_return = null
 	canal_return = null
 	den_return = null
+	bastion_return = null
 	drill = false
 	at_forge = false
 	route = gallery
@@ -239,14 +243,42 @@ func _leave_bastion(retry := false) -> void:
 	if ledger.data.blackstone_record:
 		route.status = "The levy record contradicts the Crown. Take it back to Ironhold."
 
+func _enter_granary(bastion: Bastion) -> void:
+	bastion.granary_requested = false
+	bastion_return = bastion
+	var granary := Granary.new()
+	granary.fighter = bastion.fighter
+	granary.inspected = ledger.data.granary_marks
+	if ledger.data.granary_scale:
+		granary.restore_scale()
+	route = granary
+
+func _leave_granary() -> void:
+	route = bastion_return
+	bastion_return = null
+	route.player = Bastion.EAST_GATE
+	if ledger.data.granary_marks:
+		route.status = "The levy ledger and the crates disagree. Keep the dispatch marks."
+
 func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 	if at_forge:
 		return
 	route.step(heading,action,guard)
+	if route is Granary:
+		if ledger.capture_granary(route.shortcut_open,(route as Granary).inspected):
+			dirty = true
+			save_pending()
+		if route.returned:
+			_leave_granary()
+		return
 	if route is Bastion:
 		if ledger.capture_blackstone(route.foe_state == Route.Sentry.DEAD,route.claimed):
 			dirty = true
 			save_pending()
+		var bastion := route as Bastion
+		if bastion.granary_requested and ledger.data.blackstone_record:
+			_enter_granary(bastion)
+			return
 		if route.returned:
 			_leave_bastion()
 		return
@@ -328,7 +360,9 @@ func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 			save_pending()
 			at_forge = true
 			if not dirty:
-				if ledger.data.blackstone_record:
+				if ledger.data.granary_marks:
+					note = "The smith: Undelivered, but marked as paid. Bring those marks to the inner watch."
+				elif ledger.data.blackstone_record:
 					note = "The smith: All that bread. So the Crown left people hungry to feed the forge."
 				elif ledger.data.crew_rescued:
 					note = "The smith: Mara came back with my punch. She says the machine can be saved, too." if ledger.data.crew_isolated else "The smith: The crew made it. Mara can help rig the lower lift."
@@ -363,6 +397,9 @@ func reset_or_drill() -> void:
 		if not dirty:
 			note = ""
 		_enter_barracks(true)
+	elif route is Granary:
+		save_pending()
+		_leave_granary()
 	elif route is Bastion:
 		save_pending()
 		_leave_bastion(true)

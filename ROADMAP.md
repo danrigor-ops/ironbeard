@@ -7,4 +7,4 @@
 - [ ] Endgame and polish: expeditions, hunts, rematches, difficulty, NG+, UI/controller, environment animation, soundtrack, accessibility.
 - [ ] QA and release: complete runs, all classes, economy and saves, measure campaign time, Windows and web exports, release package, documentation and approval for playable public release.
 
-Next: build the Blackstone granary interior and let the levy record alter an interaction on the way to the Hollow Knight. Final boss and character sprite polish, game audio and first-time playtesting still need work.
+Next: use the Granary's actual inner passage to reach the Hollow Knight approach, with an encounter payoff for the dispatch evidence. Final boss and character sprite polish, game audio and first-time playtesting still need work.

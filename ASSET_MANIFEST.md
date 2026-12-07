@@ -31,6 +31,8 @@ Do not copy an asset merely because a thumbnail is public. Record creator, sourc
 | `blackstone_banner.png` | `dungeon/wall/banners/banner_1.png` | `f7f2a54223fe766d934dc32c5969cd9e401f8d643374381c737c6cb0ab98bfa1` |
 | `blackstone_vines.png` | `dungeon/wall/brick_brown-vines_1.png` | `c243b7cc6ffe75a53c62374b770213057836c73066209c0998e5c4bd065e3782` |
 | `blackstone_archer.png` | `monster/deep_elf_master_archer.png` | `c7d25fd67f8a900aed04d99a34bb5bd6eb2ab5ae1f7bf61f331844b012d108aa` |
+| `granary_ration.png` | `item/food/bread_ration_new.png` | `92c9a6f809d70087d8deac8975f439641bf0767a6064a4f1c68b630e65036ef1` |
+| `granary_crate.png` | `dungeon/large_box.png` | `0be908d2f539ba94a027b1b6e9cc82cad40846547246f5c79e2c5d2f981c40af` |
 | `torch0.png` | `dungeon/wall/torches/torch_0.png` | `4a84f6fa2fb5cc26d585128ffd9745d02d657e687f73614b19d1ea32a398d7c8` |
 | `torch1.png` | `dungeon/wall/torches/torch_1.png` | `d61e6f49f19e885dc7483fe319255d229c711ae49bc061a58d5fe73eaceb7303` |
 | `exit.png` | `dungeon/gateways/return.png` | `ae0dffd87e8db1bc20dc8f24fa7de9bd9b245faedf15fa401c56abb1ad5cca6b` |

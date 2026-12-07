@@ -1,4 +1,5 @@
 extends "res://tests/fallen_route_smoke.gd"
+const Granary = preload("res://world/blackstone_granary.gd")
 const Bastion = preload("res://world/blackstone_bastion.gd")
 const Den = preload("res://world/mine_devourer_den.gd")
 const Canal = preload("res://world/mine_lower_canal.gd")
@@ -81,7 +82,8 @@ func _initialize() -> void:
 	check(b.claimed and b.walkable(Bastion.EAST_GATE) and b.status == Bastion.RECORD_TEXT and ex.ledger.data.blackstone_record,"levy record reveals story evidence and opens real gate")
 	check(walk_to(b,Bastion.EAST_GATE),"new gate is reachable on foot")
 	ex.field_tick(Vector2.ZERO,"interact",false)
-	check(b.status.contains("granary") and b.status.contains("ends"),"unfinished granary is clearly marked")
+	check(ex.route is Granary and ex.route.player == Granary.ENTRY,"record opens a real granary room")
+	ex.reset_or_drill()
 	ex.reset_or_drill()
 	check(ex.route is Den and ex.route.player == Den.OUTLET and ex.route.status.contains("levy"),"retry shortcut respects actual return point and quest status")
 	var cold := Expedition.new(path)
