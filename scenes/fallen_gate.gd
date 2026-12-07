@@ -1,5 +1,6 @@
 extends Node2D
 const Route = preload("res://world/fallen_route.gd")
+const Boulevard = preload("res://world/sunken_boulevard.gd")
 const Sluice = preload("res://world/sunken_sluice.gd")
 const Hall = preload("res://world/blackstone_oath_hall.gd")
 const Granary = preload("res://world/blackstone_granary.gd")
@@ -120,13 +121,19 @@ func _draw() -> void:
 	var granary := route as Granary
 	var hall := route as Hall
 	var sluice := route as Sluice
+	var boulevard := route as Boulevard
 	var map: Array = Hall.MAP if hall != null else (Granary.MAP if granary != null else (Bastion.MAP if bastion != null else (Den.MAP if den != null else (Canal.MAP if canal != null else (Cable.MAP if cable != null else (Mine.MAP if mine != null else (Court.MAP if court != null else (Landing.MAP if landing else (Gallery.MAP if gallery else Route.TILES)))))))))
 	if sluice != null:
 		map = Sluice.MAP
+	if boulevard != null:
+		map = Boulevard.MAP
 	for y in map.size():
 		for x in map[y].length():
 			var p := Vector2(x*32,y*32)
 			var t: String = map[y][x]
+			if boulevard != null:
+				draw_boulevard_tile(boulevard,t,p,x,y)
+				continue
 			if sluice != null:
 				draw_sluice_tile(sluice,t,p,x,y)
 				continue
@@ -177,7 +184,9 @@ func _draw() -> void:
 			if (court != null or den != null or bastion != null or granary != null or hall != null) and t == "D" and route.shortcut_open:
 				draw_texture(STEP_EXIT,p,Color("#cab895"))
 	var lamps := [Vector2(144,80),Vector2(144,224),Vector2(300,144),Vector2(396,144),Vector2(529,129)] if landing else ([Vector2(256,96),Vector2(431,56),Vector2(529,209),Vector2(592,132)] if gallery else TORCH_SPOTS)
-	if sluice != null:
+	if boulevard != null:
+		lamps = [Vector2(116,108),Vector2(194,169),Vector2(434,130),Vector2(547,98),Vector2(578,219)]
+	elif sluice != null:
 		lamps = [Vector2(122,83),Vector2(228,170),Vector2(408,76),Vector2(541,113),Vector2(452,247)]
 	elif hall != null:
 		lamps = [Vector2(112,198),Vector2(240,233),Vector2(369,104),Vector2(489,147),Vector2(593,102)]
@@ -197,7 +206,11 @@ func _draw() -> void:
 		lamps = [Vector2(112,144),Vector2(304,144),Vector2(528,87),Vector2(592,207)]
 	for p in lamps:
 		torch_at(p)
-	if sluice != null:
+	if boulevard != null:
+		draw_signal_latch(Boulevard.BRIDGE_WINCH,boulevard.shortcut_open)
+		for p in [Vector2(444,41),Vector2(505,35),Vector2(566,41)]:
+			draw_texture(BANNER,p,Color("#a19b87"))
+	elif sluice != null:
 		draw_signal_latch(Sluice.WEST,sluice.mode == Sluice.DRAINED)
 		draw_signal_latch(Sluice.EAST,sluice.mode == Sluice.DRAINED)
 		draw_texture(BANNER,Vector2(541,38),Color("#68828c"))
@@ -241,7 +254,7 @@ func _draw() -> void:
 	elif gallery:
 		var latched: bool = (route as Gallery).rail_lit
 		draw_signal_latch(Gallery.LATCH,latched)
-	elif court == null and mine == null and canal == null and den == null and bastion == null and granary == null and hall == null and sluice == null:
+	elif court == null and mine == null and canal == null and den == null and bastion == null and granary == null and hall == null and sluice == null and boulevard == null:
 		draw_rect(Rect2(Route.WINCH+Vector2(-10,5),Vector2(20,4)),Color("#222025"))
 		draw_rect(Rect2(Route.WINCH+Vector2(-9,-7),Vector2(18,13)),Color("#51464a"))
 		draw_line(Route.WINCH+Vector2(-5,3),Route.WINCH+Vector2(4,-13),Color("#b59a6c"),3)
@@ -265,7 +278,7 @@ func _draw() -> void:
 		for i in range(8):
 			var jerk := Vector2.from_angle(float(i)*TAU/8.0)*float(29-den.dust)
 			draw_rect(Rect2((enemy+jerk).round(),Vector2(4,3)),Color("#caa587"))
-	if route.foe_state == Route.Sentry.DEAD and not landing and mine == null and canal == null and granary == null and sluice == null:
+	if route.foe_state == Route.Sentry.DEAD and not landing and mine == null and canal == null and granary == null and sluice == null and boulevard == null:
 		draw_texture_rect(KNIGHT if hall != null else (ARCHER if bastion != null else (DEVOURER if den != null else (HAULER if cable != null else SENTINEL))),Rect2(enemy-Vector2(14,9),Vector2(28,12)),false,Color("#656071"))
 	if route.foe_state == Route.Sentry.WINDUP:
 		if gallery:
@@ -318,9 +331,47 @@ func draw_sluice_tile(sluice: Sluice, t: String, p: Vector2, x: int, y: int) -> 
 		"E":
 			draw_texture(STEP_EXIT,p,Color("#8fb5ae"))
 		"X":
-			draw_texture(RAIL,p,Color("#a99483"))
+			draw_texture(STEP_EXIT,p,Color("#8fb5ae"))
 		"J":
 			draw_texture(COFFER if sluice.mode == Sluice.PRESSURE else OPEN_COFFER,p,Color("#727f71") if sluice.mode == Sluice.PRESSURE else Color("#ac9470"))
+
+func draw_boulevard_tile(boulevard: Boulevard, t: String, p: Vector2, x: int, y: int) -> void:
+	if t == "#":
+		draw_texture(WALL if (x*3+y)%7 > 1 else VINES,p,Color("#738d86"))
+		return
+	if (boulevard.tile(Vector2i(x,y)) == "#" and t != "X") or (t == "D" and not boulevard.shortcut_open):
+		draw_canal_water(p,x,y,false)
+		if t == "B" or t == "C":
+			draw_texture(FLOOR,p,Color(0.47,0.53,0.49,0.36))
+		if t == "P":
+			draw_texture(VINES,p,Color(0.47,0.63,0.57,0.45))
+		return
+	draw_texture(FLOOR if (x+y)%3 == 1 else FLOOR_PLAIN,p,Color("#8b9890"))
+	match t:
+		"C":
+			draw_texture(GRATE,p,Color("#8faba9"))
+			draw_rect(Rect2(p+Vector2(0,2),Vector2(32,2)),Color("#3b6566"))
+			draw_rect(Rect2(p+Vector2(0,29),Vector2(32,2)),Color("#37585e"))
+			var tone := Color("#a8cbc0") if boulevard.surging() else (Color("#809a92") if boulevard.warning() else Color("#547772"))
+			for i in range(3):
+				var q := p+Vector2(posmod(x*11+i*9-boulevard.tide_tick*(2 if boulevard.surging() else 1),26),8+i*8)
+				draw_rect(Rect2(q,Vector2(4 if boulevard.surging() else 2,1)),tone)
+		"B":
+			draw_texture(WALL,p,Color("#8d8b79"))
+			draw_rect(Rect2(p,Vector2(32,2)),Color("#7d8a76"))
+			draw_rect(Rect2(p+Vector2(0,29),Vector2(32,2)),Color("#5d7970"))
+		"D":
+			draw_texture(GRATE,p,Color("#d1ba92"))
+			draw_rect(Rect2(p+Vector2(0,2),Vector2(32,2)),Color("#b2865d"))
+			draw_rect(Rect2(p+Vector2(0,29),Vector2(32,2)),Color("#795d48"))
+		"P":
+			draw_texture(WALL,p,Color("#877567"))
+			for i in range(5):
+				draw_rect(Rect2(p+Vector2(8+(i%2)*4,6+i*4),Vector2(10-i%3,1)),Color("#aaa084"))
+		"E":
+			draw_texture(STEP_EXIT,p,Color("#8fb5ae"))
+		"X":
+			draw_texture(RAIL,p,Color("#a99483"))
 
 func draw_oath_warning(hall: Hall, at: Vector2) -> void:
 	var angle := hall.foe_direction.angle()
@@ -596,7 +647,9 @@ func hud() -> void:
 	var room_title := "OATH HALL" if route is Hall else ("GRANARY" if route is Granary else ("BASTION" if route is Bastion else ("DEVOURER DEN" if route is Den else ("LOWER CANAL" if route is Canal else ("CABLE GALLERY" if route is Cable else ("PUMPWORKS" if route is Mine else ("GATE COURT" if route is Court else ("LIFT LANDING" if expedition.in_landing else ("SIGNAL GALLERY" if expedition.in_gallery else "COURIER BARRACKS")))))))))
 	if route is Sluice:
 		room_title = "SLUICE LANDING"
-	draw_string(font,Vector2(14,19),("SUNKEN HALLS  /  " if route is Sluice else "CASTLE BLACKSTONE  /  " if route is Bastion or route is Granary or route is Hall else ("HOLLOW MINES  /  " if route is Mine or route is Cable or route is Canal or route is Den else "FALLEN GATE  /  "))+room_title,HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("#e4c8a3"))
+	elif route is Boulevard:
+		room_title = "FLOODED BOULEVARD"
+	draw_string(font,Vector2(14,19),("SUNKEN HALLS  /  " if route is Sluice or route is Boulevard else "CASTLE BLACKSTONE  /  " if route is Bastion or route is Granary or route is Hall else ("HOLLOW MINES  /  " if route is Mine or route is Cable or route is Canal or route is Den else "FALLEN GATE  /  "))+room_title,HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("#e4c8a3"))
 	if (route is Court or route is Den or route is Hall) and route.foe_hp > 0:
 		draw_string(font,Vector2(308,13),"HOLLOW KNIGHT" if route is Hall else ("THE DEVOURER" if route is Den else "THE GATEKEEPER"),HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color("#d9a686"))
 		draw_rect(Rect2(308,16,101,4),Color("#372826"))

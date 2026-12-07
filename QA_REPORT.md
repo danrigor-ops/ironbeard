@@ -70,3 +70,8 @@ All seven Godot 4.7.2 headless suites passed: 176 assertions total. No first-tim
 ## Sunken Halls Sluice Landing
 
 22 focused assertions cover v12 migration, actual transition from the Hollow Knight, walking both crossing routes, line-of-sight changes, switching from either safe bank, the submerged register gate, cold restore of valve state without losing evidence, and the physical return door. All seventeen Godot 4.7.2 headless suites passed (384 assertions). Three native Linux software-GL fixtures show the floating deck, the exposed causeway and the register. No public playable build, human duration test or hardware performance verification was performed.
+
+
+## Flooded Boulevard
+
+23 focused checks verify v13 migration, a real two-way room transition, the correct crossing collision in both modes, surge timing and shove, bracing, an undamaged assisted stock-fighter pressure crossing, the drained approach without a prior bridge, durable bridge and optional names on cold re-entry, and safe return. All eighteen Godot 4.7.2 headless suites passed (407 assertions). Three native Linux software-GL fixtures cover the surge, refuge and return bridge. No human balance test, campaign duration or public playable release was verified.

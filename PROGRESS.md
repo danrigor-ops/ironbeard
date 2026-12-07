@@ -1,6 +1,6 @@
 # Development tracker
 
-**Phase:** Internal Fallen Gate play route. Downloadable campaign builds: none. Measured human playtime: none.
+**Phase:** Internal campaign route through the Sunken Halls. Downloadable campaign builds: none. Measured human playtime: none.
 
 - **Designed:** 8-chapter campaign spine, Ironhold progression, three different dwarven combat roles, distinct 16-bit silhouette rules and pixel dimensions. Scope targets are not implemented content.
 - **Implemented:** Godot 4 project at 640×360 using nearest filtering and integer scaling. Internal lab with checked keyboard/controller bindings, three authored attack profiles, deterministic weight/stamina windows, frontal guard, perfect block, dodge windows and once-per-swing blocking of duplicate hits.
@@ -36,4 +36,6 @@
 - **Tested:** All sixteen Godot headless suites passed (362 automated assertions; 18 new). Reviewed three native 640×360 graphical fixtures.
 - **Sunken Halls Sluice Landing:** Enter below the Hollow Knight. Keeping pressure floats the upper deck; draining drops it and exposes a lower causeway plus the evacuation register. Both banks have linked regulators. Checkpoint v13 restores the water state and evidence separately, and the Ironhold smith responds to the discovery.
 - **Tested:** All seventeen Godot headless suites passed (384 automated assertions; 22 new). Reviewed three native 640×360 graphical fixtures. The route currently ends at the sealed flood door.
-- **Next:** Connect the flooded boulevard and pay off the water decision with distinct approaches to the old evacuation route. Final sprites and animation, runtime audio, standalone exports and first-time playtesting remain outstanding.
+- **Flooded Boulevard:** The flood door connects to a second Sunken Halls room. Normal pressure raises a span with a visibly telegraphed westward current; shield guard lets Borin gain ground during the surge. Draining reveals the old street and a scratched list of 41 names. Either path reaches the same far bank and a permanent return bridge. Checkpoint v14 tracks the bridge and names separately from the upstream register and valve.
+- **Tested:** All eighteen Godot headless suites passed (407 automated assertions; 23 new). Reviewed three native 640×360 graphical fixtures. The route currently ends at the sealed memorial stair.
+- **Next:** Open the way to the Drowned King's memorial. Give the discovered names an optional consequence without requiring a detour or a replay of either water route. Final character/boss animation, runtime audio, standalone exports and first-time playtesting remain outstanding.

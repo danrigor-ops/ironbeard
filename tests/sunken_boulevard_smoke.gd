@@ -1,0 +1,80 @@
+extends "res://tests/sunken_sluice_smoke.gd"
+const NORTH_SPAN := Vector2(304,80)
+const SOUTH_SPAN := Vector2(304,240)
+const MID_SPAN := Vector2(304,176)
+const EAST_BANK := Vector2(432,80)
+const WEST_BANK := Vector2(208,80)
+
+func enter_boulevard(ex: Expedition) -> Boulevard:
+	var sluice := enter_sluice(ex)
+	if sluice == null: return null
+	sluice.player = Sluice.OUTLET
+	ex.field_tick(Vector2.ZERO,"interact",false)
+	return ex.route as Boulevard
+
+func _initialize() -> void:
+	var version := old_save(13)
+	for key in ["sentinel","cache","returned","signal","shift_log","gatekeeper","pump_bled","crew_rescued","devourer","blackstone_watch","blackstone_record","granary_scale","hollow_knight"]:
+		version[key] = true
+	var f := FileAccess.open(path,FileAccess.WRITE)
+	f.store_string(JSON.stringify(version))
+	f.close()
+	var ex := Expedition.new(path)
+	check(ex.ledger.data.version == 14 and not ex.ledger.data.boulevard_bridge and not ex.ledger.data.refuge_names,"v13 migration leaves the bridge and names undiscovered")
+	var street := enter_boulevard(ex)
+	if street == null:
+		printerr("FAIL: no Boulevard from opened upper deck")
+		quit(1)
+		return
+	check(street.mode == Sluice.PRESSURE and street.fighter == ex.sluice_return.fighter and street.player == Boulevard.ENTRY,"pressure and player identity reach the new room")
+	check(street.walkable(NORTH_SPAN) and not street.walkable(SOUTH_SPAN) and not street.walkable(MID_SPAN),"only the pressure span allows first crossing")
+	check(walk_to(street,WEST_BANK),"walk from the stairs to the current bank")
+	street.tide_tick = Boulevard.TIDE_WARN
+	check(street.warning() and not street.surging(),"the foam warning precedes force")
+	street.player = NORTH_SPAN
+	street.tide_tick = Boulevard.TIDE_RISE
+	street.step(Vector2.ZERO)
+	check(street.player.x < NORTH_SPAN.x-2 and street.fighter.hp == 100,"surge shoves a stationary actor without damage")
+	street.player = NORTH_SPAN
+	street.tide_tick = Boulevard.TIDE_RISE
+	street.step(Vector2.ZERO,"",true)
+	check(street.player.x > NORTH_SPAN.x-0.3 and street.player.x < NORTH_SPAN.x,"guard braces against the current")
+	street.player = WEST_BANK
+	street.tide_tick = 0
+	for i in range(280):
+		if street.player.x >= EAST_BANK.x-1: break
+		ex.field_tick(Vector2.RIGHT,"",street.surging())
+	check(street.player.x >= EAST_BANK.x-1 and street.fighter.hp == 100,"actual pressure crossing with stock fighter and no dodge")
+	check(walk_to(street,Boulevard.BRIDGE_WINCH),"east landing opens access to the bridge winch")
+	ex.field_tick(Vector2.ZERO,"interact",false)
+	check(street.walkable(MID_SPAN) and ex.ledger.data.boulevard_bridge and not ex.dirty,"winch creates and saves a walkable return bridge")
+	check(walk_to(street,MID_SPAN) and walk_to(street,Boulevard.ENTRY),"return across the center bridge without current")
+	ex.field_tick(Vector2.ZERO,"interact",false)
+	check(ex.route is Sluice and ex.route.player == Sluice.OUTLET,"physical exit returns to the flood door")
+	var sluice := ex.route as Sluice
+	check(walk_to(sluice,Sluice.EAST),"the upstream east regulator remains reachable from the door")
+	ex.field_tick(Vector2.ZERO,"interact",false)
+	check(sluice.mode == Sluice.DRAINED and ex.ledger.data.sluice_mode == Sluice.DRAINED,"same valve lowers pressure in both rooms")
+	check(walk_to(sluice,Sluice.OUTLET),"return to the Boulevard doorway on foot")
+	ex.field_tick(Vector2.ZERO,"interact",false)
+	street = ex.route as Boulevard
+	check(street != null and street.mode == Sluice.DRAINED and not street.walkable(NORTH_SPAN) and street.walkable(SOUTH_SPAN) and street.walkable(MID_SPAN),"drained opens the lower road and keeps the built bridge")
+	check(walk_to(street,Boulevard.REFUGE),"walk to the exposed lower refuge")
+	ex.field_tick(Vector2.ZERO,"interact",false)
+	check(street.refuge_read and ex.ledger.data.refuge_names and not ex.ledger.data.evacuation_register,"refuge names are optional and independent of the upstream register")
+	var alternate := Boulevard.new()
+	alternate.configure(Sluice.DRAINED,false,false)
+	check(walk_to(alternate,SOUTH_SPAN) and walk_to(alternate,Boulevard.OUTLET-Vector2(32,0)),"new drained approach can reach the memorial without a prior bridge or gear")
+	check(not alternate.surging() and not alternate.walkable(Boulevard.OUTLET),"drained route has no current and stops at the sealed stair")
+	var cold := Expedition.new(path)
+	street = enter_boulevard(cold)
+	check(street.mode == Sluice.DRAINED and street.refuge_read and street.shortcut_open and street.tide_tick == 0,"cold return restores only safe persistent facts")
+	cold.reset_or_drill()
+	check(cold.route is Sluice and cold.route.player == Sluice.OUTLET,"Q returns to the prior safe doorway")
+	var impossible := Ledger.DEFAULTS.duplicate()
+	impossible.boulevard_bridge = true
+	check(not Ledger.valid(impossible),"checkpoint refuses a lowered bridge before the knight")
+	for suffix in ["",".previous",".new",".previous.new"]:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path+suffix))
+	print("Flooded Boulevard: %d passed, %d failed." % [good,bad])
+	quit(int(bad > 0))

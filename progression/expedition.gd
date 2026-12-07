@@ -1,5 +1,6 @@
 extends RefCounted
 const Route = preload("res://world/fallen_route.gd")
+const Boulevard = preload("res://world/sunken_boulevard.gd")
 const Sluice = preload("res://world/sunken_sluice.gd")
 const Hall = preload("res://world/blackstone_oath_hall.gd")
 const Granary = preload("res://world/blackstone_granary.gd")
@@ -33,6 +34,7 @@ var den_return: Den
 var bastion_return: Bastion
 var granary_return: Granary
 var hall_return: Hall
+var sluice_return: Sluice
 var note := ""
 var dirty := false
 
@@ -60,6 +62,7 @@ func _enter_barracks(practice: bool) -> void:
 	bastion_return = null
 	granary_return = null
 	hall_return = null
+	sluice_return = null
 	route = Route.new()
 	route.fighter = _make_fighter()
 	route.shortcut_open = ledger.data.shortcut
@@ -90,6 +93,7 @@ func enter_gallery() -> bool:
 	bastion_return = null
 	granary_return = null
 	hall_return = null
+	sluice_return = null
 	drill = false
 	at_forge = false
 	route = gallery
@@ -308,15 +312,43 @@ func _leave_sluice() -> void:
 	if ledger.data.evacuation_register:
 		route.status = "The watch kept its oath. The flood door kept people in."
 
+func _enter_boulevard(sluice: Sluice) -> void:
+	sluice.boulevard_requested = false
+	sluice_return = sluice
+	var boulevard := Boulevard.new()
+	boulevard.fighter = sluice.fighter
+	boulevard.configure(sluice.mode,ledger.data.boulevard_bridge,ledger.data.refuge_names)
+	route = boulevard
+
+func _leave_boulevard() -> void:
+	route = sluice_return
+	sluice_return = null
+	route.player = Sluice.OUTLET
+	if ledger.data.refuge_names:
+		route.status = "The refuge remembers the names the Crown omitted."
+	elif ledger.data.boulevard_bridge:
+		route.status = "The boulevard return bridge is down."
+
 func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 	if at_forge:
 		return
 	route.step(heading,action,guard)
+	if route is Boulevard:
+		var boulevard := route as Boulevard
+		if ledger.capture_boulevard(boulevard.shortcut_open,boulevard.refuge_read):
+			dirty = true
+			save_pending()
+		if route.returned:
+			_leave_boulevard()
+		return
 	if route is Sluice:
 		var sluice := route as Sluice
 		if ledger.capture_sluice(sluice.mode,sluice.register_read):
 			dirty = true
 			save_pending()
+		if sluice.boulevard_requested and ledger.data.hollow_knight:
+			_enter_boulevard(sluice)
+			return
 		if route.returned:
 			_leave_sluice()
 		return
@@ -430,7 +462,9 @@ func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 			save_pending()
 			at_forge = true
 			if not dirty:
-				if ledger.data.evacuation_register:
+				if ledger.data.refuge_names:
+					note = "The smith: Bring me the names. We can cut deeper than their decree."
+				elif ledger.data.evacuation_register:
 					note = "The smith: Forty-one at a closed door. We can put their names back on it."
 				elif ledger.data.granary_marks:
 					note = "The smith: Undelivered, but marked as paid. Bring those marks to the inner watch."
@@ -469,6 +503,9 @@ func reset_or_drill() -> void:
 		if not dirty:
 			note = ""
 		_enter_barracks(true)
+	elif route is Boulevard:
+		save_pending()
+		_leave_boulevard()
 	elif route is Sluice:
 		save_pending()
 		_leave_sluice()

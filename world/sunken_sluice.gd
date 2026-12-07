@@ -22,6 +22,7 @@ const DRAINED := "drained"
 
 var mode := PRESSURE
 var register_read := false
+var boulevard_requested := false
 
 func _init() -> void:
 	player = ENTRY
@@ -33,7 +34,7 @@ func tile(c: Vector2i) -> String:
 	if c.y < 0 or c.y >= MAP.size() or c.x < 0 or c.x >= MAP[c.y].length():
 		return "#"
 	var t: String = MAP[c.y][c.x]
-	if t == "~" or (t == "F" and mode == DRAINED) or (t == "B" and mode == PRESSURE) or t == "X":
+	if t == "~" or (t == "F" and mode == DRAINED) or (t == "B" and mode == PRESSURE):
 		return "#"
 	return t
 
@@ -48,7 +49,7 @@ func hint() -> String:
 	if player.distance_to(REGISTER) < 28.0:
 		return "The evacuation register lies below the water" if mode == PRESSURE and not register_read else "E / B: Read the evacuation register"
 	if player.distance_to(OUTLET) < 35.0:
-		return "E / B: Inspect the flood door"
+		return "E / B: Enter the flooded boulevard"
 	return ""
 
 func interact() -> void:
@@ -67,4 +68,4 @@ func interact() -> void:
 		register_read = true
 		status = "Evacuation register: 41 reached the flood door. Royal order: keep it shut."
 	elif player.distance_to(OUTLET) < 35.0:
-		status = "A sealed flood door. The cut stone beyond leads deeper into the city."
+		boulevard_requested = true

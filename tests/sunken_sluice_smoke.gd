@@ -1,4 +1,5 @@
 extends "res://tests/oath_hall_smoke.gd"
+const Boulevard = preload("res://world/sunken_boulevard.gd")
 const UPPER := Vector2(336,80)
 const LOWER := Vector2(336,208)
 
@@ -30,9 +31,10 @@ func _initialize() -> void:
 	check(walk_to(r,Sluice.REGISTER),"access west waterline")
 	ex.field_tick(Vector2.ZERO,"interact",false)
 	check(not r.register_read,"submerged register is not collected by proximity")
-	check(walk_to(r,Sluice.OUTLET-Vector2(32,0)) and not r.walkable(Sluice.OUTLET),"walk to the flood door using the raised deck")
+	check(walk_to(r,Sluice.OUTLET-Vector2(32,0)) and r.walkable(Sluice.OUTLET),"walk to the flood door using the raised deck")
 	ex.field_tick(Vector2.ZERO,"interact",false)
-	check(r.status.contains("sealed flood door"),"the end of this slice remains a closed flood door")
+	check(ex.route is Boulevard,"the opened flood door connects the boulevard")
+	ex.field_tick(Vector2.ZERO,"interact",false)
 	check(walk_to(r,Sluice.EAST),"far-side regulator reachable")
 	ex.field_tick(Vector2.ZERO,"interact",false)
 	check(r.mode == Sluice.DRAINED and r.walkable(LOWER) and not r.walkable(UPPER),"east valve swaps actual crossing collision")

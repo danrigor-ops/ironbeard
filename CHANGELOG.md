@@ -19,3 +19,4 @@
 - Opened the Blackstone Granary. Push the loaded crate onto the dispatch scale to lift the inner passage; a return winch resets a bad move. Optional dispatch marks corroborate the levy record and change the Ironhold response.
 - Connected Blackstone’s Oath Hall. The Hollow Knight chains a wide cut into a narrow echo; dispatch evidence can break the echo without skipping the fight. Victory saves and opens the sluice stair toward the Sunken Halls.
 - Opened the first Sunken Halls room. Its two linked regulators swap the walkable routes and expose an optional evacuation record. Checkpoint v13 tracks valve state and discovered evidence.
+- Connected the Flooded Boulevard. The saved valve state selects the guardable surge or drained refuge path. Both can lower a persistent return bridge; the refuge names are separately saved in checkpoint v14.
