@@ -71,6 +71,7 @@ const TORCH_SPOTS := [Vector2(112,96),Vector2(271,40),Vector2(431,128),Vector2(5
 var expedition: Expedition
 var route: Route
 var save_path := "user://ironbeard_checkpoint.json"
+var ignore_launch_input := false
 var forge_selected := 0
 var fitting_selected := 0
 var fitting_tab := false
@@ -85,6 +86,9 @@ func _ready() -> void:
 	fitting_selected = int(expedition.ledger.data.fitting == Fittings.FLEET)
 
 func _physics_process(_dt: float) -> void:
+	if ignore_launch_input:
+		ignore_launch_input = false
+		return
 	if Input.is_action_just_pressed("switch_profile"):
 		expedition.reset_or_drill()
 		route = expedition.route

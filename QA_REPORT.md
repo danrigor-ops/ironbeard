@@ -142,3 +142,7 @@ A single headless expedition starts in the barracks from an unused save path, wa
 The run logged 17,198 ticks (286.63 seconds of simulation at 60 Hz). This excludes real reading, puzzle discovery, menus, exploration and player trial and error. It is a regression metric for the connected development route, not an estimate of first-time playtime or proof of the 8–12-hour target. The test uses the expedition model, not live hardware, rendering or release exports.
 
 All 32 headless suites passed (820 assertions, including 142 in this route).
+
+## Boot and onboarding
+
+22 checks cover the configured title, empty and valid slots, field manual, three opening cards, skip, real injected keyboard/controller events, live barracks motion, saved loadout, and incompatible/backup checkpoint handling. All 33 headless suites passed (842 assertions). Three native 640×360 Linux software-GL frames show the title, field manual and first intro card. The controller events were simulated, not a physical controller test.

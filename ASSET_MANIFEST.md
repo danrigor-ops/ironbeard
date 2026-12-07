@@ -89,3 +89,5 @@ The Binding Vault reuses the existing licensed cracked wall, grates, orb and the
 The Hollow King uses the documented CC0 ancient lich at integer 4× as an internal encounter sprite only. The collars and lectern reuse existing assets, including the free SpriteCook scroll. Attack warning and line effects are rendered in-engine. No paid generation or imports.
 
 Homecoming uses unchanged CC0 grass and dwarf tiles, existing SpriteCook scroll and axe icons, and a small bell animated in Godot. The citizen art is an internal stand-in. Credits reference both asset collections. No paid generation or imports.
+
+The title, field manual and opening cards reuse the documented CC0 quarry wall, gate, two torch frames and unchanged SpriteCook axe and scroll icons. The pixel wordmark, frames and embers are drawn in Godot. No new credits, packs or purchases.

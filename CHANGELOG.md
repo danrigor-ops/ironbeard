@@ -35,3 +35,5 @@
 - Linked the defeated king’s exit to Ironhold’s First Bell courtyard. Optional evidence and rescue choices change the homecoming text. The epilogue and credits can be replayed after victory; checkpoint v27 stores completion.
 
 - Added a clean-slot Godot regression run through all eight bosses, ending cards, credits, and a cold save reload.
+
+- Added the animated title, a three-card skippable opening, Field Manual and protected single-slot Continue.
