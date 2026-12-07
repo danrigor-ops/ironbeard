@@ -2,13 +2,13 @@ extends "res://world/fallen_route.gd"
 ## A quiet walkable service landing; the platform is the only crossing.
 const MAP := [
 	"####################",
-	"#.........~........#",
+	"#.........~.....E..#",
 	"#...L.....~...##...#",
 	"#..###....~........#",
 	"#.........D.....C..#",
 	"#...G.....~........#",
 	"#.....##..~...##...#",
-	"#...L.....~........#",
+	"#...L.....~.....A..#",
 	"#.E.......~........#",
 	"####################",
 ]
@@ -16,12 +16,16 @@ const ENTRY := Vector2(80,272)
 const NORTH := Vector2(144,80)
 const SOUTH := Vector2(144,240)
 const DECK := Vector2(336,144)
+const COURT_DOOR := Vector2(528,48)
+const CREW_DOOR := Vector2(528,240)
 const LOG := Vector2(528,144)
 const LOG_QUOTE := "Third bell. The crown sealed the lift with the night crew still below."
 
 var north := 0
 var south := 0
 var locked_in := false
+var court_requested := false
+var crew_requested := false
 
 func _init() -> void:
 	player = ENTRY
@@ -50,6 +54,10 @@ func hint() -> String:
 		return "North secured" if locked_in else "E / B: Turn north ratchet"
 	if player.distance_to(SOUTH) < 35.0:
 		return "South secured" if locked_in else "E / B: Turn south ratchet"
+	if player.distance_to(COURT_DOOR) < 34.0:
+		return "E / B: Enter the gate court"
+	if player.distance_to(CREW_DOOR) < 34.0:
+		return "E / B: Use the crew stair" if claimed else "Unmarked stair: route unclear"
 	if player.distance_to(LOG) < 34.0:
 		return "E / B: Read the shift log"
 	return "North %s  /  South %s" % [north,south]
@@ -59,6 +67,16 @@ func interact() -> void:
 		return
 	if player.distance_to(ENTRY) < 34.0:
 		returned = true
+		return
+	if player.distance_to(COURT_DOOR) < 34.0 and shortcut_open:
+		court_requested = true
+		return
+	if player.distance_to(CREW_DOOR) < 34.0 and shortcut_open:
+		if claimed:
+			court_requested = true
+			crew_requested = true
+		else:
+			status = "The stair marker is worn away. Find a record of the crew route."
 		return
 	if player.distance_to(LOG) < 34.0 and shortcut_open:
 		claimed = true

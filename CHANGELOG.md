@@ -9,3 +9,4 @@
 - Animated Borin’s walk, guard, attack anticipation, contact and recovery in four facings. Attack trails now follow weapon reach and arc; shield blocks and hits have separate sparks.
 - Connected the Signal Gallery to Ironhold. The shutter guard has a brief whiff opening and a longer perfect-block stagger. Light the relay and lift the lower shortcut; existing checkpoints migrate to v2.
 - Added the Lift Landing beyond the powered Signal Gallery, a two-ratchet platform puzzle and the first recoverable shift log. A new forge response acknowledges the discovery; earlier checkpoints migrate to v3.
+- Opened the Gate Court from the Lift Landing, with a standard route and a crew stair revealed by the shift log. Added the initial Gatekeeper fight, two readable attacks and a persistent victory that unseals the mine stair.

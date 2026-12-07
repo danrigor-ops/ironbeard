@@ -1,5 +1,6 @@
 extends Node2D
 const Route = preload("res://world/fallen_route.gd")
+const Court = preload("res://world/gatekeeper_court.gd")
 const Landing = preload("res://world/lift_landing.gd")
 const Gallery = preload("res://world/signal_gallery.gd")
 const Expedition = preload("res://progression/expedition.gd")
@@ -78,7 +79,8 @@ func _draw() -> void:
 	draw_rect(Rect2(0,0,640,360),Color("#101219"))
 	var gallery: bool = expedition.in_gallery
 	var landing: bool = expedition.in_landing
-	var map: Array = Landing.MAP if landing else (Gallery.MAP if gallery else Route.TILES)
+	var court := route as Court
+	var map: Array = Court.MAP if court != null else (Landing.MAP if landing else (Gallery.MAP if gallery else Route.TILES))
 	for y in map.size():
 		for x in map[y].length():
 			var p := Vector2(x*32,y*32)
@@ -91,7 +93,7 @@ func _draw() -> void:
 			if t == "#":
 				draw_texture(WALL,p,Color(0.65,0.61,0.60) if (x+y)%6 < 1 else Color(0.49,0.47,0.49))
 			else:
-				draw_texture(FLOOR if y in [1,5,8] and (x+y)%3 != 2 else FLOOR_PLAIN,p,Color("#a29a8e") if landing else (Color("#8f9d9b") if gallery else Color(0.70,0.66,0.71)))
+				draw_texture(FLOOR if y in [1,5,8] and (x+y)%3 != 2 else FLOOR_PLAIN,p,Color("#a99a9b") if court != null else (Color("#a29a8e") if landing else (Color("#8f9d9b") if gallery else Color(0.70,0.66,0.71))))
 			if t == "D":
 				if landing:
 					if route.shortcut_open:
@@ -105,9 +107,13 @@ func _draw() -> void:
 					draw_texture(RAIL,p)
 			if t == "G":
 				draw_texture(GRATE,p,Color("#a19c8b") if gallery else Color(0.76,0.70,0.68))
-			if t == "E":
-				draw_texture(STEP_EXIT,p)
+			if t == "E" or t == "A":
+				draw_texture(STEP_EXIT,p,Color("#8fb5ae") if t == "A" else Color.WHITE)
+			if court != null and t == "D" and court.shortcut_open:
+				draw_texture(STEP_EXIT,p,Color("#cab895"))
 	var lamps := [Vector2(144,80),Vector2(144,224),Vector2(300,144),Vector2(396,144),Vector2(529,129)] if landing else ([Vector2(256,96),Vector2(431,56),Vector2(529,209),Vector2(592,132)] if gallery else TORCH_SPOTS)
+	if court != null:
+		lamps = [Vector2(112,144),Vector2(304,144),Vector2(528,87),Vector2(592,207)]
 	for p in lamps:
 		torch_at(p)
 	if landing:
@@ -118,15 +124,15 @@ func _draw() -> void:
 	elif gallery:
 		var latched: bool = (route as Gallery).rail_lit
 		draw_signal_latch(Gallery.LATCH,latched)
-	else:
+	elif court == null:
 		draw_rect(Rect2(Route.WINCH+Vector2(-10,5),Vector2(20,4)),Color("#222025"))
 		draw_rect(Rect2(Route.WINCH+Vector2(-9,-7),Vector2(18,13)),Color("#51464a"))
 		draw_line(Route.WINCH+Vector2(-5,3),Route.WINCH+Vector2(4,-13),Color("#b59a6c"),3)
 		draw_texture(OPEN_COFFER if route.claimed else COFFER,Route.CHEST-Vector2(16,19))
 	var player: Vector2 = route.player.round()
 	var enemy: Vector2 = route.enemy.round()
-	if route.foe_state == Route.Sentry.WINDUP and not gallery:
-		var end := enemy + route.foe_direction * (42.0 if gallery else 58.0)
+	if route.foe_state == Route.Sentry.WINDUP and not gallery and court == null:
+		var end := enemy + route.foe_direction * 58.0
 		draw_line(enemy,end.round(),Color("#8c4734"),6)
 		draw_line(enemy,end.round(),Color("#ffc778"),2 if clock%12 < 7 else 1)
 	if route.foe_state != Route.Sentry.DEAD and enemy.y < player.y:
@@ -136,10 +142,25 @@ func _draw() -> void:
 		draw_foe(enemy)
 	if route.foe_state == Route.Sentry.DEAD and not landing:
 		draw_texture_rect(SENTINEL,Rect2(enemy-Vector2(14,9),Vector2(28,12)),false,Color("#656071"))
-	if gallery and route.foe_state == Route.Sentry.WINDUP:
-		draw_gallery_telegraph(enemy)
+	if route.foe_state == Route.Sentry.WINDUP:
+		if gallery:
+			draw_gallery_telegraph(enemy)
+		elif court != null:
+			draw_court_telegraph(court,enemy)
 	draw_impact(enemy)
 	hud()
+
+func draw_court_telegraph(court: Court, at: Vector2) -> void:
+	var angle := court.foe_direction.angle()
+	var span := acos(court.attack_arc())
+	var reach := court.attack_reach()
+	var tone := Color("#e9a675") if court.pattern == Court.Pattern.HAMMER_LINE else Color("#e77e72")
+	for side in [-1.0,1.0]:
+		var tip := (at+Vector2.from_angle(angle+span*side)*reach).round()
+		draw_line(at,tip,Color("#532a2c"),4,false)
+		draw_line(at,tip,tone,1,false)
+	draw_arc(at,reach,angle-span,angle+span,24,Color("#532a2c"),4,false)
+	draw_arc(at,reach,angle-span,angle+span,24,tone,1,false)
 
 func draw_gallery_telegraph(at: Vector2) -> void:
 	# Floor-aligned warning markings remain visible even where the dwarf and guard overlap.
@@ -222,6 +243,10 @@ func draw_foe(p: Vector2) -> void:
 	if route.hit_flash > 0: shade = Color("#ffab81")
 	elif route.block_flash > 0: shade = Color("#afc9d1")
 	elif route.foe_state == Route.Sentry.STAGGER: shade = Color("#c1aaaa")
+	if route is Court:
+		var boss_tone := Color("#b98d78") if shade == Color.WHITE else shade
+		draw_texture_rect(SENTINEL,Rect2(p-Vector2(64,105),Vector2(128,128)),false,boss_tone)
+		return
 	draw_texture_rect(SENTINEL,Rect2(p-Vector2(32,49),Vector2(64,64)),false,shade)
 	var max_hp := Gallery.WATCH_HP if expedition.in_gallery else 65
 	if route.foe_state == Route.Sentry.STAGGER or route.foe_hp < max_hp:
@@ -272,8 +297,12 @@ func hud() -> void:
 	# 320px playfield + 40px HUD, with a restrained objective header above the wall.
 	draw_rect(Rect2(0,0,640,26),Color("#17181e"))
 	draw_rect(Rect2(0,25,640,1),Color("#665350"))
-	var room_title := "LIFT LANDING" if expedition.in_landing else ("SIGNAL GALLERY" if expedition.in_gallery else "COURIER BARRACKS")
+	var room_title := "GATE COURT" if route is Court else ("LIFT LANDING" if expedition.in_landing else ("SIGNAL GALLERY" if expedition.in_gallery else "COURIER BARRACKS"))
 	draw_string(font,Vector2(14,19),"FALLEN GATE  /  "+room_title,HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("#e4c8a3"))
+	if route is Court and route.foe_hp > 0:
+		draw_string(font,Vector2(268,13),"THE GATEKEEPER",HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color("#d9a686"))
+		draw_rect(Rect2(268,16,108,4),Color("#372826"))
+		draw_rect(Rect2(269,17,roundi(106.0*route.foe_hp/Court.MAX_HP),2),Color("#cc765d"))
 	var advice: String = route.hint()
 	draw_string(font,Vector2(624-font.get_string_size(advice,HORIZONTAL_ALIGNMENT_LEFT,-1,13).x,18),advice,HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("#d0ae7c"))
 	draw_rect(Rect2(0,320,640,40),Color("#17181e"))
@@ -287,4 +316,4 @@ func hud() -> void:
 		draw_rect(Rect2(145,126,350,97),Color(0.10,0.10,0.14,0.96))
 		draw_rect(Rect2(145,126,350,97),Color("#977e60"),false,1)
 		draw_string(font,Vector2(163,164),"Courier’s cache recovered" if route.returned else "Borin fell at the gate",HORIZONTAL_ALIGNMENT_LEFT,-1,25,Color("#e4c8a3"))
-		draw_string(font,Vector2(165,197),"Q / START to return to Ironhold" if expedition.in_gallery else "Q / START to retry or return to the forge",HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("#c9b394"))
+		draw_string(font,Vector2(165,197),"Q / START to return to the lift" if route is Court else ("Q / START to return to Ironhold" if expedition.in_gallery else "Q / START to retry or return to the forge"),HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("#c9b394"))

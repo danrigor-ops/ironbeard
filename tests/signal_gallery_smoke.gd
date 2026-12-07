@@ -49,6 +49,7 @@ func run() -> void:
 	var legacy := Ledger.DEFAULTS.duplicate()
 	legacy.erase("signal")
 	legacy.erase("shift_log")
+	legacy.erase("gatekeeper")
 	legacy.version = 1
 	legacy.shortcut = true
 	legacy.sentinel = true

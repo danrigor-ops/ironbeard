@@ -13,6 +13,7 @@ func run() -> void:
 	var exp := Expedition.new(path)
 	var version_two := Ledger.DEFAULTS.duplicate()
 	version_two.erase("shift_log")
+	version_two.erase("gatekeeper")
 	version_two.version = 2.0
 	version_two.sentinel = true
 	version_two.cache = true
@@ -23,7 +24,7 @@ func run() -> void:
 	file.store_string(JSON.stringify(version_two))
 	file.close()
 	exp = Expedition.new(path)
-	check(exp.at_forge and exp.ledger.data.version == 3 and exp.ledger.data.forged and exp.ledger.data.equipped == "gatewright" and not exp.ledger.data.shift_log,"v2 migrates with crafted equipment and no fabricated log")
+	check(exp.at_forge and exp.ledger.data.version == Ledger.VERSION and exp.ledger.data.forged and exp.ledger.data.equipped == "gatewright" and not exp.ledger.data.shift_log,"v2 migrates with crafted equipment and no fabricated log")
 	check(exp.enter_gallery(),"migrated save reaches the gallery")
 	var g := exp.route as Gallery
 	g.player = Gallery.LANDING_DOOR

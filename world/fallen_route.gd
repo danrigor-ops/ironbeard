@@ -69,6 +69,9 @@ func _slide(from: Vector2, delta: Vector2) -> Vector2:
 		result.y += delta.y
 	return result
 
+func body_keepout() -> float:
+	return 22.0
+
 func step(heading: Vector2, action := "", guard := false) -> void:
 	moving = false
 	if fighter.hp <= 0 or returned:
@@ -82,7 +85,7 @@ func step(heading: Vector2, action := "", guard := false) -> void:
 		"interact": interact()
 	var direction := fighter.facing if fighter.phase == Fighter.Phase.DODGE else heading.limit_length()
 	var goal := _slide(player,direction*1.85*fighter.move_scale())
-	if foe_state != Sentry.DEAD and goal.distance_to(enemy) < 22.0 and goal.distance_to(enemy) < player.distance_to(enemy):
+	if foe_state != Sentry.DEAD and goal.distance_to(enemy) < body_keepout() and goal.distance_to(enemy) < player.distance_to(enemy):
 		goal = player
 	moving = not player.is_equal_approx(goal)
 	if moving:

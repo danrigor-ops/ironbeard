@@ -29,3 +29,7 @@ The new focused suite covers the live 9-tick whiff opening (Gatewright lands; Va
 25 focused checks cover migration of a v2 equipped save, a relay-gated room transition, both wrong and correct counterweight totals, physical deck traversal, exit and re-entry, a story discovery without duplicate loot, and the smith's conditional callback. The successful run uses real walking and interaction processing, plus a simulated keyboard event on reload. Three native 640×360 graphical fixtures show initial puzzle, secured deck and the log. No new artwork was purchased or generated.
 
 All seven Godot 4.7.2 headless suites passed: 176 assertions total. No first-time human playthrough, hardware input, or desktop/web export was verified.
+
+## Gate Court and first Gatekeeper pass
+
+25 focused assertions cover both court entrances, the optional shift-log path, death/retry through the proper doorway, physical cover, the two warning geometries, one uninterrupted assisted stock-axe victory and the opened stair on cold reload. All eight headless suites passed (201 assertions). Reviewed three native 640×360 Godot graphics fixtures for the hammer, chain and open stair. The boss uses a temporary 128 px view of the already documented CC0 sentinel texture. Hollow Mines, final boss artwork and first-time player balance are not verified.

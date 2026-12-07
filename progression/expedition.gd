@@ -1,5 +1,6 @@
 extends RefCounted
 const Route = preload("res://world/fallen_route.gd")
+const Court = preload("res://world/gatekeeper_court.gd")
 const Landing = preload("res://world/lift_landing.gd")
 const Gallery = preload("res://world/signal_gallery.gd")
 const Fighter = preload("res://combat/fighter.gd")
@@ -14,6 +15,7 @@ var drill := false
 var in_gallery := false
 var in_landing := false
 var gallery_return: Gallery
+var landing_return: Landing
 var note := ""
 var dirty := false
 
@@ -29,6 +31,7 @@ func _enter_barracks(practice: bool) -> void:
 	in_gallery = false
 	in_landing = false
 	gallery_return = null
+	landing_return = null
 	route = Route.new()
 	route.fighter = Fighter.new(ledger.equipped())
 	route.shortcut_open = ledger.data.shortcut
@@ -50,6 +53,7 @@ func enter_gallery() -> bool:
 	in_gallery = true
 	in_landing = false
 	gallery_return = null
+	landing_return = null
 	drill = false
 	at_forge = false
 	route = gallery
@@ -76,14 +80,49 @@ func _leave_landing() -> void:
 	route.player = Gallery.LANDING_DOOR
 	route.status = "Shift log recovered. Return by the lower shutter." if ledger.data.shift_log else "The lift landing is still open."
 
+func _enter_court(landing: Landing) -> void:
+	var court := Court.new()
+	if landing.crew_requested:
+		court.start_via_crew()
+	landing.court_requested = false
+	landing.crew_requested = false
+	landing_return = landing
+	court.fighter = landing.fighter
+	if ledger.data.gatekeeper:
+		court.restore_victory()
+	in_landing = false
+	route = court
+
+func _leave_court(retry := false) -> void:
+	var court := route as Court
+	route = landing_return
+	landing_return = null
+	in_landing = true
+	route.player = Landing.CREW_DOOR if court.crew else Landing.COURT_DOOR
+	if retry and court.fighter.hp <= 0:
+		route.fighter = Fighter.new(ledger.equipped())
+	if ledger.data.gatekeeper:
+		route.status = "The Gatekeeper is down. The lower stairs are open."
+
 func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 	if at_forge:
 		return
 	route.step(heading,action,guard)
+	if route is Court:
+		if route.foe_state == Route.Sentry.DEAD and ledger.capture_gatekeeper():
+			dirty = true
+			save_pending()
+		if route.returned:
+			_leave_court()
+		return
 	if in_landing:
 		if route.claimed and ledger.capture_shift_log():
 			dirty = true
 			save_pending()
+		var landing := route as Landing
+		if landing.court_requested and ledger.data.signal:
+			_enter_court(landing)
+			return
 		if route.returned:
 			_leave_landing()
 		return
@@ -128,6 +167,9 @@ func reset_or_drill() -> void:
 		if not dirty:
 			note = ""
 		_enter_barracks(true)
+	elif route is Court:
+		save_pending()
+		_leave_court(true)
 	elif in_landing:
 		save_pending()
 		_leave_landing()
