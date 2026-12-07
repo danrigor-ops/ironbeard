@@ -57,4 +57,6 @@
 - **Tested:** 576 automated assertions across twenty-six Godot suites (19 new). Three native 640×360 graphical fixtures reviewed. No first-time playtime or release exports verified.
 - **Forgotten Kingdom / Echo Workshop:** Across the paired seam, record a stance on the west plate, run to the east plate, and briefly hold both with the echo to lift the Warden approach seal. The optional rubbing can tune a longer take. Version 23 persists the open seal, never the transient echo.
 - **Tested:** All twenty-seven Godot suites passed (598 automated assertions; 22 new). Three native 640×360 graphical fixtures reviewed. No campaign timing or release exports verified.
-- **Next:** Connect the Ancient Warden and let the player use shared control in combat.
+- **Forgotten Kingdom / Warden Sanctum:** The Ancient Warden alternates its hammer with a moving wall of current. Read its alternate gaps as it weakens, or record one grounding echo for an additional middle gap and a longer opening. Checkpoint v24 saves victory and unseals the Throne Beneath stair.
+- **Tested:** All twenty-eight Godot suites passed (617 automated assertions; 19 new). Three native 640×360 graphical fixtures reviewed. The boss art remains a licensed stand-in. No export or human playtime verified.
+- **Next:** Build the Throne Beneath opening and show the cost of the Crown's single-voice rule.

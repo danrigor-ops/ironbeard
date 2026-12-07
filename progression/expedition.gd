@@ -1,5 +1,6 @@
 extends RefCounted
 const Route = preload("res://world/fallen_route.gd")
+const Warden = preload("res://world/forgotten_warden_sanctum.gd")
 const Workshop = preload("res://world/forgotten_echo_workshop.gd")
 const Works = preload("res://world/forgotten_first_works.gd")
 const Command = preload("res://world/citadel_command_hall.gd")
@@ -53,6 +54,7 @@ var terrace_return: Terrace
 var wings_return: Wings
 var command_return: Command
 var works_return: Works
+var workshop_return: Workshop
 var note := ""
 var dirty := false
 
@@ -90,6 +92,7 @@ func _enter_barracks(practice: bool) -> void:
 	wings_return = null
 	command_return = null
 	works_return = null
+	workshop_return = null
 	route = Route.new()
 	route.fighter = _make_fighter()
 	route.shortcut_open = ledger.data.shortcut
@@ -130,6 +133,7 @@ func enter_gallery() -> bool:
 	wings_return = null
 	command_return = null
 	works_return = null
+	workshop_return = null
 	drill = false
 	at_forge = false
 	route = gallery
@@ -568,15 +572,46 @@ func _leave_workshop() -> void:
 	works_return = null
 	route.player = Works.OUTLET
 
+func _enter_warden(workshop: Workshop) -> void:
+	workshop.warden_requested = false
+	workshop_return = workshop
+	var sanctum := Warden.new()
+	sanctum.fighter = workshop.fighter
+	if ledger.data.ancient_warden:
+		sanctum.restore_victory()
+	route = sanctum
+
+func _leave_warden() -> void:
+	var sanctum := route as Warden
+	route = workshop_return
+	workshop_return = null
+	route.player = Workshop.OUTLET
+	if sanctum.fighter.hp <= 0:
+		var ready := _make_fighter()
+		for room: Route in [route,works_return,command_return,wings_return,terrace_return,casting_return,patterns_return,furnace_return,memorial_return,boulevard_return,sluice_return,hall_return,granary_return,bastion_return,den_return,canal_return,cable_return,mine_return,court_return,landing_return,gallery_return]:
+			room.fighter = ready
+		route.status = "Back at the Warden door. Your recording can be made again."
+
 func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 	if at_forge:
 		return
 	route.step(heading,action,guard)
+	if route is Warden:
+		if route.foe_state == Route.Sentry.DEAD and ledger.capture_ancient_warden():
+			dirty = true
+			save_pending()
+		if route.returned:
+			_leave_warden()
+		return
 	if route is Workshop:
+		var shop := route as Workshop
 		if route.shortcut_open and ledger.capture_workshop_seal():
 			dirty = true
 		if dirty:
 			save_pending()
+		if shop.warden_requested and ledger.data.workshop_seal:
+			_enter_warden(shop)
+			return
 		if route.returned:
 			_leave_workshop()
 		return
@@ -848,6 +883,9 @@ func reset_or_drill() -> void:
 		if not dirty:
 			note = ""
 		_enter_barracks(true)
+	elif route is Warden:
+		save_pending()
+		_leave_warden()
 	elif route is Workshop:
 		save_pending()
 		_leave_workshop()

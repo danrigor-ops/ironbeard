@@ -29,3 +29,4 @@
 - Opened the Citadel Command Hall. The Ash General calls fixed rows in sequence. The orders forecast the second rank early; field supplies provide a single dressing. Victory opens the Forgotten Kingdom threshold, saved in v21.
 - Added the First Works beyond the Ash General. Solve the two-relay shared seam and optionally recover a stone rubbing. Both facts persist independently in checkpoint v22.
 - Opened the Echo Workshop from the First Works. Record a temporary echo on the west plate and hold the east to unseal the Warden approach, optionally extending the recording with the rubbing. Checkpoint v23 preserves the open seal.
+- Connected the Warden Sanctum. The Ancient Warden sweeps a moving wall through alternate marked gaps. A one-use recording grounds a second gap and lengthens the recovery. Victory opens the Throne Beneath stair (checkpoint v24).

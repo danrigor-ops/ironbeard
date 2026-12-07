@@ -45,7 +45,7 @@ func _initialize() -> void:
 	check(r.paired_ticks == Workshop.HOLD_TICKS-1 and not r.shortcut_open,"momentary contact does not open the latch")
 	wait_ticks(ex,1)
 	check(r.shortcut_open and r.echo_ticks == 0 and r.walkable(Workshop.GATE) and ex.ledger.data.workshop_seal and not ex.dirty,"last simultaneous tick opens and persists the gate")
-	check(walk_to(r,Workshop.GATE) and not r.walkable(Workshop.OUTLET),"clear legal access to the Warden threshold without a false room transition")
+	check(walk_to(r,Workshop.OUTLET) and r.walkable(Workshop.GATE),"released lower seal gives real access to the Warden threshold")
 	check(walk_to(r,Workshop.ENTRY),"can freely backtrack to the entrance")
 	ex.field_tick(Vector2.ZERO,"interact",false)
 	check(ex.route is Works and ex.route.player == Works.OUTLET,"return is to the lower workshop stair")

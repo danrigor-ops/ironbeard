@@ -118,3 +118,7 @@ All seven Godot 4.7.2 headless suites passed: 176 assertions total. No first-tim
 ## Forgotten Kingdom / Echo Workshop
 
 22 focused checks cover v22 migration, connected safe entry, real closed gate collision, default and tuned timing, timeout and retry, physical movement to both plates, breaking and completing the hold, true return path, cold restoration and impossible save rejection. All twenty-seven Godot 4.7.2 headless suites passed (598 assertions). Three native 640×360 software-GL fixtures show the optional tuner, simultaneous echo and player, and raised seal. No measured first-time duration, native exports or release validation.
+
+## Forgotten Kingdom / Ancient Warden
+
+19 focused checks cover v23 migration, the gate and fighter handoff, moving rather than instantaneous damage, single-hit shielding behavior, two phase timings, the real middle gap and its one-use recording, the lengthened punish window, KO return, cold restoration and invalid saves. Assisted stock-axe routes clear without damage both with and without grounding. All twenty-eight Godot 4.7.2 headless suites passed (617 assertions); three native 640×360 software-GL fixtures show the station, sweeping wall and unsealed stair. The CC0 boss art remains temporary. No measured first-time playtime or native exports.

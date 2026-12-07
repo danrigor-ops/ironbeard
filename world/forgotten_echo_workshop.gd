@@ -28,6 +28,7 @@ var tuned := false
 var echo_ticks := 0
 var echo_facing := Vector2.DOWN
 var paired_ticks := 0
+var warden_requested := false
 
 func _init() -> void:
 	player = ENTRY
@@ -39,7 +40,7 @@ func tile(c: Vector2i) -> String:
 	if c.y < 0 or c.y >= MAP.size() or c.x < 0 or c.x >= MAP[c.y].length():
 		return "#"
 	var t: String = MAP[c.y][c.x]
-	return "#" if t == "X" else t
+	return ("." if shortcut_open else "#") if t == "X" else t
 
 func duration() -> int:
 	return LONG_TAKE if tuned else SHORT_TAKE
@@ -78,7 +79,7 @@ func hint() -> String:
 	if not shortcut_open and player.distance_to(LIVE_PAD) <= PAD_RADIUS:
 		return "Hold here with an echo" if echo_ticks > 0 else "Record the west plate first"
 	if player.distance_to(OUTLET) < 39.0:
-		return "Lower seal open" if shortcut_open else "Two workers needed"
+		return "E / B: Enter the Warden sanctum" if shortcut_open else "Two workers needed"
 	return ""
 
 func interact() -> void:
@@ -88,6 +89,8 @@ func interact() -> void:
 		returned = true
 		return
 	if shortcut_open:
+		if player.distance_to(OUTLET) < 35.0:
+			warden_requested = true
 		return
 	if player.distance_to(TUNER) < 27.0:
 		if has_rubbing and not tuned:

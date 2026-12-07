@@ -7,4 +7,4 @@
 - [ ] Endgame and polish: expeditions, hunts, rematches, difficulty, NG+, UI/controller, environment animation, soundtrack, accessibility.
 - [ ] QA and release: complete runs, all classes, economy and saves, measure campaign time, Windows and web exports, release package, documentation and approval for playable public release.
 
-Next: connect the Ancient Warden beyond the Echo Workshop and apply shared control in combat. Final boss and character sprites, game audio and first-time playtesting still need work.
+Next: enter the Throne Beneath and show what happens when the Crown removes shared control. Final boss and character sprites, game audio and first-time playtesting still need work.
