@@ -114,3 +114,7 @@ All seven Godot 4.7.2 headless suites passed: 176 assertions total. No first-tim
 ## Forgotten Kingdom / First Works
 
 19 focused assertions cover v21 migration, room entry, actual crossing collision, relay tracing and wrong turns, two-feed opening, optional rubbing, backtracking, cold restoration and invalid save combinations. All twenty-six Godot 4.7.2 headless suites passed (576 assertions). Three native 640×360 software-GL fixture frames verify a one-feed warning, the completed seam and the readable rubbing. No human playtime or launch export was verified.
+
+## Forgotten Kingdom / Echo Workshop
+
+22 focused checks cover v22 migration, connected safe entry, real closed gate collision, default and tuned timing, timeout and retry, physical movement to both plates, breaking and completing the hold, true return path, cold restoration and impossible save rejection. All twenty-seven Godot 4.7.2 headless suites passed (598 assertions). Three native 640×360 software-GL fixtures show the optional tuner, simultaneous echo and player, and raised seal. No measured first-time duration, native exports or release validation.

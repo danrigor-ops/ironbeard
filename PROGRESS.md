@@ -55,4 +55,6 @@
 - **Tested:** All twenty-five Godot headless suites passed (557 automated assertions; 22 new), including both stock-axe routes, rollback and cold restore. Three native 640×360 fixture frames reviewed. The CC0 boss art is temporary. No human duration or export result.
 - **Forgotten Kingdom / First Works:** The Ash General’s tunnel now leads to pre-dwarven relays. Route both currents to a shared seam to form a two-way crossing. An optional rubbing explains why neither post may hold the stone alone. Checkpoint v22 saves the seam and the discovered evidence separately.
 - **Tested:** 576 automated assertions across twenty-six Godot suites (19 new). Three native 640×360 graphical fixtures reviewed. No first-time playtime or release exports verified.
-- **Next:** Connect the lower workshop and make the discovery matter in play.
+- **Forgotten Kingdom / Echo Workshop:** Across the paired seam, record a stance on the west plate, run to the east plate, and briefly hold both with the echo to lift the Warden approach seal. The optional rubbing can tune a longer take. Version 23 persists the open seal, never the transient echo.
+- **Tested:** All twenty-seven Godot suites passed (598 automated assertions; 22 new). Three native 640×360 graphical fixtures reviewed. No campaign timing or release exports verified.
+- **Next:** Connect the Ancient Warden and let the player use shared control in combat.

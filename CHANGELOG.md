@@ -28,3 +28,4 @@
 - Opened the Citadel Salvage Wings via the front postern or the unbound Eye’s service entrance. Commit one visible salvage trade, choose the corresponding bridge and retain the decision in checkpoint v20.
 - Opened the Citadel Command Hall. The Ash General calls fixed rows in sequence. The orders forecast the second rank early; field supplies provide a single dressing. Victory opens the Forgotten Kingdom threshold, saved in v21.
 - Added the First Works beyond the Ash General. Solve the two-relay shared seam and optionally recover a stone rubbing. Both facts persist independently in checkpoint v22.
+- Opened the Echo Workshop from the First Works. Record a temporary echo on the west plate and hold the east to unseal the Warden approach, optionally extending the recording with the rubbing. Checkpoint v23 preserves the open seal.

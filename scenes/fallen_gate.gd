@@ -1,5 +1,6 @@
 extends Node2D
 const Route = preload("res://world/fallen_route.gd")
+const Workshop = preload("res://world/forgotten_echo_workshop.gd")
 const Works = preload("res://world/forgotten_first_works.gd")
 const Command = preload("res://world/citadel_command_hall.gd")
 const Wings = preload("res://world/citadel_salvage_wings.gd")
@@ -148,6 +149,7 @@ func _draw() -> void:
 	var wings := route as Wings
 	var command := route as Command
 	var works := route as Works
+	var shop := route as Workshop
 	var map: Array = Hall.MAP if hall != null else (Granary.MAP if granary != null else (Bastion.MAP if bastion != null else (Den.MAP if den != null else (Canal.MAP if canal != null else (Cable.MAP if cable != null else (Mine.MAP if mine != null else (Court.MAP if court != null else (Landing.MAP if landing else (Gallery.MAP if gallery else Route.TILES)))))))))
 	if sluice != null:
 		map = Sluice.MAP
@@ -163,7 +165,9 @@ func _draw() -> void:
 		map = Casting.MAP
 	if terrace != null:
 		map = Terrace.MAP
-	if works != null:
+	if shop != null:
+		map = Workshop.MAP
+	elif works != null:
 		map = Works.MAP
 	elif command != null:
 		map = Command.MAP
@@ -173,6 +177,9 @@ func _draw() -> void:
 		for x in map[y].length():
 			var p := Vector2(x*32,y*32)
 			var t: String = map[y][x]
+			if shop != null:
+				draw_workshop_tile(shop,t,p,x,y)
+				continue
 			if works != null:
 				draw_works_tile(works,t,p,x,y)
 				continue
@@ -250,7 +257,9 @@ func _draw() -> void:
 			if (court != null or den != null or bastion != null or granary != null or hall != null) and t == "D" and route.shortcut_open:
 				draw_texture(STEP_EXIT,p,Color("#cab895"))
 	var lamps := [Vector2(144,80),Vector2(144,224),Vector2(300,144),Vector2(396,144),Vector2(529,129)] if landing else ([Vector2(256,96),Vector2(431,56),Vector2(529,209),Vector2(592,132)] if gallery else TORCH_SPOTS)
-	if works != null:
+	if shop != null:
+		lamps = [Vector2(117,67),Vector2(226,116),Vector2(258,251),Vector2(367,217),Vector2(533,123),Vector2(508,243)]
+	elif works != null:
 		lamps = [Vector2(109,61),Vector2(143,256),Vector2(258,143),Vector2(380,168),Vector2(451,212),Vector2(554,80)]
 	elif command != null:
 		lamps = [Vector2(112,112),Vector2(181,186),Vector2(290,185),Vector2(460,134),Vector2(524,207),Vector2(565,75)]
@@ -354,14 +363,14 @@ func _draw() -> void:
 	elif gallery:
 		var latched: bool = (route as Gallery).rail_lit
 		draw_signal_latch(Gallery.LATCH,latched)
-	elif court == null and mine == null and canal == null and den == null and bastion == null and granary == null and hall == null and sluice == null and boulevard == null and memorial == null and furnace == null and patterns == null and casting == null and terrace == null and wings == null and command == null and works == null:
+	elif court == null and mine == null and canal == null and den == null and bastion == null and granary == null and hall == null and sluice == null and boulevard == null and memorial == null and furnace == null and patterns == null and casting == null and terrace == null and wings == null and command == null and works == null and shop == null:
 		draw_rect(Rect2(Route.WINCH+Vector2(-10,5),Vector2(20,4)),Color("#222025"))
 		draw_rect(Rect2(Route.WINCH+Vector2(-9,-7),Vector2(18,13)),Color("#51464a"))
 		draw_line(Route.WINCH+Vector2(-5,3),Route.WINCH+Vector2(4,-13),Color("#b59a6c"),3)
 		draw_texture(OPEN_COFFER if route.claimed else COFFER,Route.CHEST-Vector2(16,19))
 	var player: Vector2 = route.player.round()
 	var enemy: Vector2 = route.enemy.round()
-	if route.foe_state == Route.Sentry.WINDUP and not gallery and court == null and cable == null and den == null and bastion == null and hall == null and memorial == null and furnace == null and patterns == null and casting == null and terrace == null and wings == null and command == null and works == null:
+	if route.foe_state == Route.Sentry.WINDUP and not gallery and court == null and cable == null and den == null and bastion == null and hall == null and memorial == null and furnace == null and patterns == null and casting == null and terrace == null and wings == null and command == null and works == null and shop == null:
 		var end := enemy + route.foe_direction * 58.0
 		draw_line(enemy,end.round(),Color("#8c4734"),6)
 		draw_line(enemy,end.round(),Color("#ffc778"),2 if clock%12 < 7 else 1)
@@ -370,6 +379,8 @@ func _draw() -> void:
 		draw_foe(enemy)
 	if granary != null and granary.crate_display().y < player.y:
 		draw_granary_crate(granary)
+	if shop != null and shop.echo_ticks > 0:
+		draw_workshop_echo(shop)
 	draw_borin(player)
 	if granary != null and granary.crate_display().y >= player.y:
 		draw_granary_crate(granary)
@@ -379,7 +390,7 @@ func _draw() -> void:
 		for i in range(8):
 			var jerk := Vector2.from_angle(float(i)*TAU/8.0)*float(29-den.dust)
 			draw_rect(Rect2((enemy+jerk).round(),Vector2(4,3)),Color("#caa587"))
-	if route.foe_state == Route.Sentry.DEAD and not landing and mine == null and canal == null and granary == null and sluice == null and boulevard == null and memorial == null and furnace == null and patterns == null and casting == null and terrace == null and wings == null and command == null and works == null:
+	if route.foe_state == Route.Sentry.DEAD and not landing and mine == null and canal == null and granary == null and sluice == null and boulevard == null and memorial == null and furnace == null and patterns == null and casting == null and terrace == null and wings == null and command == null and works == null and shop == null:
 		draw_texture_rect(KNIGHT if hall != null else (ARCHER if bastion != null else (DEVOURER if den != null else (HAULER if cable != null else SENTINEL))),Rect2(enemy-Vector2(14,9),Vector2(28,12)),false,Color("#656071"))
 	if command != null and command.foe_state == Route.Sentry.DEAD:
 		draw_texture_rect(GENERAL_ART,Rect2(enemy-Vector2(16,10),Vector2(32,14)),false,Color("#75534e"))
@@ -1023,7 +1034,9 @@ func hud() -> void:
 		room_title = "COMMAND HALL"
 	elif route is Works:
 		room_title = "FIRST WORKS"
-	draw_string(font,Vector2(14,19),("FORGOTTEN KINGDOM  /  " if route is Works else "CITADEL OF ASH  /  " if route is Terrace or route is Wings or route is Command else "EMBERFORGE  /  " if route is Furnace or route is Patterns or route is Casting else "SUNKEN HALLS  /  " if route is Sluice or route is Boulevard or route is Memorial else "CASTLE BLACKSTONE  /  " if route is Bastion or route is Granary or route is Hall else ("HOLLOW MINES  /  " if route is Mine or route is Cable or route is Canal or route is Den else "FALLEN GATE  /  "))+room_title,HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("#e4c8a3"))
+	elif route is Workshop:
+		room_title = "ECHO WORKSHOP"
+	draw_string(font,Vector2(14,19),("FORGOTTEN KINGDOM  /  " if route is Works or route is Workshop else "CITADEL OF ASH  /  " if route is Terrace or route is Wings or route is Command else "EMBERFORGE  /  " if route is Furnace or route is Patterns or route is Casting else "SUNKEN HALLS  /  " if route is Sluice or route is Boulevard or route is Memorial else "CASTLE BLACKSTONE  /  " if route is Bastion or route is Granary or route is Hall else ("HOLLOW MINES  /  " if route is Mine or route is Cable or route is Canal or route is Den else "FALLEN GATE  /  "))+room_title,HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("#e4c8a3"))
 	if (route is Court or route is Den or route is Hall or route is Memorial or route is Casting or route is Command) and route.foe_hp > 0:
 		draw_string(font,Vector2(308,13),"ASH GENERAL" if route is Command else "IRON COLOSSUS" if route is Casting else ("DROWNED KING" if route is Memorial else ("HOLLOW KNIGHT" if route is Hall else ("THE DEVOURER" if route is Den else "THE GATEKEEPER"))),HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color("#d9a686"))
 		draw_rect(Rect2(308,16,101,4),Color("#372826"))
@@ -1039,6 +1052,11 @@ func hud() -> void:
 		var patterns := route as Patterns
 		draw_texture(AXE_ICON,Vector2(290,3),Color("#d5b38f"))
 		draw_string(font,Vector2(315,18),Temper.label(patterns.mode),HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color("#e4c8a3"))
+	if route is Workshop and (route as Workshop).echo_ticks > 0:
+		var shop := route as Workshop
+		draw_string(font,Vector2(370,13),"ECHO",HORIZONTAL_ALIGNMENT_LEFT,-1,10,Color("#c0ddd2"))
+		draw_rect(Rect2(370,17,66,3),Color("#354743"))
+		draw_rect(Rect2(370,17,ceili(66.0*shop.echo_ticks/shop.duration()),3),Color("#a7c9bd"))
 	var advice: String = route.hint()
 	draw_string(font,Vector2(624-font.get_string_size(advice,HORIZONTAL_ALIGNMENT_LEFT,-1,13).x,18),advice,HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("#d0ae7c"))
 	draw_rect(Rect2(0,320,640,40),Color("#17181e"))
@@ -1120,7 +1138,7 @@ func draw_works_tile(works: Works, t: String, p: Vector2, x: int, y: int) -> voi
 		"D":
 			draw_texture(GRATE if works.shortcut_open else RAIL,p,Color("#aac5a8") if works.shortcut_open else Color("#708d91"))
 		"X":
-			draw_texture(RAIL,p,Color("#9a9990"))
+			draw_texture(STEP_EXIT if works.shortcut_open else RAIL,p,Color("#9a9990"))
 		"W":
 			draw_texture(GRATE,p,Color("#a7a386"))
 			draw_texture(SCROLL_ICON,(p+Vector2(16,12)-SCROLL_ICON.get_size()/2).floor(),Color("#acbcaa") if works.witness_read else Color("#e2ca97"))
@@ -1147,3 +1165,36 @@ func draw_works_relays(works: Works) -> void:
 		draw_string(font,source+Vector2(-13,22),label,HORIZONTAL_ALIGNMENT_LEFT,-1,10,line_tone)
 	if works.shortcut_open:
 		draw_line(Works.RECEIVER,Works.BRIDGE+Vector2(14,0),Color("#b0d4ab"),2,false)
+
+
+func draw_workshop_tile(shop: Workshop, t: String, p: Vector2, x: int, y: int) -> void:
+	if t == "#":
+		draw_texture(ASH_WALL if (x*3+y)%4 == 0 else WALL,p,Color("#7c9298"))
+		return
+	draw_texture(FLOOR if (x+y*2)%5 < 2 else FLOOR_PLAIN,p,Color("#9ca79c"))
+	match t:
+		"E":
+			draw_texture(STEP_EXIT,p,Color("#9bbba6"))
+		"A", "B":
+			var paired := shop.shortcut_open or shop.paired_ticks > 0
+			var lit := paired or (t == "A" and shop.echo_ticks > 0)
+			var tone := Color("#acc4a7") if lit else Color("#7e908d")
+			draw_texture(GRATE,p,tone)
+			draw_rect(Rect2(p+Vector2(3,3),Vector2(26,26)),tone,false,1)
+			draw_string(font,p+Vector2(3,29),"REC" if t == "A" else "HOLD",HORIZONTAL_ALIGNMENT_LEFT,-1,10,tone)
+			if t == "B" and shop.paired_ticks > 0:
+				draw_rect(Rect2(p+Vector2(3,4),Vector2(roundi(26.0*shop.paired_ticks/Workshop.HOLD_TICKS),2)),Color("#dae1b9"))
+		"T":
+			draw_signal_latch(p+Vector2(16,16),shop.tuned)
+			if shop.has_rubbing:
+				draw_texture(SCROLL_ICON,(p+Vector2(23,6)-SCROLL_ICON.get_size()/2).floor())
+		"D":
+			draw_texture(STEP_EXIT if shop.shortcut_open else RAIL,p,Color("#a1b4a4"))
+		"X":
+			draw_texture(RAIL,p,Color("#96958a"))
+
+func draw_workshop_echo(shop: Workshop) -> void:
+	var at := Workshop.COPY_PAD-Vector2(36,65)
+	var cell := Vector2(Motion.CELL,Motion.CELL)
+	var alpha := clampf(float(shop.echo_ticks)/36.0,0.16,0.76)
+	draw_texture_rect_region(BORIN,Rect2(at,cell),Rect2(Motion.column(shop.echo_facing)*Motion.CELL,0,Motion.CELL,Motion.CELL),Color(0.60,0.95,0.88,alpha))

@@ -28,6 +28,7 @@ enum Dial { DEAD_END, OPEN_CIRCUIT, SHARE }
 var north := Dial.DEAD_END
 var south := Dial.OPEN_CIRCUIT
 var witness_read := false
+var workshop_requested := false
 
 func _init() -> void:
 	player = ENTRY
@@ -39,7 +40,7 @@ func tile(c: Vector2i) -> String:
 	if c.y < 0 or c.y >= MAP.size() or c.x < 0 or c.x >= MAP[c.y].length():
 		return "#"
 	var t: String = MAP[c.y][c.x]
-	return "#" if t == "X" else t
+	return ("." if shortcut_open else "#") if t == "X" else t
 
 func terminal(at_north: bool) -> Vector2:
 	var dial := north if at_north else south
@@ -64,7 +65,7 @@ func hint() -> String:
 	if player.distance_to(WITNESS) < 28.0:
 		return "E / B: Read the stone rubbing"
 	if player.distance_to(OUTLET) < 33.0:
-		return "A second workshop lies below"
+		return "E / B: Enter the lower workshop" if shortcut_open else "The workshop is across the seam"
 	return ""
 
 func interact() -> void:
@@ -78,6 +79,8 @@ func interact() -> void:
 		status = "A foreman's rule: No voice shall hold the stone alone."
 		return
 	if shortcut_open:
+		if player.distance_to(OUTLET) < 33.0:
+			workshop_requested = true
 		return
 	var at_north := player.distance_to(NORTH) < 30.0
 	if not at_north and player.distance_to(SOUTH) >= 30.0:

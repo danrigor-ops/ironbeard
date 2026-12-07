@@ -37,7 +37,7 @@ func _initialize() -> void:
 	check(not ex.ledger.data.first_works_rubbing,"walking past the rubbing does not acquire it")
 	ex.field_tick(Vector2.ZERO,"interact",false)
 	check(ex.ledger.data.first_works_rubbing and works.witness_read and works.status.contains("No voice"),"reading preserves the anti-binding rule")
-	check(walk_to(works,Works.OUTLET-Vector2(0,-32)) and not works.walkable(Works.OUTLET),"find the lower workshop threshold without claiming another loaded room")
+	check(walk_to(works,Works.OUTLET) and works.walkable(Works.OUTLET),"find the reachable lower workshop threshold across the seam")
 	check(walk_to(works,Works.ENTRY),"the crossing stays reversible")
 	ex.field_tick(Vector2.ZERO,"interact",false)
 	check(ex.route == command and command.player == Command.OUTLET,"the exit returns to the correct end of the command hall")

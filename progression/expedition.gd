@@ -1,5 +1,6 @@
 extends RefCounted
 const Route = preload("res://world/fallen_route.gd")
+const Workshop = preload("res://world/forgotten_echo_workshop.gd")
 const Works = preload("res://world/forgotten_first_works.gd")
 const Command = preload("res://world/citadel_command_hall.gd")
 const Wings = preload("res://world/citadel_salvage_wings.gd")
@@ -51,6 +52,7 @@ var casting_return: Casting
 var terrace_return: Terrace
 var wings_return: Wings
 var command_return: Command
+var works_return: Works
 var note := ""
 var dirty := false
 
@@ -87,6 +89,7 @@ func _enter_barracks(practice: bool) -> void:
 	terrace_return = null
 	wings_return = null
 	command_return = null
+	works_return = null
 	route = Route.new()
 	route.fighter = _make_fighter()
 	route.shortcut_open = ledger.data.shortcut
@@ -126,6 +129,7 @@ func enter_gallery() -> bool:
 	terrace_return = null
 	wings_return = null
 	command_return = null
+	works_return = null
 	drill = false
 	at_forge = false
 	route = gallery
@@ -549,10 +553,33 @@ func _leave_first_works() -> void:
 	command_return = null
 	route.player = Command.OUTLET
 
+func _enter_workshop(works: Works) -> void:
+	works.workshop_requested = false
+	works_return = works
+	var workshop := Workshop.new()
+	workshop.fighter = works.fighter
+	workshop.has_rubbing = ledger.data.first_works_rubbing
+	if ledger.data.workshop_seal:
+		workshop.restore_open()
+	route = workshop
+
+func _leave_workshop() -> void:
+	route = works_return
+	works_return = null
+	route.player = Works.OUTLET
+
 func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 	if at_forge:
 		return
 	route.step(heading,action,guard)
+	if route is Workshop:
+		if route.shortcut_open and ledger.capture_workshop_seal():
+			dirty = true
+		if dirty:
+			save_pending()
+		if route.returned:
+			_leave_workshop()
+		return
 	if route is Works:
 		var works := route as Works
 		if works.shortcut_open and ledger.capture_first_works_seam():
@@ -561,6 +588,9 @@ func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 			dirty = true
 		if dirty:
 			save_pending()
+		if works.workshop_requested and ledger.data.first_works_seam:
+			_enter_workshop(works)
+			return
 		if route.returned:
 			_leave_first_works()
 		return
@@ -818,6 +848,9 @@ func reset_or_drill() -> void:
 		if not dirty:
 			note = ""
 		_enter_barracks(true)
+	elif route is Workshop:
+		save_pending()
+		_leave_workshop()
 	elif route is Works:
 		save_pending()
 		_leave_first_works()
