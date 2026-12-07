@@ -1,5 +1,7 @@
 extends Node2D
 const Route = preload("res://world/fallen_route.gd")
+const Expedition = preload("res://progression/expedition.gd")
+const Ledger = preload("res://progression/run_ledger.gd")
 const Fighter = preload("res://combat/fighter.gd")
 const Inputs = preload("res://scenes/player_inputs.gd")
 const art := "res://art/fallen/"
@@ -16,27 +18,56 @@ const SENTINEL = preload(art + "sentinel.png")
 const BORIN = preload(art + "borin.png")
 const TORCH_SPOTS := [Vector2(112,96),Vector2(271,40),Vector2(431,128),Vector2(592,96),Vector2(624,176),Vector2(160,209),Vector2(387,209)]
 
-var route := Route.new()
+var expedition: Expedition
+var route: Route
+var save_path := "user://ironbeard_checkpoint.json"
+var forge_selected := 0
 var font := ThemeDB.fallback_font
 var clock := 0
 
 func _ready() -> void:
 	Inputs.install()
+	expedition = Expedition.new(save_path)
+	route = expedition.route
+	forge_selected = int(expedition.ledger.data.equipped == "gatewright")
 
 func _physics_process(_dt: float) -> void:
 	if Input.is_action_just_pressed("switch_profile"):
-		route = Route.new()
-	var heading := Input.get_vector("move_left","move_right","move_up","move_down")
-	var action := ""
-	for id in ["heavy","light","dodge","interact"]:
-		if Input.is_action_just_pressed(id):
-			action = id
-			break
-	route.step(heading,action,Input.is_action_pressed("guard"))
+		expedition.reset_or_drill()
+		route = expedition.route
+	elif expedition.at_forge:
+		forge_input()
+	else:
+		var heading := Input.get_vector("move_left","move_right","move_up","move_down")
+		var action := ""
+		for id in ["heavy","light","dodge","interact"]:
+			if Input.is_action_just_pressed(id):
+				action = id
+				break
+		expedition.field_tick(heading,action,Input.is_action_pressed("guard"))
+	if expedition.dirty and clock % 120 == 0:
+		expedition.save_pending()
 	clock += 1
 	queue_redraw()
 
+func forge_input() -> void:
+	if Input.is_action_just_pressed("move_left"):
+		forge_selected = 0
+	elif Input.is_action_just_pressed("move_right"):
+		forge_selected = 1
+	if not Input.is_action_just_pressed("interact"):
+		return
+	if forge_selected == 1 and not expedition.ledger.data.forged:
+		expedition.use_forge()
+	else:
+		expedition.equip("gatewright" if forge_selected == 1 else "vanguard")
+
 func _draw() -> void:
+	if expedition == null:
+		return
+	if expedition.at_forge:
+		draw_forge()
+		return
 	draw_rect(Rect2(0,0,640,360),Color("#101219"))
 	for y in Route.TILES.size():
 		for x in Route.TILES[y].length():
@@ -75,6 +106,47 @@ func _draw() -> void:
 	if route.foe_state == Route.Sentry.DEAD:
 		draw_texture_rect(SENTINEL,Rect2(enemy-Vector2(14,9),Vector2(28,12)),false,Color("#656071"))
 	hud()
+
+func draw_forge() -> void:
+	draw_rect(Rect2(0,0,640,360),Color("#141218"))
+	for y in range(11):
+		for x in range(20):
+			if y < 3 or x < 2 or x > 17:
+				draw_texture(WALL,Vector2(x*32,y*32),Color("#54433e"))
+	for x in [66,574]:
+		torch_at(Vector2(x,72))
+	for i in range(9):
+		var life := (clock+i*17)%72
+		var spark := Vector2(309 + (i*19)%41-20+life/8,102-life)
+		draw_rect(Rect2(spark,Vector2(2,2)),Color(0.95,0.44,0.20,float(72-life)/90))
+	draw_rect(Rect2(27,89,586,209),Color(0.12,0.11,0.13,0.97))
+	draw_rect(Rect2(27,89,586,209),Color("#846759"),false,1)
+	draw_rect(Rect2(32,94,576,199),Color("#463631"),false,1)
+	draw_string(font,Vector2(36,41),"IRONHOLD  /  THE FIRST FORGE",HORIZONTAL_ALIGNMENT_LEFT,-1,24,Color("#f4d9a6"))
+	draw_string(font,Vector2(36,66),"The smith: Good iron. You want a wider swing, or a quicker axe?",HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("#ddbd96"))
+	draw_string(font,Vector2(47,116),"ROYAL FORGE IRON  %s" % expedition.ledger.iron(),HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("#deb780"))
+	draw_weapon_card(0,Vector2(48,133),Ledger.STOCK)
+	draw_weapon_card(1,Vector2(327,133),Ledger.SIDEGRADE)
+	var line := expedition.note
+	if line.is_empty():
+		line = "The workbench keeps your equipped weapon at each checkpoint."
+	draw_string(font,Vector2(47,280),line,HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("#ddbd96"))
+	draw_string(font,Vector2(36,329),"A / D or stick: choose       E / B: forge or equip       Q / START: sparring drill",HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("#ccaf90"))
+
+func draw_weapon_card(index: int, at: Vector2, profile: Ledger.Profile) -> void:
+	var active: bool = expedition.ledger.equipped() == profile
+	var available: bool = index == 0 or expedition.ledger.data.forged
+	var edge := Color("#e2ad71") if forge_selected == index else Color("#665254")
+	var bg := Color("#423038") if forge_selected == index else Color("#2a242e")
+	draw_rect(Rect2(at,Vector2(263,119)),bg)
+	draw_rect(Rect2(at,Vector2(263,119)),edge,false,1)
+	draw_string(font,at+Vector2(12,25),profile.label,HORIZONTAL_ALIGNMENT_LEFT,-1,18,Color("#f4d9a6"))
+	var detail := "Wider arc and longer reach" if index == 0 else "Quicker light swing; shorter reach"
+	draw_string(font,at+Vector2(12,49),detail,HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("#ddbd96"))
+	var light := "Light: %s dmg / %s px / %s stamina" % [profile.light.w, profile.reach_px.x, profile.stamina_cost.x]
+	draw_string(font,at+Vector2(12,72),light,HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("#ddbd96"))
+	var choice := "EQUIPPED" if active else ("READY TO EQUIP" if available else "FORGE: 1 ROYAL FORGE IRON")
+	draw_string(font,at+Vector2(12,100),choice,HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("#edbf81") if active else Color("#b99c90"))
 
 func torch_at(p: Vector2) -> void:
 	var flicker := int((clock/5+int(p.x))%5)
@@ -124,9 +196,9 @@ func hud() -> void:
 	draw_rect(Rect2(15,332,route.fighter.hp,3),Color("#c06152"))
 	draw_rect(Rect2(14,342,102,5),Color("#344038"))
 	draw_rect(Rect2(15,343,route.fighter.stamina,3),Color("#a0aa6b"))
-	draw_string(font,Vector2(130,343),route.status,HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("#e4c8a3"))
+	draw_string(font,Vector2(130,343),expedition.note if not expedition.note.is_empty() else route.status,HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("#e4c8a3"))
 	if route.returned or route.fighter.hp <= 0:
 		draw_rect(Rect2(145,126,350,97),Color(0.10,0.10,0.14,0.96))
 		draw_rect(Rect2(145,126,350,97),Color("#977e60"),false,1)
 		draw_string(font,Vector2(163,164),"Courier’s cache recovered" if route.returned else "Borin fell at the gate",HORIZONTAL_ALIGNMENT_LEFT,-1,25,Color("#e4c8a3"))
-		draw_string(font,Vector2(165,197),"Q / START to retry the internal route",HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("#c9b394"))
+		draw_string(font,Vector2(165,197),"Q / START to retry or return to the forge",HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("#c9b394"))

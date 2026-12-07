@@ -6,7 +6,7 @@ You return from a dangerous expedition with something tangible: an axe you can b
 
 ## Internal Fallen Gate route
 
-Open `project.godot` and press F5 for the courier-barracks route: open the freight shortcut, tackle the sentinel, recover the cache and return to the exit. It is a single internal room, not a campaign release. Open `scenes/forge_lab.tscn` and press F6 for the combat timing lab.
+Open `project.godot` and press F5 for the courier-barracks route: open the freight shortcut, tackle the sentinel, recover the cache and return to the Ironhold workbench. Compare the two axes, forge the quicker Gatewright Axe with the recovered iron, and use either weapon in a no-loot drill. An automatic local checkpoint resumes at the entrance or workbench. It is one internal room and a forge station, not a campaign release. Open `scenes/forge_lab.tscn` and press F6 for the combat timing lab.
 
 | Action | Keyboard | Controller mapping |
 | --- | --- | --- |
@@ -14,6 +14,6 @@ Open `project.godot` and press F5 for the courier-barracks route: open the freig
 | Light / Heavy | J / K | X / Y |
 | Guard / Dodge | L / Space | LB / A |
 | Interact in Fallen Gate | E | B |
-| Retry route / switch profile in lab | Q | Start |
+| Retry, drill or return from drill / swap profile in lab | Q | Start |
 
 Run `godot --headless --script tests/combat_smoke.gd` and `godot --headless --script tests/fallen_route_smoke.gd` for assisted checks. See [design](GAME_DESIGN.md), [roadmap](ROADMAP.md), [tracker](PROGRESS.md), [asset licences](ASSET_MANIFEST.md), and [QA](QA_REPORT.md).

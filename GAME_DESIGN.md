@@ -21,6 +21,8 @@ Use three independent layers: fixed-step action/defense state, collision and hur
 
 Use stable resource IDs for weapons, armour and loot rolls. A saved item holds base ID, instance ID, rarity, upgrade, affixes and runes; rolls are seeded, not rerolled on load. Effective gear changes the moves, counters or resistances you can lean on, not merely your item level. Keep best route equipment obtainable without grind. Lock +1 to +10 progression behind material tiers and recipes; give enough baseline materials through the route. Validate forge and loot operations so prices, materials or save/load cannot duplicate items. Real versioned slots, atomic writes and migrations must precede full content production.
 
+The first sidegrade proves this before randomized loot. Gatewright costs the unique barracks ingot and favors quicker narrow openings instead of groups within Vanguard's wider swing. It is not an upgrade to all stats. Forge/toggle at a safe checkpoint; replay the sentinel without replenishing the cache. Later forge recipes should add choices, not a mandatory sequence of stat purchases.
+
 ## Campaign spine
 
 | Chapter | Authored reason to explore | Boss |

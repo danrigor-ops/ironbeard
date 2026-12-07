@@ -1,0 +1,12 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://combat/weapon_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+label = "Gatewright Axe"
+light = Vector4i(7, 4, 11, 13)
+heavy = Vector4i(21, 4, 26, 30)
+stamina_cost = Vector2i(11, 25)
+reach_px = Vector2i(45, 55)
+arc_cosine = Vector2(0.59, 0.42)

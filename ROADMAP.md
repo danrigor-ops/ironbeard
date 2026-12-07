@@ -7,4 +7,4 @@
 - [ ] Endgame and polish: expeditions, hunts, rematches, difficulty, NG+, UI/controller, environment animation, soundtrack, accessibility.
 - [ ] QA and release: complete runs, all classes, economy and saves, measure campaign time, Windows and web exports, release package, documentation and approval for playable public release.
 
-Next: make the first recovered forge iron useful outside the room. Add a versioned checkpoint, a persistent fixed drop and an equippable weapon sidegrade, without grind. Expand Borin’s stances into directional animation pipeline before filling the region. The first authored room and shield sentinel are already playable internally.
+Next: make the existing combat timings visible with distinct directional walking, guard, wind-up and swing poses. Add a second connected Fallen Gate room that makes the two axe profiles solve different encounter spaces. The first room, single local checkpoint and functional forge comparison are ready for internal play.
