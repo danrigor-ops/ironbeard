@@ -1,6 +1,6 @@
 # Development tracker
 
-**Phase:** Internal campaign route into the Emberforge. Downloadable campaign builds: none. Measured human playtime: none.
+**Phase:** Internal campaign route into the Citadel of Ash. Downloadable campaign builds: none. Measured human playtime: none.
 
 - **Designed:** 8-chapter campaign spine, Ironhold progression, three different dwarven combat roles, distinct 16-bit silhouette rules and pixel dimensions. Scope targets are not implemented content.
 - **Implemented:** Godot 4 project at 640×360 using nearest filtering and integer scaling. Internal lab with checked keyboard/controller bindings, three authored attack profiles, deterministic weight/stamina windows, frontal guard, perfect block, dodge windows and once-per-swing blocking of duplicate hits.
@@ -47,4 +47,6 @@
 - **Tested:** All twenty-one headless suites passed (474 automated assertions; 24 new). Reviewed three native 640×360 graphical fixtures. The route ends at the sealed casting door.
 - **Emberforge Casting Chamber:** The Iron Colossus guards the Citadel of Ash stair. Time a guard against the piston or step outside the heat purge. Quick Edge can land a heavy in the brief piston opening. Long Arc can reach the exposed core from outside the purge radius. A stock axe can answer both with lights and good positioning; neither temper is required. Checkpoint v18 preserves victory and the open stair.
 - **Tested:** All twenty-two Godot headless suites passed (492 automated assertions; 18 new), including an assisted undamaged, untempered victory and both heavy payoff cases. Reviewed three native 640×360 graphical fixtures. The boss art is a CC0 stand-in, and the route ends at the Citadel stair.
-- **Next:** Connect the Citadel of Ash. Teach the siege engine threat in a room where shutting it down genuinely changes exploration.
+- **Citadel Siege Terrace:** Beyond the Colossus stairs, a cursed Eye marks a fixed square only when Borin crosses exposed paving. Move off it before eruption, or reach the sheltered binding vessel to shut the magic down and open the lower service passage. Checkpoint v19 retains the shortcut and permanent shutdown without saving a live mark.
+- **Tested:** All twenty-three Godot headless suites passed (513 automated assertions; 21 new), including the live courtyard and protected shutdown routes. Reviewed three native 640×360 graphical fixtures. The Citadel route currently ends at the inner postern.
+- **Next:** Connect the two Citadel wings, and make unbinding the Eye change the approach rather than simply removing damage.

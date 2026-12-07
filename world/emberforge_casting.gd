@@ -23,6 +23,7 @@ const PISTON_OPEN := 20
 const PURGE_OPEN := 48
 enum Attack { PISTON, PURGE }
 
+var citadel_requested := false
 var attack := Attack.PISTON
 var next_attack := Attack.PISTON
 var spent_heat := 0
@@ -115,7 +116,7 @@ func hint() -> String:
 	if player.distance_to(CASTING_LOG) < 30.0:
 		return "E / B: Read the casting slate"
 	if player.distance_to(OUTLET) < 31.0:
-		return "E / B: Inspect the Citadel stair" if shortcut_open else "Citadel stair: interlocked"
+		return "E / B: Enter the Citadel of Ash" if shortcut_open else "Citadel stair: interlocked"
 	return ""
 
 func interact() -> void:
@@ -126,4 +127,4 @@ func interact() -> void:
 	elif player.distance_to(CASTING_LOG) < 30.0:
 		status = "Cold quarters. Empty granaries. New locks every morning."
 	elif player.distance_to(OUTLET) < 31.0 and shortcut_open:
-		status = "Ash drifts down the stair. Stone above us is still burning."
+		citadel_requested = true

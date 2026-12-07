@@ -95,3 +95,8 @@ All seven Godot 4.7.2 headless suites passed: 176 assertions total. No first-tim
 ## Iron Colossus at Emberforge
 
 18 focused checks cover v17 migration, physical entry and exit collision, timing and reach differences in actual encounters, the two phase timings, shield and purge behavior, an assisted zero-damage victory with the untempered stock axe, KO return, and safe cold restore. All twenty-two Godot 4.7.2 headless suites passed (492 assertions). Three native Linux software-GL fixtures show the piston wind-up, purge radius and exposed core. The CC0 boss sprite is temporary; no human duration or export result was verified.
+
+
+## Citadel Siege Terrace
+
+21 focused checks cover v18 migration, physical room transition, warning exposure, fixed aim and collision, single crest damage, an assisted safe direct crossing, covered vessel shutdown, immediate cancellation of a charging mark, real lower shortcut collision, cold restoration and correct return after a KO. All twenty-three Godot 4.7.2 headless suites passed (513 assertions). Three native Linux software-GL fixtures show the marked square, eruption and open service passage. No human duration, standalone build or hardware verification was performed.

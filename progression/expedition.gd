@@ -1,5 +1,6 @@
 extends RefCounted
 const Route = preload("res://world/fallen_route.gd")
+const Terrace = preload("res://world/citadel_ash_terrace.gd")
 const Casting = preload("res://world/emberforge_casting.gd")
 const Patterns = preload("res://world/emberforge_patternworks.gd")
 const Furnace = preload("res://world/emberforge_furnace.gd")
@@ -43,6 +44,7 @@ var boulevard_return: Boulevard
 var memorial_return: Memorial
 var furnace_return: Furnace
 var patterns_return: Patterns
+var casting_return: Casting
 var note := ""
 var dirty := false
 
@@ -75,6 +77,7 @@ func _enter_barracks(practice: bool) -> void:
 	memorial_return = null
 	furnace_return = null
 	patterns_return = null
+	casting_return = null
 	route = Route.new()
 	route.fighter = _make_fighter()
 	route.shortcut_open = ledger.data.shortcut
@@ -110,6 +113,7 @@ func enter_gallery() -> bool:
 	memorial_return = null
 	furnace_return = null
 	patterns_return = null
+	casting_return = null
 	drill = false
 	at_forge = false
 	route = gallery
@@ -430,14 +434,43 @@ func _leave_casting(retry := false) -> void:
 		for room: Route in [route,furnace_return,memorial_return,boulevard_return,sluice_return,hall_return,granary_return,bastion_return,den_return,canal_return,cable_return,mine_return,court_return,landing_return,gallery_return]:
 			room.fighter = ready
 
+func _enter_terrace(casting: Casting) -> void:
+	casting.citadel_requested = false
+	casting_return = casting
+	var terrace := Terrace.new()
+	terrace.fighter = casting.fighter
+	if ledger.data.ash_eye_unbound:
+		terrace.restore_unbound()
+	route = terrace
+
+func _leave_terrace(retry := false) -> void:
+	var terrace := route as Terrace
+	route = casting_return
+	casting_return = null
+	route.player = Casting.OUTLET
+	if retry and terrace.fighter.hp <= 0:
+		var ready := _make_fighter()
+		for room: Route in [route,patterns_return,furnace_return,memorial_return,boulevard_return,sluice_return,hall_return,granary_return,bastion_return,den_return,canal_return,cable_return,mine_return,court_return,landing_return,gallery_return]:
+			room.fighter = ready
+
 func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 	if at_forge:
 		return
 	route.step(heading,action,guard)
+	if route is Terrace:
+		if route.shortcut_open and ledger.capture_ash_eye():
+			dirty = true
+			save_pending()
+		if route.returned:
+			_leave_terrace()
+		return
 	if route is Casting:
 		if route.foe_state == Route.Sentry.DEAD and ledger.capture_colossus():
 			dirty = true
 			save_pending()
+		if (route as Casting).citadel_requested and ledger.data.iron_colossus:
+			_enter_terrace(route as Casting)
+			return
 		if route.returned:
 			_leave_casting()
 		return
@@ -648,6 +681,9 @@ func reset_or_drill() -> void:
 		if not dirty:
 			note = ""
 		_enter_barracks(true)
+	elif route is Terrace:
+		save_pending()
+		_leave_terrace(true)
 	elif route is Casting:
 		save_pending()
 		_leave_casting(true)

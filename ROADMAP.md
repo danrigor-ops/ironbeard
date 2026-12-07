@@ -7,4 +7,4 @@
 - [ ] Endgame and polish: expeditions, hunts, rematches, difficulty, NG+, UI/controller, environment animation, soundtrack, accessibility.
 - [ ] QA and release: complete runs, all classes, economy and saves, measure campaign time, Windows and web exports, release package, documentation and approval for playable public release.
 
-Next: connect the Citadel of Ash and introduce a siege hazard that can be dismantled rather than fought through. Final boss and character sprites, game audio and first-time playtesting still need work.
+Next: connect the two Citadel wings and carry the decision to unbind the Ash Eye forward into the route. Final boss and character sprites, game audio and first-time playtesting still need work.

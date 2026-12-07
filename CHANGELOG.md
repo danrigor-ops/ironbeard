@@ -24,3 +24,4 @@
 - Connected the Emberforge Furnace Floor. Feed, draft and working temperature determine whether the press can release the one-time Tempered Ember Blank. Cold re-entry keeps the upper gate open.
 - Opened the Patternworks. Quick Edge and Long Arc are distinct heavy-attack profiles with live strike plates, a free reset bench and persistent fitting. Applied SpriteCook CC0 icons in the bench and forge UI.
 - Opened the Casting Chamber and added the Iron Colossus. Its brief piston recovery favors Quick Edge, and its vented core can be reached from outside the purge with Long Arc. Victory persists in v18 and opens the Citadel stair.
+- Connected the Citadel of Ash Siege Terrace. Leave the fixed ash marks or unbind the ward from a covered alcove to open the permanent lower service cut-through. Checkpoint v19 persists the shutdown.

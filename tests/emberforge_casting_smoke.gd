@@ -1,4 +1,5 @@
 extends "res://tests/emberforge_patternworks_smoke.gd"
+const Terrace = preload("res://world/citadel_ash_terrace.gd")
 const Casting = preload("res://world/emberforge_casting.gd")
 
 func enter_casting(ex: Expedition) -> Casting:
@@ -92,7 +93,7 @@ func _initialize() -> void:
 	check(bool(seen[Casting.Attack.PISTON]) and bool(seen[Casting.Attack.PURGE]) and r.foe_hp == 0 and r.fighter.hp == 100,"assisted stock axe without temper defeats both attack types without taking damage")
 	check(ex.ledger.data.iron_colossus and not ex.dirty and walk_to(r,Casting.OUTLET),"victory saves and opens a walkable Citadel stair")
 	ex.field_tick(Vector2.ZERO,"interact",false)
-	check(ex.route == r and r.status.contains("Ash drifts"),"the stair identifies the next chapter without claiming it is playable")
+	check(ex.route is Terrace,"the Citadel stair opens an actual terrace")
 	var cold := Expedition.new(path)
 	r = enter_casting(cold)
 	check(r.foe_state == Route.Sentry.DEAD and r.walkable(Casting.OUTLET) and r.spent_heat == 0,"cold restart preserves victory without active purge")
