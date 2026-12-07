@@ -33,3 +33,7 @@ All seven Godot 4.7.2 headless suites passed: 176 assertions total. No first-tim
 ## Gate Court and first Gatekeeper pass
 
 25 focused assertions cover both court entrances, the optional shift-log path, death/retry through the proper doorway, physical cover, the two warning geometries, one uninterrupted assisted stock-axe victory and the opened stair on cold reload. All eight headless suites passed (201 assertions). Reviewed three native 640×360 Godot graphics fixtures for the hammer, chain and open stair. The boss uses a temporary 128 px view of the already documented CC0 sentinel texture. Hollow Mines, final boss artwork and first-time player balance are not verified.
+
+## Hollow Mines Pumpworks
+
+23 focused assertions cover warning and eruption timing, damage capped per pressure pulse, safe timed and catwalk routes, real collision at the sluice, a persistent valve, one-time salvage, real transitions, safe retry and schema migration. All nine Godot 4.7.2 headless suites passed (224 assertions). Three native gameplay fixture captures show the warned floor, steam burst, and safe room after salvage. This does not verify human difficulty, full campaign duration, browser persistence, or release builds.

@@ -20,6 +20,7 @@ const MAX_HP := 140
 enum Pattern { HAMMER_LINE, CHAIN_SWEEP }
 var pattern := Pattern.HAMMER_LINE
 var crew := false
+var mine_requested := false
 
 func _init() -> void:
 	player = ENTRY
@@ -102,7 +103,7 @@ func hint() -> String:
 	if player.distance_to(ENTRY) < 34.0 or (crew and player.distance_to(CREW_ENTRY) < 33.0):
 		return "E / B: Back to the lift"
 	if player.distance_to(STAIRS) < 37.0:
-		return "E / B: Examine the mine stair" if shortcut_open else "The Gatekeeper holds the stair"
+		return "E / B: Descend to the Hollow Mines" if shortcut_open else "The Gatekeeper holds the stair"
 	return ""
 
 func interact() -> void:
@@ -111,4 +112,7 @@ func interact() -> void:
 	if player.distance_to(ENTRY) < 34.0 or (crew and player.distance_to(CREW_ENTRY) < 33.0):
 		returned = true
 	elif player.distance_to(STAIRS) < 37.0:
-		status = "Way to the Hollow Mines discovered. This route ends at the stair." if shortcut_open else "The court seal holds while the Gatekeeper stands."
+		if shortcut_open:
+			mine_requested = true
+		else:
+			status = "The court seal holds while the Gatekeeper stands."

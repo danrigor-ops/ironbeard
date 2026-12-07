@@ -7,4 +7,4 @@
 - [ ] Endgame and polish: expeditions, hunts, rematches, difficulty, NG+, UI/controller, environment animation, soundtrack, accessibility.
 - [ ] QA and release: complete runs, all classes, economy and saves, measure campaign time, Windows and web exports, release package, documentation and approval for playable public release.
 
-Next: connect an actual Hollow Mines entry room, then add Gatekeeper presentation polish and distinct Borin attack, dodge and hurt poses. The opening route does not yet certify a finished first chapter.
+Next: give the Pumpworks salvage a tangible forge use and build the mine rescue route. Gatekeeper presentation, character animation and first-time playtesting still need work.

@@ -14,6 +14,8 @@ func run() -> void:
 	var version_two := Ledger.DEFAULTS.duplicate()
 	version_two.erase("shift_log")
 	version_two.erase("gatekeeper")
+	version_two.erase("pump_bled")
+	version_two.erase("blacksteel")
 	version_two.version = 2.0
 	version_two.sentinel = true
 	version_two.cache = true

@@ -10,3 +10,4 @@
 - Connected the Signal Gallery to Ironhold. The shutter guard has a brief whiff opening and a longer perfect-block stagger. Light the relay and lift the lower shortcut; existing checkpoints migrate to v2.
 - Added the Lift Landing beyond the powered Signal Gallery, a two-ratchet platform puzzle and the first recoverable shift log. A new forge response acknowledges the discovery; earlier checkpoints migrate to v3.
 - Opened the Gate Court from the Lift Landing, with a standard route and a crew stair revealed by the shift log. Added the initial Gatekeeper fight, two readable attacks and a persistent victory that unseals the mine stair.
+- Connected the first Hollow Mines room to the Gate Court stairs. Pumpworks adds timed steam vents, a safe catwalk, a valve-controlled return shortcut and one-time blacksteel salvage. Existing saves migrate to v5.

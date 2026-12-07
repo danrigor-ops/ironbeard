@@ -1,4 +1,5 @@
 extends "res://tests/fallen_route_smoke.gd"
+const Mine = preload("res://world/mine_pumpworks.gd")
 const Court = preload("res://world/gatekeeper_court.gd")
 const Landing = preload("res://world/lift_landing.gd")
 const Gallery = preload("res://world/signal_gallery.gd")
@@ -20,6 +21,8 @@ func _initialize() -> void:
 	check(not fixture.attack_threatens(Vector2(304,118)),"wall blocks chain damage as well as movement")
 	var v3 := Ledger.DEFAULTS.duplicate()
 	v3.erase("gatekeeper")
+	v3.erase("pump_bled")
+	v3.erase("blacksteel")
 	v3.version = 3
 	v3.sentinel = true
 	v3.cache = true
@@ -75,7 +78,7 @@ func _initialize() -> void:
 	check(court.foe_state == Route.Sentry.DEAD and court.fighter.hp == 100 and ex.ledger.data.gatekeeper,"assisted stock axe fight wins with timed guard and normal attacks")
 	check(court.walkable(Court.STAIRS) and walk_to(court,Court.STAIRS),"victory physically opens the mine stair")
 	ex.field_tick(Vector2.ZERO,"interact",false)
-	check(court.status.contains("Hollow Mines") and ex.ledger.iron() == 1,"stair reveals destination without inventing gear or a mine chapter")
+	check(ex.route is Mine and ex.ledger.iron() == 1,"stair enters the first mine room without material duplication")
 	var reload := Expedition.new(path)
 	check(reload.at_forge and reload.ledger.data.gatekeeper and reload.ledger.data.shift_log,"victory and log persist at a safe forge checkpoint")
 	reload.enter_gallery()

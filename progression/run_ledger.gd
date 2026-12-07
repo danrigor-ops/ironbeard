@@ -3,9 +3,13 @@ extends RefCounted
 const Profile = preload("res://combat/weapon_profile.gd")
 const STOCK = preload("res://combat/vanguard.tres")
 const SIDEGRADE = preload("res://combat/gatewright.tres")
-const VERSION := 4
-const FLAGS := ["shortcut","sentinel","cache","returned","forged","signal","shift_log","gatekeeper"]
-const DEFAULTS := {"version":VERSION,"shortcut":false,"sentinel":false,"cache":false,"returned":false,"forged":false,"signal":false,"shift_log":false,"gatekeeper":false,"equipped":"vanguard"}
+const VERSION := 5
+const FLAGS := ["shortcut","sentinel","cache","returned","forged","signal","shift_log","gatekeeper","pump_bled","blacksteel"]
+const DEFAULTS := {"version":VERSION,"shortcut":false,"sentinel":false,"cache":false,"returned":false,"forged":false,"signal":false,"shift_log":false,"gatekeeper":false,"pump_bled":false,"blacksteel":false,"equipped":"vanguard"}
+
+# Added fields in each transition from the original schema. Each old payload has
+# exactly the keys available in its own version; later flags must never be accepted early.
+const ADDITIONS := {2:["signal"],3:["shift_log"],4:["gatekeeper"],5:["pump_bled","blacksteel"]}
 
 var data := DEFAULTS.duplicate()
 
@@ -20,7 +24,7 @@ static func valid(value: Variant) -> bool:
 			return false
 	if typeof(value.get("equipped")) != TYPE_STRING or value.equipped not in ["vanguard","gatewright"]:
 		return false
-	return (not value.cache or value.sentinel) and (not value.returned or value.cache) and (not value.forged or value.returned) and (value.equipped != "gatewright" or value.forged) and (not value.signal or value.returned) and (not value.shift_log or value.signal) and (not value.gatekeeper or value.signal)
+	return (not value.cache or value.sentinel) and (not value.returned or value.cache) and (not value.forged or value.returned) and (value.equipped != "gatewright" or value.forged) and (not value.signal or value.returned) and (not value.shift_log or value.signal) and (not value.gatekeeper or value.signal) and (not value.pump_bled or value.gatekeeper) and (not value.blacksteel or value.pump_bled)
 
 static func normalize(value: Variant) -> Dictionary:
 	if not value is Dictionary:
@@ -29,20 +33,16 @@ static func normalize(value: Variant) -> Dictionary:
 	var source_version: Variant = next.get("version")
 	if typeof(source_version) not in [TYPE_INT,TYPE_FLOAT]:
 		return {}
-	if source_version < VERSION and next.has("gatekeeper"):
+	if source_version < 1 or source_version > VERSION or source_version != floor(source_version):
 		return {}
-	if typeof(next.get("version")) in [TYPE_INT,TYPE_FLOAT] and next.version == 1 and not next.has("signal") and not next.has("shift_log"):
-		next.version = 2
-		next.signal = false
-	if typeof(next.get("version")) in [TYPE_INT,TYPE_FLOAT] and next.version == 2 and not next.has("shift_log"):
-		next.version = 3
-		next.shift_log = false
-	if next.version == 3:
-		next.version = VERSION
-		next.gatekeeper = false
+	for version in range(int(source_version)+1,VERSION+1):
+		for key in ADDITIONS[version]:
+			if next.has(key):
+				return {}
+			next[key] = false
+	next.version = VERSION
 	if not valid(next):
 		return {}
-	next.version = VERSION
 	return next
 
 func restore(checkpoint: Dictionary) -> bool:
@@ -106,4 +106,14 @@ func capture_gatekeeper() -> bool:
 	if not data.signal or data.gatekeeper:
 		return false
 	data.gatekeeper = true
+	return true
+
+
+func capture_pump(pressure_safe: bool, recovered: bool) -> bool:
+	var next := snapshot()
+	next.pump_bled = next.pump_bled or pressure_safe
+	next.blacksteel = next.blacksteel or recovered
+	if next == data or not valid(next):
+		return false
+	data = next
 	return true

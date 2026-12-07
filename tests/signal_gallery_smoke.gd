@@ -50,6 +50,8 @@ func run() -> void:
 	legacy.erase("signal")
 	legacy.erase("shift_log")
 	legacy.erase("gatekeeper")
+	legacy.erase("pump_bled")
+	legacy.erase("blacksteel")
 	legacy.version = 1
 	legacy.shortcut = true
 	legacy.sentinel = true

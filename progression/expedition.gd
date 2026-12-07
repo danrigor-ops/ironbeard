@@ -1,5 +1,6 @@
 extends RefCounted
 const Route = preload("res://world/fallen_route.gd")
+const Mine = preload("res://world/mine_pumpworks.gd")
 const Court = preload("res://world/gatekeeper_court.gd")
 const Landing = preload("res://world/lift_landing.gd")
 const Gallery = preload("res://world/signal_gallery.gd")
@@ -16,6 +17,7 @@ var in_gallery := false
 var in_landing := false
 var gallery_return: Gallery
 var landing_return: Landing
+var court_return: Court
 var note := ""
 var dirty := false
 
@@ -32,6 +34,7 @@ func _enter_barracks(practice: bool) -> void:
 	in_landing = false
 	gallery_return = null
 	landing_return = null
+	court_return = null
 	route = Route.new()
 	route.fighter = Fighter.new(ledger.equipped())
 	route.shortcut_open = ledger.data.shortcut
@@ -54,6 +57,7 @@ func enter_gallery() -> bool:
 	in_landing = false
 	gallery_return = null
 	landing_return = null
+	court_return = null
 	drill = false
 	at_forge = false
 	route = gallery
@@ -101,17 +105,54 @@ func _leave_court(retry := false) -> void:
 	route.player = Landing.CREW_DOOR if court.crew else Landing.COURT_DOOR
 	if retry and court.fighter.hp <= 0:
 		route.fighter = Fighter.new(ledger.equipped())
+		gallery_return.fighter = route.fighter
 	if ledger.data.gatekeeper:
 		route.status = "The Gatekeeper is down. The lower stairs are open."
+
+func _enter_mine(court: Court) -> void:
+	court.mine_requested = false
+	court_return = court
+	var mine := Mine.new()
+	mine.fighter = court.fighter
+	if ledger.data.pump_bled:
+		mine.restore_pump(ledger.data.blacksteel)
+	route = mine
+
+func _leave_mine(retry := false) -> void:
+	var mine := route as Mine
+	route = court_return
+	court_return = null
+	route.player = Court.STAIRS
+	if retry and mine.fighter.hp <= 0:
+		var ready := Fighter.new(ledger.equipped())
+		route.fighter = ready
+		# All connected rooms use the same actor, including after an environmental KO.
+		landing_return.fighter = ready
+		gallery_return.fighter = ready
+	if ledger.data.blacksteel:
+		route.status = "Blacksteel recovered. Take it back to the Ironhold smith."
+	elif ledger.data.pump_bled:
+		route.status = "The first pump is depressurized."
 
 func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 	if at_forge:
 		return
 	route.step(heading,action,guard)
+	if route is Mine:
+		if ledger.capture_pump(route.shortcut_open,route.claimed):
+			dirty = true
+			save_pending()
+		if route.returned:
+			_leave_mine()
+		return
 	if route is Court:
 		if route.foe_state == Route.Sentry.DEAD and ledger.capture_gatekeeper():
 			dirty = true
 			save_pending()
+		var court := route as Court
+		if court.mine_requested and ledger.data.gatekeeper:
+			_enter_mine(court)
+			return
 		if route.returned:
 			_leave_court()
 		return
@@ -138,7 +179,9 @@ func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 			save_pending()
 			at_forge = true
 			if not dirty:
-				if ledger.data.shift_log:
+				if ledger.data.blacksteel:
+					note = "The smith: Blacksteel? Keep that. The lower mines will want it."
+				elif ledger.data.shift_log:
 					note = "The smith: Sealed at third bell? Then this wasn't an accident."
 				else:
 					note = "Signal relay lit. The lower passage is open." if ledger.data.signal else "Back from the Signal Gallery."
@@ -167,6 +210,9 @@ func reset_or_drill() -> void:
 		if not dirty:
 			note = ""
 		_enter_barracks(true)
+	elif route is Mine:
+		save_pending()
+		_leave_mine(true)
 	elif route is Court:
 		save_pending()
 		_leave_court(true)
