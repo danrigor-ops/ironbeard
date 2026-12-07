@@ -13,3 +13,4 @@
 - Connected the first Hollow Mines room to the Gate Court stairs. Pumpworks adds timed steam vents, a safe catwalk, a valve-controlled return shortcut and one-time blacksteel salvage. Existing saves migrate to v5.
 - Added a blacksteel forge tab and one reconfigurable shield fitting: Oath Brace refunds stamina on perfect blocks, while Fleet Hinge lowers dodge cost. The first fitting spends one salvage; changing the same slot is free.
 - Connected Cable Gallery to the Pumpworks. The moving hauler charges along a locked lane and collides with masonry. Rescue the crew by fighting it or isolating its power, with distinct saved outcomes and an Ironhold callback.
+- Connected the rescued crew to Lower Canal access. Added a two-way moving ferry, an optional persistent return bridge, and the first environmental clue toward the Devourer.

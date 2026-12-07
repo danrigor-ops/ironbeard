@@ -29,6 +29,8 @@ The Lift Landing is a quieter beat between encounters. A physical bridge puzzle 
 
 The Cable Gallery puts those choices in an actual encounter. The hauler locks a direction, charges through space, and can hit masonry, overrun the player, or be stopped with a perfect block. A longer service approach isolates power instead. Mara and the lift crew return by either route, but Ironhold remembers whether the machinery survived.
 
+After the rescue, a two-bank ferry opens the Lower Canal; the saved hauler or a spare winch do the same work with different dialogue. A bridge lowered from the far bank makes the trip back faster, and wear on the sounding rail hints where the Devourer feeds.
+
 ## Campaign spine
 
 | Chapter | Authored reason to explore | Boss |

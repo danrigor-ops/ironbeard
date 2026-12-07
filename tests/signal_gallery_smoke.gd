@@ -55,6 +55,7 @@ func run() -> void:
 	legacy.erase("fitting")
 	legacy.erase("crew_rescued")
 	legacy.erase("crew_isolated")
+	legacy.erase("canal_bridge")
 	legacy.version = 1
 	legacy.shortcut = true
 	legacy.sentinel = true

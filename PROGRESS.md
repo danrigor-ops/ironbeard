@@ -24,4 +24,6 @@
 - **Tested:** 243 automated checks across ten suites, including 19 new fitting assertions. Reviewed three native 640×360 forge frames.
 - **Cable Gallery:** The relieved Pumpworks leads to a first mine rescue. The hauler commits to a moving charge; perfect blocks, sidesteps and wall stoppage create openings. The west service track gives a power-isolation alternative without requiring combat or a fitting. Rescue persists separately from the chosen method in checkpoint v7, and Ironhold reacts to the route.
 - **Tested:** All eleven suites passed (262 automated assertions, 19 new). Both rescue routes and actual fitting effects against the moving charge passed. Three 640×360 graphical frames reviewed.
-- **Next:** Use the returned crew to establish the next lift/canal traversal and improve the depth of mine exploration. Gatekeeper sprite polish and distinct Borin combat poses remain open.
+- **Lower Canal:** The rescued crew opens the lower lift and puts either the preserved hauler or a spare winch to work. Call or ride the ferry from either bank, find the sounding rail, and crank down a walkable return bridge. Checkpoint v8 saves the bridge without saving a hazardous mid-crossing pose.
+- **Tested:** All twelve suites passed (282 automated checks; 20 new). Reviewed three native 640×360 graphical fixture frames.
+- **Next:** Connect the Devourer approach and let the sounding-rail clue pay off mechanically in the encounter. Gatekeeper sprite polish and distinct Borin combat poses remain open.

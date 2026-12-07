@@ -45,3 +45,7 @@ All seven Godot 4.7.2 headless suites passed: 176 assertions total. No first-tim
 ## Hollow Mines Cable Gallery
 
 19 focused checks cover both routes, the live moving hauler, charge-to-wall collision, stamina behavior with each fitting, an uninterrupted stock-kit fight, pressure gating, the walkable shelter, rescue and route persistence, v6 migration and the follow-up at Ironhold. All eleven Godot 4.7.2 headless suites passed (262 assertions). Reviewed three native 640×360 fixture frames for charge warning, shutdown and rescue. No physical controller, first-time player or release validation.
+
+## Hollow Mines Lower Canal
+
+20 focused checks cover authentic crew gating, v7 save migration, both rescue-method callbacks with equal ferry access, true moving-platform carriage, move/interact spam over water, dock arrival and independent ferry calls, far-bank clue, shortcut collision, return and reload. All twelve Godot 4.7.2 headless suites passed (282 assertions). Reviewed three native 640×360 fixture frames showing docked ferry, crossing and the extended return bridge. This is a traversal checkpoint; no Devourer encounter or release build was tested.

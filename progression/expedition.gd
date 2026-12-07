@@ -1,5 +1,6 @@
 extends RefCounted
 const Route = preload("res://world/fallen_route.gd")
+const Canal = preload("res://world/mine_lower_canal.gd")
 const Cable = preload("res://world/mine_cable_gallery.gd")
 const Mine = preload("res://world/mine_pumpworks.gd")
 const Court = preload("res://world/gatekeeper_court.gd")
@@ -21,6 +22,7 @@ var gallery_return: Gallery
 var landing_return: Landing
 var court_return: Court
 var mine_return: Mine
+var cable_return: Cable
 var note := ""
 var dirty := false
 
@@ -42,6 +44,7 @@ func _enter_barracks(practice: bool) -> void:
 	landing_return = null
 	court_return = null
 	mine_return = null
+	cable_return = null
 	route = Route.new()
 	route.fighter = _make_fighter()
 	route.shortcut_open = ledger.data.shortcut
@@ -66,6 +69,7 @@ func enter_gallery() -> bool:
 	landing_return = null
 	court_return = null
 	mine_return = null
+	cable_return = null
 	drill = false
 	at_forge = false
 	route = gallery
@@ -165,14 +169,42 @@ func _leave_cable(retry := false) -> void:
 	if ledger.data.crew_rescued:
 		route.status = "Mara and the lift crew are safe. Return to Ironhold."
 
+func _enter_canal(cable: Cable) -> void:
+	cable.canal_requested = false
+	cable_return = cable
+	var canal := Canal.new()
+	canal.fighter = cable.fighter
+	canal.configure_crew(ledger.data.crew_isolated)
+	if ledger.data.canal_bridge:
+		canal.restore_canal()
+	route = canal
+
+func _leave_canal() -> void:
+	route = cable_return
+	cable_return = null
+	route.player = Cable.CANAL_DOOR
+	if ledger.data.canal_bridge:
+		route.status = "The lower return bridge is down."
+
 func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 	if at_forge:
 		return
 	route.step(heading,action,guard)
-	if route is Cable:
-		if route.claimed and ledger.capture_rescue((route as Cable).isolated):
+	if route is Canal:
+		if route.shortcut_open and ledger.capture_canal_bridge():
 			dirty = true
 			save_pending()
+		if route.returned:
+			_leave_canal()
+		return
+	if route is Cable:
+		var cable := route as Cable
+		if route.claimed and ledger.capture_rescue(cable.isolated):
+			dirty = true
+			save_pending()
+		if cable.canal_requested and ledger.data.crew_rescued:
+			_enter_canal(cable)
+			return
 		if route.returned:
 			_leave_cable()
 		return
@@ -254,6 +286,9 @@ func reset_or_drill() -> void:
 		if not dirty:
 			note = ""
 		_enter_barracks(true)
+	elif route is Canal:
+		save_pending()
+		_leave_canal()
 	elif route is Cable:
 		save_pending()
 		_leave_cable(true)

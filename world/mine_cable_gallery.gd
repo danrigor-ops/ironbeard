@@ -9,9 +9,10 @@ const MAP := [
 	"#......G.....S.....#",
 	"#..#####...........#",
 	"#..........###.....#",
-	"#.E................#",
+	"#.E..............E.#",
 	"####################",
 ]
+const CANAL_DOOR := Vector2(560,272)
 const ENTRY := Vector2(80,272)
 const ISOLATOR := Vector2(240,48)
 const CREW := Vector2(560,112)
@@ -23,6 +24,7 @@ const CHARGE_TICKS := 14
 
 var charging := false
 var isolated := false
+var canal_requested := false
 
 func _init() -> void:
 	player = ENTRY
@@ -108,6 +110,8 @@ func hint() -> String:
 		return "Q / START: Return to the Pumpworks"
 	if player.distance_to(ENTRY) < 34.0:
 		return "E / B: Back to the Pumpworks"
+	if player.distance_to(CANAL_DOOR) < 34.0:
+		return "E / B: Descend to the lower canal" if claimed else "Canal lift: crew needed"
 	if player.distance_to(ISOLATOR) < 34.0:
 		return "Isolator: off" if isolated else "E / B: Cut the hauler's power"
 	if player.distance_to(CREW) < 34.0:
@@ -119,6 +123,11 @@ func interact() -> void:
 		return
 	if player.distance_to(ENTRY) < 34.0:
 		returned = true
+	elif player.distance_to(CANAL_DOOR) < 34.0:
+		if claimed:
+			canal_requested = true
+		else:
+			status = "The lower lift needs the crew. Check the shelter."
 	elif player.distance_to(ISOLATOR) < 34.0 and foe_state != Sentry.DEAD:
 		disable_hauler(true)
 	elif player.distance_to(CREW) < 34.0 and shortcut_open:

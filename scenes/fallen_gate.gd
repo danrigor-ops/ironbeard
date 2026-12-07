@@ -1,5 +1,6 @@
 extends Node2D
 const Route = preload("res://world/fallen_route.gd")
+const Canal = preload("res://world/mine_lower_canal.gd")
 const Cable = preload("res://world/mine_cable_gallery.gd")
 const Mine = preload("res://world/mine_pumpworks.gd")
 const Court = preload("res://world/gatekeeper_court.gd")
@@ -101,11 +102,15 @@ func _draw() -> void:
 	var court := route as Court
 	var mine := route as Mine
 	var cable := route as Cable
-	var map: Array = Cable.MAP if cable != null else (Mine.MAP if mine != null else (Court.MAP if court != null else (Landing.MAP if landing else (Gallery.MAP if gallery else Route.TILES))))
+	var canal := route as Canal
+	var map: Array = Canal.MAP if canal != null else (Cable.MAP if cable != null else (Mine.MAP if mine != null else (Court.MAP if court != null else (Landing.MAP if landing else (Gallery.MAP if gallery else Route.TILES)))))
 	for y in map.size():
 		for x in map[y].length():
 			var p := Vector2(x*32,y*32)
 			var t: String = map[y][x]
+			if canal != null and (t == "~" or (t == "D" and not canal.shortcut_open)):
+				draw_canal_water(p,x,y)
+				continue
 			if t == "~":
 				draw_rect(Rect2(p,Vector2(32,32)),Color("#141018"))
 				draw_line(p+Vector2(3,0),p+Vector2(3,31),Color("#433034"),2,false)
@@ -113,11 +118,15 @@ func _draw() -> void:
 				continue
 			if t == "#":
 				var wall_color := Color(0.65,0.61,0.60) if (x+y)%6 < 1 else Color(0.49,0.47,0.49)
-				draw_texture(WALL,p,wall_color if mine == null and cable == null else wall_color * Color("#82adae"))
+				draw_texture(WALL,p,wall_color if mine == null and cable == null and canal == null else wall_color * Color("#82adae"))
 			else:
 				draw_texture(FLOOR if y in [1,5,8] and (x+y)%3 != 2 else FLOOR_PLAIN,p,Color("#a99a9b") if court != null else (Color("#a29a8e") if landing else (Color("#8f9d9b") if gallery else Color(0.70,0.66,0.71))))
 			if t == "D":
-				if landing:
+				if canal != null:
+					draw_texture(GRATE,p,Color("#d5ba89"))
+					draw_line(p+Vector2(0,3),p+Vector2(32,3),Color("#947e62"),2,false)
+					draw_line(p+Vector2(0,28),p+Vector2(32,28),Color("#573b33"),2,false)
+				elif landing:
 					if route.shortcut_open:
 						draw_texture(GRATE,p,Color("#c3a783"))
 					else:
@@ -129,6 +138,8 @@ func _draw() -> void:
 					draw_texture(RAIL,p)
 			if t == "G":
 				draw_texture(GRATE,p,Color("#90ada2") if mine != null else (Color("#a19c8b") if gallery else Color(0.76,0.70,0.68)))
+			if t == "J":
+				draw_texture(GRATE,p,Color("#b1a184"))
 			if t == "V":
 				draw_vent(mine,p,x)
 			if t == "E" or t == "A":
@@ -136,7 +147,9 @@ func _draw() -> void:
 			if court != null and t == "D" and court.shortcut_open:
 				draw_texture(STEP_EXIT,p,Color("#cab895"))
 	var lamps := [Vector2(144,80),Vector2(144,224),Vector2(300,144),Vector2(396,144),Vector2(529,129)] if landing else ([Vector2(256,96),Vector2(431,56),Vector2(529,209),Vector2(592,132)] if gallery else TORCH_SPOTS)
-	if cable != null:
+	if canal != null:
+		lamps = [Vector2(112,206),Vector2(187,129),Vector2(417,128),Vector2(561,108),Vector2(560,228)]
+	elif cable != null:
 		lamps = [Vector2(112,112),Vector2(240,48),Vector2(398,111),Vector2(560,105),Vector2(575,205)]
 	elif mine != null:
 		lamps = [Vector2(112,205),Vector2(224,112),Vector2(400,106),Vector2(463,128),Vector2(528,197)]
@@ -144,7 +157,12 @@ func _draw() -> void:
 		lamps = [Vector2(112,144),Vector2(304,144),Vector2(528,87),Vector2(592,207)]
 	for p in lamps:
 		torch_at(p)
-	if cable != null:
+	if canal != null:
+		draw_signal_latch(Canal.RETURN_CRANK,canal.shortcut_open)
+		draw_texture(GRATE,Canal.SOUNDING-Vector2(16,15),Color("#a9957e"))
+		draw_line(Canal.SOUNDING+Vector2(-8,3),Canal.SOUNDING+Vector2(8,-12),Color("#ac826c"),3,false)
+		draw_ferry(canal)
+	elif cable != null:
 		draw_signal_latch(Cable.ISOLATOR,cable.isolated)
 		var shelter := Cable.CREW - Vector2(16,19)
 		draw_texture(OPEN_COFFER if cable.claimed else COFFER,shelter,Color("#97a99a"))
@@ -161,7 +179,7 @@ func _draw() -> void:
 	elif gallery:
 		var latched: bool = (route as Gallery).rail_lit
 		draw_signal_latch(Gallery.LATCH,latched)
-	elif court == null and mine == null:
+	elif court == null and mine == null and canal == null:
 		draw_rect(Rect2(Route.WINCH+Vector2(-10,5),Vector2(20,4)),Color("#222025"))
 		draw_rect(Rect2(Route.WINCH+Vector2(-9,-7),Vector2(18,13)),Color("#51464a"))
 		draw_line(Route.WINCH+Vector2(-5,3),Route.WINCH+Vector2(4,-13),Color("#b59a6c"),3)
@@ -177,7 +195,7 @@ func _draw() -> void:
 	draw_borin(player)
 	if route.foe_state != Route.Sentry.DEAD and enemy.y >= player.y:
 		draw_foe(enemy)
-	if route.foe_state == Route.Sentry.DEAD and not landing and mine == null:
+	if route.foe_state == Route.Sentry.DEAD and not landing and mine == null and canal == null:
 		draw_texture_rect(HAULER if cable != null else SENTINEL,Rect2(enemy-Vector2(14,9),Vector2(28,12)),false,Color("#656071"))
 	if route.foe_state == Route.Sentry.WINDUP:
 		if gallery:
@@ -188,6 +206,28 @@ func _draw() -> void:
 			draw_cable_warning(cable,enemy)
 	draw_impact(enemy)
 	hud()
+
+func draw_canal_water(at: Vector2, x: int, y: int) -> void:
+	draw_rect(Rect2(at,Vector2(32,32)),Color("#172b33") if (x+y)%3 == 0 else Color("#17282f"))
+	for i in range(3):
+		var shift := (int(clock/8)+x*11+y*5+i*13)%23
+		var from := at+Vector2(shift,5+i*9)
+		var to := from+Vector2(3+(x+y+i)%5,0)
+		draw_line(from,to,Color("#365058") if i == 0 else Color("#263e47"),1,false)
+	if x in [7,11]:
+		var edge := 1 if x == 7 else 30
+		draw_line(at+Vector2(edge,0),at+Vector2(edge,32),Color("#48524b"),2,false)
+
+func draw_ferry(canal: Canal) -> void:
+	var at := canal.ferry.round()
+	if canal.travel != Canal.Travel.AT_DOCK:
+		for i in range(5):
+			var p := at+Vector2((at.x-canal.destination.x)*0.07+float(i*3-7),13+i%3*3)
+			draw_line(p.round(),(p+Vector2(5,0)).round(),Color("#5c7173"),1,false)
+	draw_rect(Rect2(at+Vector2(-18,-8),Vector2(36,21)),Color("#291d20"))
+	draw_texture(GRATE,at-Vector2(16,16),Color("#c0a985"))
+	draw_line(at+Vector2(-17,9),at+Vector2(17,9),Color("#bc9b67"),3,false)
+	draw_line(at+Vector2(-17,-9),at+Vector2(17,-9),Color("#89705a"),2,false)
 
 func draw_cable_warning(cable: Cable, at: Vector2) -> void:
 	var fwd := cable.foe_direction
@@ -392,8 +432,8 @@ func hud() -> void:
 	# 320px playfield + 40px HUD, with a restrained objective header above the wall.
 	draw_rect(Rect2(0,0,640,26),Color("#17181e"))
 	draw_rect(Rect2(0,25,640,1),Color("#665350"))
-	var room_title := "CABLE GALLERY" if route is Cable else ("PUMPWORKS" if route is Mine else ("GATE COURT" if route is Court else ("LIFT LANDING" if expedition.in_landing else ("SIGNAL GALLERY" if expedition.in_gallery else "COURIER BARRACKS"))))
-	draw_string(font,Vector2(14,19),("HOLLOW MINES  /  " if route is Mine or route is Cable else "FALLEN GATE  /  ")+room_title,HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("#e4c8a3"))
+	var room_title := "LOWER CANAL" if route is Canal else ("CABLE GALLERY" if route is Cable else ("PUMPWORKS" if route is Mine else ("GATE COURT" if route is Court else ("LIFT LANDING" if expedition.in_landing else ("SIGNAL GALLERY" if expedition.in_gallery else "COURIER BARRACKS")))))
+	draw_string(font,Vector2(14,19),("HOLLOW MINES  /  " if route is Mine or route is Cable or route is Canal else "FALLEN GATE  /  ")+room_title,HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("#e4c8a3"))
 	if route is Court and route.foe_hp > 0:
 		draw_string(font,Vector2(268,13),"THE GATEKEEPER",HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color("#d9a686"))
 		draw_rect(Rect2(268,16,108,4),Color("#372826"))
