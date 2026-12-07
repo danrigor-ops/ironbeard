@@ -1,4 +1,5 @@
 extends "res://tests/fallen_route_smoke.gd"
+const Sluice = preload("res://world/sunken_sluice.gd")
 const Hall = preload("res://world/blackstone_oath_hall.gd")
 const Granary = preload("res://world/blackstone_granary.gd")
 const Bastion = preload("res://world/blackstone_bastion.gd")
@@ -84,7 +85,7 @@ func _initialize() -> void:
 	check(seen_echo and hall.foe_state == Route.Sentry.DEAD and hall.fighter.hp == 100 and ex.ledger.data.hollow_knight,"continuous stock axe and two timed guards beat intact oath")
 	check(walk_to(hall,Hall.GATE) and hall.walkable(Hall.GATE),"victory opens a real walkable sluice stair")
 	ex.field_tick(Vector2.ZERO,"interact",false)
-	check(hall.status.contains("Sunken Halls") and hall.status.contains("ends"),"next chapter is named, not reported playable")
+	check(ex.route is Sluice,"walkable sluice stair leads to the next chapter")
 	var cold := Expedition.new(path)
 	hall = enter(cold)
 	check(hall.foe_state == Route.Sentry.DEAD and hall.walkable(Hall.GATE),"cold reentry restores the won fight")

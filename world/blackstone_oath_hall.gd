@@ -18,6 +18,7 @@ const KNIGHT := Vector2(464,176)
 const GATE := Vector2(592,80)
 const MAX_HP := 128
 
+var sluice_requested := false
 var evidence := false
 var oath_broken := false
 var echo := false
@@ -117,7 +118,7 @@ func hint() -> String:
 	if player.distance_to(WITNESS) < 34.0 and foe_hp > 0:
 		return "Oath seal: broken" if oath_broken else ("E / B: Present the dispatch marks" if evidence else "An oath without a witness")
 	if player.distance_to(GATE) < 36.0:
-		return "E / B: Inspect the sluice stair" if shortcut_open else "Sluice stair: oath sealed"
+		return "E / B: Enter the Sunken Halls" if shortcut_open else "Sluice stair: oath sealed"
 	return ""
 
 func interact() -> void:
@@ -132,4 +133,4 @@ func interact() -> void:
 		elif not evidence:
 			status = "The oath claims the grain was paid out. Search the dispatch crates."
 	elif player.distance_to(GATE) < 36.0 and shortcut_open:
-		status = "The sluice stair leads toward the Sunken Halls. This build ends here."
+		sluice_requested = true

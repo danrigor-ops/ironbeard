@@ -34,4 +34,6 @@
 - **Tested:** All fifteen Godot headless suites passed (344 automated assertions; 20 new). Reviewed three native 640×360 graphical fixtures.
 - **Blackstone Oath Hall:** The inner passage leads to the Hollow Knight, whose wide first cut echoes into a longer narrow follow-up. Optional dispatch marks break the magical echo; the knight remains a real fight either way. Checkpoint v12 saves victory and the open Sunken Halls stair, not mid-fight state.
 - **Tested:** All sixteen Godot headless suites passed (362 automated assertions; 18 new). Reviewed three native 640×360 graphical fixtures.
-- **Next:** Connect the Sunken Halls entry and build its first water-control decision. Final sprites and animation, runtime audio, standalone exports and first-time playtesting remain outstanding.
+- **Sunken Halls Sluice Landing:** Enter below the Hollow Knight. Keeping pressure floats the upper deck; draining drops it and exposes a lower causeway plus the evacuation register. Both banks have linked regulators. Checkpoint v13 restores the water state and evidence separately, and the Ironhold smith responds to the discovery.
+- **Tested:** All seventeen Godot headless suites passed (384 automated assertions; 22 new). Reviewed three native 640×360 graphical fixtures. The route currently ends at the sealed flood door.
+- **Next:** Connect the flooded boulevard and pay off the water decision with distinct approaches to the old evacuation route. Final sprites and animation, runtime audio, standalone exports and first-time playtesting remain outstanding.

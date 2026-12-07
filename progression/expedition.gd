@@ -1,5 +1,6 @@
 extends RefCounted
 const Route = preload("res://world/fallen_route.gd")
+const Sluice = preload("res://world/sunken_sluice.gd")
 const Hall = preload("res://world/blackstone_oath_hall.gd")
 const Granary = preload("res://world/blackstone_granary.gd")
 const Bastion = preload("res://world/blackstone_bastion.gd")
@@ -31,6 +32,7 @@ var canal_return: Canal
 var den_return: Den
 var bastion_return: Bastion
 var granary_return: Granary
+var hall_return: Hall
 var note := ""
 var dirty := false
 
@@ -57,6 +59,7 @@ func _enter_barracks(practice: bool) -> void:
 	den_return = null
 	bastion_return = null
 	granary_return = null
+	hall_return = null
 	route = Route.new()
 	route.fighter = _make_fighter()
 	route.shortcut_open = ledger.data.shortcut
@@ -86,6 +89,7 @@ func enter_gallery() -> bool:
 	den_return = null
 	bastion_return = null
 	granary_return = null
+	hall_return = null
 	drill = false
 	at_forge = false
 	route = gallery
@@ -286,14 +290,43 @@ func _leave_hall(retry := false) -> void:
 	if ledger.data.hollow_knight:
 		route.status = "The inner watch has fallen. The old sluice leads below."
 
+func _enter_sluice(hall: Hall) -> void:
+	hall.sluice_requested = false
+	hall_return = hall
+	var sluice := Sluice.new()
+	sluice.fighter = hall.fighter
+	sluice.mode = ledger.data.sluice_mode
+	sluice.register_read = ledger.data.evacuation_register
+	if sluice.mode == Sluice.DRAINED:
+		sluice.status = "The lower causeway remains drained. Both banks have regulators."
+	route = sluice
+
+func _leave_sluice() -> void:
+	route = hall_return
+	hall_return = null
+	route.player = Hall.GATE
+	if ledger.data.evacuation_register:
+		route.status = "The watch kept its oath. The flood door kept people in."
+
 func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 	if at_forge:
 		return
 	route.step(heading,action,guard)
+	if route is Sluice:
+		var sluice := route as Sluice
+		if ledger.capture_sluice(sluice.mode,sluice.register_read):
+			dirty = true
+			save_pending()
+		if route.returned:
+			_leave_sluice()
+		return
 	if route is Hall:
 		if route.foe_state == Route.Sentry.DEAD and ledger.capture_hollow_knight():
 			dirty = true
 			save_pending()
+		if (route as Hall).sluice_requested and ledger.data.hollow_knight:
+			_enter_sluice(route as Hall)
+			return
 		if route.returned:
 			_leave_hall()
 		return
@@ -397,7 +430,9 @@ func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 			save_pending()
 			at_forge = true
 			if not dirty:
-				if ledger.data.granary_marks:
+				if ledger.data.evacuation_register:
+					note = "The smith: Forty-one at a closed door. We can put their names back on it."
+				elif ledger.data.granary_marks:
 					note = "The smith: Undelivered, but marked as paid. Bring those marks to the inner watch."
 				elif ledger.data.blackstone_record:
 					note = "The smith: All that bread. So the Crown left people hungry to feed the forge."
@@ -434,6 +469,9 @@ func reset_or_drill() -> void:
 		if not dirty:
 			note = ""
 		_enter_barracks(true)
+	elif route is Sluice:
+		save_pending()
+		_leave_sluice()
 	elif route is Hall:
 		save_pending()
 		_leave_hall(true)

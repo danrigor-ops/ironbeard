@@ -65,3 +65,8 @@ All seven Godot 4.7.2 headless suites passed: 176 assertions total. No first-tim
 ## Castle Blackstone Oath Hall
 
 18 focused checks cover attack shapes, actual guard re-timing, one-time echo target lock, the optional dispatch-evidence alternative, navigation, death/retry and an uninterrupted stock-axe win with the oath intact. Checkpoint v12 preserves the victory and walkable sluice stair. All sixteen Godot 4.7.2 headless suites passed (362 assertions). Reviewed three native 640×360 visual fixtures; the Knight uses a documented 32 px CC0 asset at 4× until final boss presentation. No Sunken Halls or human balance test yet.
+
+
+## Sunken Halls Sluice Landing
+
+22 focused assertions cover v12 migration, actual transition from the Hollow Knight, walking both crossing routes, line-of-sight changes, switching from either safe bank, the submerged register gate, cold restore of valve state without losing evidence, and the physical return door. All seventeen Godot 4.7.2 headless suites passed (384 assertions). Three native Linux software-GL fixtures show the floating deck, the exposed causeway and the register. No public playable build, human duration test or hardware performance verification was performed.

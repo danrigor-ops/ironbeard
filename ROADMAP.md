@@ -7,4 +7,4 @@
 - [ ] Endgame and polish: expeditions, hunts, rematches, difficulty, NG+, UI/controller, environment animation, soundtrack, accessibility.
 - [ ] QA and release: complete runs, all classes, economy and saves, measure campaign time, Windows and web exports, release package, documentation and approval for playable public release.
 
-Next: use the unsealed stair to connect the Sunken Halls, with a first real water-control decision. Final boss and character sprites, game audio and first-time playtesting still need work.
+Next: open the flood-door route into the boulevard and make the pressure decision carry through to its traversal. Final boss and character sprites, game audio and first-time playtesting still need work.
