@@ -67,6 +67,8 @@ const SCROLL_ICON = preload("res://art/vendor/spritecook/scroll.png")
 const AXE_ICON = preload("res://art/vendor/spritecook/axe.png")
 const BLANK_ICON = preload("res://art/vendor/spritecook/cube.png")
 const SHIELD_ICON = preload("res://art/vendor/spritecook/shield.png")
+const HeroArt = preload("res://art/hero_motion.gd")
+const Kit = Ledger.Kit
 const BORIN = preload(art + "borin_motion.png")
 const TORCH_SPOTS := [Vector2(112,96),Vector2(271,40),Vector2(431,128),Vector2(592,96),Vector2(624,176),Vector2(160,209),Vector2(387,209)]
 
@@ -85,7 +87,7 @@ func _ready() -> void:
 	Inputs.install()
 	expedition = Expedition.new(save_path)
 	route = expedition.route
-	forge_selected = int(expedition.ledger.data.equipped == "gatewright" or (expedition.at_forge and not expedition.ledger.data.forged and expedition.ledger.iron() == 1))
+	forge_selected = int(expedition.ledger.data.equipped == "gatewright" or (expedition.at_forge and not expedition.ledger.data.forged and expedition.ledger.iron() == 1 and expedition.ledger.data.hero == Kit.BORIN))
 	fitting_selected = int(expedition.ledger.data.fitting == Fittings.FLEET)
 
 func _physics_process(_dt: float) -> void:
@@ -121,7 +123,7 @@ func _physics_process(_dt: float) -> void:
 		expedition.field_tick(heading,action,Input.is_action_pressed("guard"))
 		route = expedition.route
 		# First return: highlight the craftable axe without spending any iron.
-		if expedition.at_forge and not expedition.drill and not expedition.ledger.data.forged and expedition.ledger.iron() == 1:
+		if expedition.at_forge and not expedition.drill and not expedition.ledger.data.forged and expedition.ledger.iron() == 1 and expedition.ledger.data.hero == Kit.BORIN:
 			forge_selected = 1
 	if expedition.dirty and clock % 120 == 0:
 		expedition.save_pending()
@@ -145,6 +147,8 @@ func forge_input() -> void:
 			fitting_selected = 1
 		if Input.is_action_just_pressed("interact"):
 			expedition.fit_blacksteel(Fittings.IDS[fitting_selected])
+		return
+	if expedition.ledger.data.hero != Kit.BORIN:
 		return
 	if Input.is_action_just_pressed("move_left"):
 		forge_selected = 0
@@ -470,7 +474,7 @@ func _draw() -> void:
 		var cell := Vector2(Motion.CELL,Motion.CELL)
 		var at := Warden.STATION-Vector2(36,65)
 		draw_texture_rect_region(BORIN,Rect2(at,cell),Rect2(Vector2.ZERO,cell),Color(0.62,0.95,0.88,0.53))
-	draw_borin(player)
+	draw_hero(player)
 	if granary != null and granary.crate_display().y >= player.y:
 		draw_granary_crate(granary)
 	if route.foe_state != Route.Sentry.DEAD and not foe_behind and (den == null or den.visible_body()):
@@ -976,11 +980,18 @@ func draw_forge() -> void:
 	draw_string(font,Vector2(36,41),"IRONHOLD  /  THE FIRST FORGE",HORIZONTAL_ALIGNMENT_LEFT,-1,24,Color("#f4d9a6"))
 	if expedition.ledger.training_points() > 0 and expedition.ledger.data.discipline_mask != Pack.Discipline.ALL:
 		draw_string(font,Vector2(434,40),"TRAINING   I / R3, THEN J / X",HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color("#deb780"))
-	draw_string(font,Vector2(36,66),"The smith: Brace for the blow, or roll clear?" if fitting_tab else "The smith: Good iron. You want a wider swing, or a quicker axe?",HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("#ddbd96"))
+	draw_string(font,Vector2(36,66),"The smith: Brace for the blow, or roll clear?" if fitting_tab else ("The smith: Good iron. You want a wider swing, or a quicker axe?" if expedition.ledger.data.hero == Kit.BORIN else "The smith: Keep that old hammer. Good steel remembers its hand."),HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("#ddbd96"))
+	var axes: bool = expedition.ledger.data.hero == Kit.BORIN
 	if fitting_tab:
 		draw_string(font,Vector2(47,116),"BLACKSTEEL STOCK  %s   /   ONE FITTING SLOT" % expedition.ledger.blacksteel_stock(),HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("#deb780"))
 		draw_fitting_card(0,Vector2(48,133))
 		draw_fitting_card(1,Vector2(327,133))
+	elif not axes:
+		var id: String = expedition.ledger.data.hero
+		draw_texture_rect_region(HeroArt.texture(id),Rect2(58,139,72,72),Rect2(0,0,72,72))
+		draw_string(font,Vector2(143,160),expedition.ledger.equipped().label,HORIZONTAL_ALIGNMENT_LEFT,-1,20,Color("#f4d9a6"))
+		draw_string(font,Vector2(143,185),"Your own weapon travels with you. No alternate forging pattern yet.",HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("#ddbd96"))
+		draw_string(font,Vector2(143,205),"Royal Forge Iron held: %d" % expedition.ledger.iron(),HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("#ddbd96"))
 	else:
 		draw_string(font,Vector2(47,116),"ROYAL FORGE IRON  %s" % expedition.ledger.iron(),HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("#deb780"))
 		if expedition.ledger.data.tempered_blank:
@@ -993,7 +1004,10 @@ func draw_forge() -> void:
 	if fitting_tab and not expedition.ledger.data.blacksteel and not expedition.dirty:
 		line = "Recover blacksteel from the Hollow Mines Pumpworks to begin."
 	draw_string(font,Vector2(47,280),line,HORIZONTAL_ALIGNMENT_LEFT,547,14,Color("#ddbd96"))
-	draw_string(font,Vector2(36,322),"K / Y: %s     A / D: select     E / B: forge / fit / equip" % ("axes" if fitting_tab else "blacksteel"),HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("#ccaf90"))
+	var controls := "K / Y: %s" % ("weapons" if fitting_tab else "blacksteel")
+	if fitting_tab or axes:
+		controls += "     A / D: select     E / B: forge / fit / equip"
+	draw_string(font,Vector2(36,322),controls,HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("#ccaf90"))
 	var footer := "Q / START: drill     R / RB: Signal Gallery     H / VIEW: Homecoming" if expedition.ledger.data.hollow_king else "Q / START: sparring drill     R / RB: Signal Gallery"
 	draw_string(font,Vector2(36,342),footer,HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("#ccaf90"))
 
@@ -1098,13 +1112,13 @@ func draw_impact(enemy: Vector2) -> void:
 		if age < 4:
 			draw_line(spark,(spark+ray*3.0).round(),tone,1.0,false)
 
-func draw_borin(p: Vector2) -> void:
+func draw_hero(p: Vector2) -> void:
 	var fighter: Fighter = route.fighter
 	var d := fighter.facing
 	var at := p-Vector2(36,65)
 	var dst := Rect2(at,Vector2(Motion.CELL,Motion.CELL))
 	draw_rect(Rect2(p+Vector2(-16,-3),Vector2(32,3)),Color(0.10,0.08,0.11,0.45))
-	draw_texture_rect_region(BORIN,dst,Motion.frame(fighter,route.moving,route.walk_ticks))
+	draw_texture_rect_region(HeroArt.texture(fighter.kit.id),dst,Motion.frame(fighter,route.moving,route.walk_ticks))
 	if fighter.phase == Fighter.Phase.ACTIVE:
 		draw_swing(p,fighter)
 	if fighter.phase == Fighter.Phase.GUARD and fighter.guard_age < Fighter.PARRY_TICKS:
@@ -1207,6 +1221,10 @@ func hud() -> void:
 	draw_rect(Rect2(15,332,route.fighter.hp,3),Color("#c06152"))
 	draw_rect(Rect2(14,342,102,5),Color("#344038"))
 	draw_rect(Rect2(15,343,route.fighter.stamina,3),Color("#a0aa6b"))
+	var kit: Kit = route.fighter.kit
+	var charge := "FURY %d/3" % kit.fury if kit.id == Kit.DURGAN else ("WARD READY" if kit.ward else "WARD EMPTY")
+	if kit.id != Kit.BORIN:
+		draw_string(font,Vector2(14,358),charge,HORIZONTAL_ALIGNMENT_LEFT,-1,9,Color("#e4c8a3"))
 	var stage := Guide.beat(route,expedition.drill)
 	if stage == Guide.Beat.HIDDEN or expedition.dirty:
 		draw_string(font,Vector2(130,343),expedition.note if not expedition.note.is_empty() else route.status,HORIZONTAL_ALIGNMENT_LEFT,497,13,Color("#e4c8a3"))
@@ -1219,7 +1237,7 @@ func hud() -> void:
 	if route.returned or route.fighter.hp <= 0:
 		draw_rect(Rect2(145,126,350,97),Color(0.10,0.10,0.14,0.96))
 		draw_rect(Rect2(145,126,350,97),Color("#977e60"),false,1)
-		draw_string(font,Vector2(163,164),"Courier’s cache recovered" if route.returned else ("Borin fell in the mines" if route is Mine or route is Cable or route is Den else "Borin fell at the gate"),HORIZONTAL_ALIGNMENT_LEFT,-1,25,Color("#e4c8a3"))
+		draw_string(font,Vector2(163,164),"Courier’s cache recovered" if route.returned else (Kit.NAMES[route.fighter.kit.id].get_slice(" ",0)+" fell"),HORIZONTAL_ALIGNMENT_LEFT,-1,25,Color("#e4c8a3"))
 		draw_string(font,Vector2(165,197),"Q / START to return to the vault" if route is Throne else "Q / START to return to the workshop" if route is Warden else "Q / START to return to the wings" if route is Command else "Q / START to return to Emberforge" if route is Terrace else ("Q / START to return to Patternworks" if route is Casting else ("Q / START to return to the memorial" if route is Furnace else ("Q / START to return to the boulevard" if route is Memorial else ("Q / START to return to the granary" if route is Hall else ("Q / START to return to the road" if route is Bastion else ("Q / START to return to the canal" if route is Den else ("Q / START to return to Pumpworks" if route is Cable else ("Q / START to return to Gate Court" if route is Mine else ("Q / START to return to the lift" if route is Court else ("Q / START to return to Ironhold" if expedition.in_gallery else "Q / START to retry or return to the forge")))))))))),HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("#c9b394"))
 
 

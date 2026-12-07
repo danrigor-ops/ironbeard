@@ -1,6 +1,6 @@
 # Development tracker
 
-**Phase:** Internal campaign route into the Citadel of Ash. Downloadable campaign builds: none. Measured human playtime: none.
+**Phase:** Eight-chapter internal route, now with a saved choice of three dwarves. Private web preview remains on an earlier Borin-only checkpoint. No public playable release or measured human playtime.
 
 - **Designed:** 8-chapter campaign spine, Ironhold progression, three different dwarven combat roles, distinct 16-bit silhouette rules and pixel dimensions. Scope targets are not implemented content.
 - **Implemented:** Godot 4 project at 640×360 using nearest filtering and integer scaling. Internal lab with checked keyboard/controller bindings, three authored attack profiles, deterministic weight/stamina windows, frontal guard, perfect block, dodge windows and once-per-swing blocking of duplicate hits.
@@ -81,3 +81,7 @@
 - **Durgan and Thrain art:** Both have original four-facing runtime atlases: Durgan in warm iron with a horned helmet and oversized breaker hammer; Thrain in green metal and gold with a squared rune maul. Seven pose rows each cover idle, walking, guard, raised weapon, strike and recovery. The internal lab now draws both using their actual motion state.
 - **Tested:** All 39 Godot suites passed (1,012 assertions; 76 new), including all 56 atlas cells, visibility away from the cell edges, side-view mirroring, and visual review of native 640×360 lab frames. No paid generation.
 - **Next:** Connect the two classes to a saved campaign selection and verify the route with each class.
+
+- **Campaign classes (v31):** New Expedition offers all three dwarves with their runtime sprites and unique starter kits. Selection is saved before entering the barracks; Continue does not switch heroes. Older saves keep Borin and existing gear. Durgan and Thrain have a small Fury/ward display, and the First Forge keeps their starting weapon instead of offering Borin's axe.
+- **Tested:** 39 Godot suites (1,031 standard assertions) and 288 additional Durgan/Thrain route assertions. All three stock kits reach credits and cold-load the finished ledger. Reviewed native 640×360 selection and barracks frames. This tests the existing route, not human playtime, full class balance or the private web preview.
+- **Next:** Add class-specific forge choices and distinct gear progression, then use the opening-route playtest to identify where Chapter 1 needs more meaningful encounters and discovery.

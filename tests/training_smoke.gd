@@ -66,6 +66,7 @@ func run() -> void:
 	var old := ledger.snapshot()
 	old.version = 29
 	old.erase("discipline_mask")
+	old.erase("hero")
 	var f := FileAccess.open(path,FileAccess.WRITE)
 	f.store_string(JSON.stringify(old))
 	f.close()

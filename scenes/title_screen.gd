@@ -3,6 +3,9 @@ extends Node2D
 const Game = preload("res://scenes/fallen_gate.tscn")
 const Inputs = preload("res://scenes/player_inputs.gd")
 const Store = preload("res://progression/checkpoint_store.gd")
+const Ledger = preload("res://progression/run_ledger.gd")
+const HeroArt = preload("res://art/hero_motion.gd")
+const Kit = Ledger.Kit
 const WALL = preload("res://art/fallen/wall.png")
 const DOOR = preload("res://art/fallen/gate.png")
 const TORCH := [preload("res://art/fallen/torch0.png"), preload("res://art/fallen/torch1.png")]
@@ -15,7 +18,7 @@ const MUTED := Color("#b8ac9e")
 const BEATS := [
 	["THE FORGE ANSWERED", "Forty winters after the Fallen Gate went dark,", "the royal forge answered Ironhold's signal.", "Then it rang one bell too many."],
 	["THE COURIER NEVER DID", "A courier went below to find who rang it.", "Three nights later, the gate sent his lantern back.", "It was still warm."],
-	["BORIN IRONBEARD", "Find the courier’s cache in the barracks.", "The service winch opens the freight passage.", "If the watch still stands, read the swing before you strike."]
+	["EXPEDITION BRIEF", "Find the courier’s cache in the barracks.", "The service winch opens the freight passage.", "If the watch still stands, read the swing before you strike."]
 ]
 # 7×9 engraved display lettering, drawn on the same pixel grid as the scenery.
 const LOGO := {
@@ -28,13 +31,15 @@ const LOGO := {
 	"A":[".#####.","#######","##...##","##...##","#######","#######","##...##","##...##","##...##"],
 	"D":["######.","#######","##...##","##...##","##...##","##...##","##...##","#######","######."]
 }
-enum Page { MENU, MANUAL, INTRO }
+enum Page { MENU, MANUAL, INTRO, HERO }
 
 var save_path := "user://ironbeard_checkpoint.json"
 var context_scene: Node2D
 var page := Page.MENU
 var choice := 0
 var intro_line := 0
+var hero_index := 0
+var hero := Kit.BORIN
 var can_continue := false
 var slot_blocked := false
 var notice := ""
@@ -45,7 +50,10 @@ var font := ThemeDB.fallback_font
 func _ready() -> void:
 	Inputs.install()
 	var store := Store.new(save_path)
-	can_continue = not store.load_checkpoint().is_empty()
+	var saved := store.load_checkpoint()
+	can_continue = not saved.is_empty()
+	if can_continue:
+		hero = saved.hero
 	notice = store.issue
 	slot_blocked = not can_continue and not notice.is_empty()
 	choice = 1 if slot_blocked else 0
@@ -70,6 +78,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			page = Page.MENU
 		get_viewport().set_input_as_handled()
+	elif page == Page.HERO and (
+		event.is_action_pressed("move_left") or event.is_action_pressed("move_right")
+		or event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right")
+		or (joy != null and joy.button_index in [JOY_BUTTON_DPAD_LEFT,JOY_BUTTON_DPAD_RIGHT])):
+		var to_left := event.is_action_pressed("move_left") or event.is_action_pressed("ui_left") or (joy != null and joy.button_index == JOY_BUTTON_DPAD_LEFT)
+		hero_index = posmod(hero_index+(-1 if to_left else 1),Kit.IDS.size())
+		get_viewport().set_input_as_handled()
 	elif page == Page.MENU and (
 		event.is_action_pressed("move_up") or event.is_action_pressed("move_down")
 		or event.is_action_pressed("ui_up") or event.is_action_pressed("ui_down")
@@ -86,10 +101,13 @@ func _unhandled_input(event: InputEvent) -> void:
 				elif can_continue:
 					request_launch()
 				elif not slot_blocked:
-					page = Page.INTRO
-					intro_line = 0
+					page = Page.HERO
 			Page.MANUAL:
 				page = Page.MENU
+			Page.HERO:
+				hero = Kit.IDS[hero_index]
+				page = Page.INTRO
+				intro_line = 0
 			Page.INTRO:
 				intro_line += 1
 				if intro_line >= BEATS.size():
@@ -98,6 +116,19 @@ func _unhandled_input(event: InputEvent) -> void:
 func request_launch() -> void:
 	if leaving or slot_blocked:
 		return
+	if not can_continue:
+		var store := Store.new(save_path)
+		# Recheck at launch; a save may have appeared while the brief was open.
+		if not store.load_checkpoint().is_empty() or not store.issue.is_empty():
+			notice = store.issue if not store.issue.is_empty() else "A checkpoint appeared. Reopen the title to Continue."
+			page = Page.MENU
+			slot_blocked = true
+			choice = 1
+			return
+		if not store.save_checkpoint(Ledger.new_run(hero)):
+			notice = store.issue
+			page = Page.HERO
+			return
 	leaving = true
 	# The triggering key must not also fire an action in the new field scene.
 	set_process_unhandled_input(false)
@@ -191,7 +222,7 @@ func _draw() -> void:
 				draw_texture_rect(AXE if i == 0 else SCROLL,Rect2(206,y+2,28,28),false)
 				var entry := ("Continue" if can_continue else ("Checkpoint unavailable" if slot_blocked else "New Expedition")) if i == 0 else "Field Manual"
 				text_at(Vector2(246,y+24),entry,16,MUTED if i == 0 and slot_blocked else PALE)
-			centered(301,notice if not notice.is_empty() else "Borin Ironbeard  •  Fallen Gate Expedition",13,MUTED)
+			centered(301,notice if not notice.is_empty() else (Kit.NAMES[hero]+"  •  Fallen Gate" if can_continue else "Fallen Gate Expedition"),13,MUTED)
 			centered(329,"W/S or ↑/↓  Select     E / Enter / A / B  Confirm",13,GOLD)
 		Page.MANUAL:
 			panel(Rect2(109,65,422,227))
@@ -200,11 +231,29 @@ func _draw() -> void:
 			for i in range(rows.size()):
 				text_at(Vector2(135,130+i*24),rows[i],14,PALE if i < 4 else MUTED)
 			centered(320,"E / Enter / A / B  Return   ·   Q / Esc  Back",13,GOLD)
+		Page.HERO:
+			panel(Rect2(40,59,560,234))
+			centered(91,"CHOOSE YOUR DWARF",22,GOLD)
+			for i in range(Kit.IDS.size()):
+				var id: String = Kit.IDS[i]
+				var x := 56+i*177
+				draw_rect(Rect2(x,106,174,112),Color("#472f29") if i == hero_index else Color("#29232a"))
+				draw_rect(Rect2(x,106,174,112),GOLD if i == hero_index else MUTED,false)
+				draw_texture_rect_region(HeroArt.texture(id),Rect2(x+51,111,72,72),Rect2(0,0,72,72))
+				var name: String = Kit.NAMES[id]
+				text_at(Vector2(x+roundf((174-font.get_string_size(name,HORIZONTAL_ALIGNMENT_LEFT,-1,13).x)*0.5),194),name,13)
+				var role: String = Kit.ROLES[id]
+				text_at(Vector2(x+roundf((174-font.get_string_size(role,HORIZONTAL_ALIGNMENT_LEFT,-1,10).x)*0.5),209),role,10,GOLD)
+			centered(242,Kit.TIPS[Kit.IDS[hero_index]],12,PALE)
+			if Kit.IDS[hero_index] == Kit.DURGAN:
+				centered(259,"At full Fury, your next heavy hit does extra damage.",12,PALE)
+			centered(275,"Your dwarf is locked to this checkpoint.",12,MUTED)
+			centered(320,notice if not notice.is_empty() else "A/D or ←/→  Select   ·   E / Enter / A / B  Confirm   ·   Q / Esc  Back",13,GOLD)
 		Page.INTRO:
 			var safe_line := mini(intro_line,BEATS.size()-1)
 			var beat: Array = BEATS[safe_line]
 			panel(Rect2(75,92,490,167))
-			centered(126,beat[0],22,GOLD)
+			centered(126,Kit.NAMES[hero].to_upper() if safe_line == 2 else beat[0],22,GOLD)
 			for i in range(1,4):
 				centered(150+i*24,beat[i],15,PALE)
 			centered(285,"%d / %d" % [safe_line+1,BEATS.size()],13,MUTED)

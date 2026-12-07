@@ -32,6 +32,7 @@ const DIRS := [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]
 
 var expedition: Expedition
 var ticks := 0
+var hero := Ledger.Kit.BORIN
 var last_mark := 0
 var good := 0
 var bad := 0
@@ -97,7 +98,7 @@ func duel(r: Route, keep: float, only_stagger := false) -> bool:
 		r.fighter.aim(delta)
 		var guard := r.foe_state == Route.Sentry.WINDUP and r.foe_ticks <= 3
 		var opening := r.foe_state == Route.Sentry.STAGGER or (not only_stagger and r.foe_state == Route.Sentry.RECOVER)
-		var strike := opening and r.foe_ticks > 12 and delta.length() <= 51.0 and r.fighter.phase == Route.Fighter.Phase.IDLE
+		var strike := opening and r.foe_ticks > maxi(12,r.fighter.profile.light.x) and delta.length() <= 51.0 and r.fighter.phase == Route.Fighter.Phase.IDLE
 		tick(delta.normalized() if delta.length() > keep else Vector2.ZERO, "light" if strike else "", guard)
 	return require(r.foe_state == Route.Sentry.DEAD and r.fighter.hp > 0, "guard and light punish wins")
 
@@ -133,7 +134,7 @@ func fight_devourer(den: Den) -> bool:
 			if delta.length() > 42:
 				move = delta.normalized()
 			den.fighter.aim(delta)
-			if den.foe_ticks > 12 and delta.length() <= 51 and den.fighter.phase == Route.Fighter.Phase.IDLE:
+			if den.foe_ticks > maxi(12,den.fighter.profile.light.x) and delta.length() <= 51 and den.fighter.phase == Route.Fighter.Phase.IDLE:
 				action = "light"
 		tick(move,action)
 	return require(den.foe_state == Route.Sentry.DEAD and den.fighter.hp > 0 and not den.bait_used, "Devourer beaten without bait")
@@ -219,7 +220,7 @@ func fight_general(r: Command) -> bool:
 		var d := r.enemy-r.player
 		var motion := d.normalized() if d.length() > 39.0 else Vector2.ZERO
 		var guard := false
-		var punish := r.foe_state in [Route.Sentry.STAGGER,Route.Sentry.RECOVER] and r.foe_ticks >= 12 and d.length() <= 48.0
+		var punish := r.foe_state in [Route.Sentry.STAGGER,Route.Sentry.RECOVER] and r.foe_ticks >= maxi(12,r.fighter.profile.light.x+1) and d.length() <= 48.0
 		if r.foe_state == Route.Sentry.WINDUP:
 			motion = Vector2.ZERO
 			if r.move == Command.Move.CLEAVE:
@@ -256,7 +257,7 @@ func fight_warden(r: Warden) -> bool:
 				if absf(r.player.y-target_y) > 3.0:
 					var dy := signf(target_y-r.player.y)
 					movement = Vector2(-0.85,dy).normalized() if absf(r.player.x-r.enemy.x) < 41 and absf(r.player.y-r.enemy.y) < 57 else Vector2(0,dy)
-		var punish := r.foe_state in [Route.Sentry.RECOVER,Route.Sentry.STAGGER] and r.foe_ticks >= 12 and toward.length() <= 49.0
+		var punish := r.foe_state in [Route.Sentry.RECOVER,Route.Sentry.STAGGER] and r.foe_ticks >= maxi(12,r.fighter.profile.light.x+1) and toward.length() <= 49.0
 		r.fighter.aim(toward)
 		tick(movement,"light" if punish and r.fighter.phase == Route.Fighter.Phase.IDLE else "",timing)
 	if r.foe_hp != 0 or r.fighter.hp <= 0:
@@ -286,7 +287,7 @@ func fight_king(r: Throne) -> bool:
 				var away := r.player-r.mark
 				movement = (away if away.length() > 1.0 else r.player-r.enemy).normalized()
 				if movement == Vector2.ZERO: movement = Vector2.LEFT
-		var punish := r.foe_state in [Route.Sentry.RECOVER,Route.Sentry.STAGGER] and r.foe_ticks >= 12 and toward.length() <= 48.0
+		var punish := r.foe_state in [Route.Sentry.RECOVER,Route.Sentry.STAGGER] and r.foe_ticks >= maxi(12,r.fighter.profile.light.x+1) and toward.length() <= 48.0
 		r.fighter.aim(toward)
 		tick(movement,"light" if punish and r.fighter.phase == Route.Fighter.Phase.IDLE else "",timing)
 	if r.act != Throne.Act.RELEASED or r.fighter.hp <= 0:
@@ -391,11 +392,15 @@ func throne_and_return() -> bool:
 	return true
 
 func run() -> bool:
-	if not require(not expedition.at_forge and expedition.ledger.snapshot() == Ledger.DEFAULTS and expedition.route.player == Route.START, "start in barracks from an empty checkpoint"):
+	if not require(not expedition.at_forge and expedition.ledger.snapshot() == Ledger.new_run(hero) and expedition.route.player == Route.START, "start in barracks from an empty checkpoint"):
 		return false
 	if not (use(Route.WINCH) and go(Route.DOOR) and go(Vector2(400,176)) and duel(expedition.route,41) and use(Route.CHEST) and use(Route.EXIT)):
 		return false
-	if not require(expedition.at_forge and expedition.ledger.iron() == 1 and expedition.enter_gallery(), "turn in the courier cache; depart without buying an axe"):
+	if not require(expedition.at_forge and expedition.ledger.iron() == 1, "turn in the courier cache without buying an axe"):
+		return false
+	if hero != Ledger.Kit.BORIN and not require(not expedition.use_forge() and not expedition.equip("vanguard") and expedition.ledger.iron() == 1, "alternate hero keeps own weapon and unspent forge iron"):
+		return false
+	if not require(expedition.enter_gallery(), "leave Ironhold for Signal Gallery"):
 		return false
 	mark("Barracks → Ironhold")
 	if not (go(Vector2(336,112)) and duel(expedition.route,37,true) and use(Gallery.LATCH) and use(Gallery.LANDING_DOOR) and require(expedition.route is Lift, "powered gallery reaches lift")):
@@ -428,10 +433,17 @@ func run() -> bool:
 	mark("Devourer Den")
 	if not (blackstone() and sunken_halls() and emberforge() and citadel() and forgotten() and throne_and_return()):
 		return false
-	return require(expedition.route.fighter.profile == Ledger.STOCK and expedition.ledger.iron() == 1 and expedition.ledger.data.weapon_temper == Ledger.Temper.NONE and expedition.ledger.data.discipline_mask == 0 and not expedition.dirty, "stock loadout, no training, intact cache and no pending writes")
+	return require(expedition.route.fighter.profile == Ledger.STOCKS[hero] and expedition.route.fighter.kit.id == hero and expedition.ledger.iron() == 1 and expedition.ledger.data.weapon_temper == Ledger.Temper.NONE and expedition.ledger.data.discipline_mask == 0 and not expedition.dirty, "stock loadout, no training, intact cache and no pending writes")
 
 func _initialize() -> void:
 	var path := "user://campaign-route-%s-%s.json" % [OS.get_process_id(),Time.get_ticks_usec()]
+	var args := OS.get_cmdline_user_args()
+	if not args.is_empty():
+		hero = args[0]
+		if not Ledger.Kit.IDS.has(hero) or not Expedition.Store.new(path).save_checkpoint(Ledger.new_run(hero)):
+			printerr("Unable to seed a fresh class selection.")
+			quit(1)
+			return
 	expedition = Expedition.new(path)
 	var start := Time.get_ticks_msec()
 	var complete := run()

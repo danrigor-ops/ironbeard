@@ -170,3 +170,7 @@ All 32 headless suites passed (820 assertions, including 142 in this route).
 ## Hero motion atlases
 
 76 checks verify the matching atlas contract, all 56 individual poses with transparent margins, exact visible side-view mirroring, clean alpha, and distinct rear and raised-weapon cells. All 39 Godot suites passed (1,012 assertions). Three native 640×360 lab frames show Durgan's base stance, his raised hammer, and Thrain's rune-maul swing. These are first-pass lab assets, not validated campaign art or final hurt/death animation.
+
+## Three selectable campaign dwarves and v31 checkpoint
+
+All 39 Godot 4.7.2 suites passed with 1,031 assertions. Both additional assisted class runs passed 144 assertions each. Keyboard and controller-button events select heroes through the real title; reopening preserves kit and weapon. A failed start save leaves the selector open, and the launch rechecks before replacing a slot. Version 30 migrates to Borin without losing Gatewright. The three assisted, stock/untrained runs cleared opening to credits and cold-checked the same ledger: Borin 17,198, Durgan 17,253 and Thrain 17,159 simulation ticks. Only the starter kit is available at the forge for Durgan and Thrain. Three native software-GL frames were reviewed. No human playtime, class-specific build balance, physical controller or latest web export was verified.

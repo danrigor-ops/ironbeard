@@ -60,7 +60,7 @@ func paint(canvas: Node2D,ex: Expedition) -> void:
 		paint_training(canvas,ex)
 		return
 	line(canvas,67,105,"BODY ARMOUR",13,GOLD)
-	line(canvas,335,102,"BORIN   •   LEVEL %d" % ex.ledger.level(),12,GOLD)
+	line(canvas,335,102,"%s   •   LEVEL %d" % [ex.ledger.Kit.NAMES[ex.ledger.data.hero].get_slice(" ",0).to_upper(),ex.ledger.level()],12,GOLD)
 	for i in range(ids.size()):
 		var y := 113+i*36
 		var worn: bool = ids[i] == ex.ledger.data.body_armour

@@ -71,7 +71,7 @@ func _init(path := "user://ironbeard_checkpoint.json") -> void:
 	_enter_barracks(false)
 
 func _make_fighter() -> Fighter:
-	return Fighter.new(ledger.equipped(),ledger.data.fitting,ledger.data.body_armour,ledger.data.discipline_mask)
+	return Fighter.new(ledger.equipped(),ledger.data.fitting,ledger.data.body_armour,ledger.data.discipline_mask,ledger.data.hero)
 
 func _enter_barracks(practice: bool) -> void:
 	drill = practice
