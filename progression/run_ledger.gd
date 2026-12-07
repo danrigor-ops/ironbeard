@@ -4,13 +4,13 @@ const Fittings = preload("res://combat/shield_fitting.gd")
 const Profile = preload("res://combat/weapon_profile.gd")
 const STOCK = preload("res://combat/vanguard.tres")
 const SIDEGRADE = preload("res://combat/gatewright.tres")
-const VERSION := 11
-const FLAGS := ["shortcut","sentinel","cache","returned","forged","signal","shift_log","gatekeeper","pump_bled","blacksteel","crew_rescued","crew_isolated","canal_bridge","devourer","blackstone_watch","blackstone_record","granary_scale","granary_marks"]
-const DEFAULTS := {"version":VERSION,"shortcut":false,"sentinel":false,"cache":false,"returned":false,"forged":false,"signal":false,"shift_log":false,"gatekeeper":false,"pump_bled":false,"blacksteel":false,"equipped":"vanguard","fitting":Fittings.NONE,"crew_rescued":false,"crew_isolated":false,"canal_bridge":false,"devourer":false,"blackstone_watch":false,"blackstone_record":false,"granary_scale":false,"granary_marks":false}
+const VERSION := 12
+const FLAGS := ["shortcut","sentinel","cache","returned","forged","signal","shift_log","gatekeeper","pump_bled","blacksteel","crew_rescued","crew_isolated","canal_bridge","devourer","blackstone_watch","blackstone_record","granary_scale","granary_marks","hollow_knight"]
+const DEFAULTS := {"version":VERSION,"shortcut":false,"sentinel":false,"cache":false,"returned":false,"forged":false,"signal":false,"shift_log":false,"gatekeeper":false,"pump_bled":false,"blacksteel":false,"equipped":"vanguard","fitting":Fittings.NONE,"crew_rescued":false,"crew_isolated":false,"canal_bridge":false,"devourer":false,"blackstone_watch":false,"blackstone_record":false,"granary_scale":false,"granary_marks":false,"hollow_knight":false}
 
 # Added fields in each transition from the original schema. Each old payload has
 # exactly the keys available in its own version; later flags must never be accepted early.
-const ADDITIONS := {2:["signal"],3:["shift_log"],4:["gatekeeper"],5:["pump_bled","blacksteel"],6:["fitting"],7:["crew_rescued","crew_isolated"],8:["canal_bridge"],9:["devourer"],10:["blackstone_watch","blackstone_record"],11:["granary_scale","granary_marks"]}
+const ADDITIONS := {2:["signal"],3:["shift_log"],4:["gatekeeper"],5:["pump_bled","blacksteel"],6:["fitting"],7:["crew_rescued","crew_isolated"],8:["canal_bridge"],9:["devourer"],10:["blackstone_watch","blackstone_record"],11:["granary_scale","granary_marks"],12:["hollow_knight"]}
 
 var data := DEFAULTS.duplicate()
 
@@ -27,7 +27,7 @@ static func valid(value: Variant) -> bool:
 		return false
 	if typeof(value.get("fitting")) != TYPE_STRING or (value.fitting != Fittings.NONE and (not value.blacksteel or value.fitting not in Fittings.IDS)):
 		return false
-	return (not value.cache or value.sentinel) and (not value.returned or value.cache) and (not value.forged or value.returned) and (value.equipped != "gatewright" or value.forged) and (not value.signal or value.returned) and (not value.shift_log or value.signal) and (not value.gatekeeper or value.signal) and (not value.pump_bled or value.gatekeeper) and (not value.blacksteel or value.pump_bled) and (not value.crew_rescued or value.pump_bled) and (not value.crew_isolated or value.crew_rescued) and (not value.canal_bridge or value.crew_rescued) and (not value.devourer or value.crew_rescued) and (not value.blackstone_watch or value.devourer) and (not value.blackstone_record or value.blackstone_watch) and (not value.granary_scale or value.blackstone_record) and (not value.granary_marks or value.blackstone_record)
+	return (not value.cache or value.sentinel) and (not value.returned or value.cache) and (not value.forged or value.returned) and (value.equipped != "gatewright" or value.forged) and (not value.signal or value.returned) and (not value.shift_log or value.signal) and (not value.gatekeeper or value.signal) and (not value.pump_bled or value.gatekeeper) and (not value.blacksteel or value.pump_bled) and (not value.crew_rescued or value.pump_bled) and (not value.crew_isolated or value.crew_rescued) and (not value.canal_bridge or value.crew_rescued) and (not value.devourer or value.crew_rescued) and (not value.blackstone_watch or value.devourer) and (not value.blackstone_record or value.blackstone_watch) and (not value.granary_scale or value.blackstone_record) and (not value.granary_marks or value.blackstone_record) and (not value.hollow_knight or value.granary_scale)
 
 static func normalize(value: Variant) -> Dictionary:
 	if not value is Dictionary:
@@ -171,4 +171,11 @@ func capture_granary(scale: bool, marks: bool) -> bool:
 	if next == data or not valid(next):
 		return false
 	data = next
+	return true
+
+
+func capture_hollow_knight() -> bool:
+	if not data.granary_scale or data.hollow_knight:
+		return false
+	data.hollow_knight = true
 	return true

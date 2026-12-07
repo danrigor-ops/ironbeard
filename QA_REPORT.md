@@ -61,3 +61,7 @@ All seven Godot 4.7.2 headless suites passed: 176 assertions total. No first-tim
 ## Castle Blackstone Granary
 
 20 focused checks cover push collision, slide timing, blocked moves, winch reset, the entire five-push walking route, physical gate release, independently captured dispatch evidence, doorway return and cold reload. The Bastion test now reaches the actual Granary. All fifteen Godot 4.7.2 headless suites passed (344 assertions). Reviewed three native frames of the crate, scale and dispatch marks. Artwork intake used exact CC0 crate and ration assets with recorded upstream hashes.
+
+## Castle Blackstone Oath Hall
+
+18 focused checks cover attack shapes, actual guard re-timing, one-time echo target lock, the optional dispatch-evidence alternative, navigation, death/retry and an uninterrupted stock-axe win with the oath intact. Checkpoint v12 preserves the victory and walkable sluice stair. All sixteen Godot 4.7.2 headless suites passed (362 assertions). Reviewed three native 640×360 visual fixtures; the Knight uses a documented 32 px CC0 asset at 4× until final boss presentation. No Sunken Halls or human balance test yet.

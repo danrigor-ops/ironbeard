@@ -24,6 +24,7 @@ var crate := CRATE_START
 var crate_slid := 0
 var crate_from := CRATE_START
 var inspected := false
+var hall_requested := false
 
 func _init() -> void:
 	player = ENTRY
@@ -86,7 +87,7 @@ func hint() -> String:
 	if player.distance_to(cell_center(crate)) < 36.0 and not shortcut_open:
 		return "E / B: Push the marked crate"
 	if player.distance_to(OUTLET) < 37.0:
-		return "E / B: Inspect the inner passage" if shortcut_open else "Inner passage: scale is empty"
+		return "E / B: Enter the oath hall" if shortcut_open else "Inner passage: scale is empty"
 	return ""
 
 func interact() -> void:
@@ -106,4 +107,4 @@ func interact() -> void:
 	elif player.distance_to(cell_center(crate)) < 36.0 and not shortcut_open:
 		_push()
 	elif player.distance_to(OUTLET) < 37.0 and shortcut_open:
-		status = "The inner passage is open. The current build ends here."
+		hall_requested = true

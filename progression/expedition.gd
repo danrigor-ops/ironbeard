@@ -1,5 +1,6 @@
 extends RefCounted
 const Route = preload("res://world/fallen_route.gd")
+const Hall = preload("res://world/blackstone_oath_hall.gd")
 const Granary = preload("res://world/blackstone_granary.gd")
 const Bastion = preload("res://world/blackstone_bastion.gd")
 const Den = preload("res://world/mine_devourer_den.gd")
@@ -29,6 +30,7 @@ var cable_return: Cable
 var canal_return: Canal
 var den_return: Den
 var bastion_return: Bastion
+var granary_return: Granary
 var note := ""
 var dirty := false
 
@@ -54,6 +56,7 @@ func _enter_barracks(practice: bool) -> void:
 	canal_return = null
 	den_return = null
 	bastion_return = null
+	granary_return = null
 	route = Route.new()
 	route.fighter = _make_fighter()
 	route.shortcut_open = ledger.data.shortcut
@@ -82,6 +85,7 @@ func enter_gallery() -> bool:
 	canal_return = null
 	den_return = null
 	bastion_return = null
+	granary_return = null
 	drill = false
 	at_forge = false
 	route = gallery
@@ -260,14 +264,47 @@ func _leave_granary() -> void:
 	if ledger.data.granary_marks:
 		route.status = "The levy ledger and the crates disagree. Keep the dispatch marks."
 
+func _enter_hall(granary: Granary) -> void:
+	granary.hall_requested = false
+	granary_return = granary
+	var hall := Hall.new()
+	hall.fighter = granary.fighter
+	hall.evidence = ledger.data.granary_marks
+	if ledger.data.hollow_knight:
+		hall.restore_victory()
+	route = hall
+
+func _leave_hall(retry := false) -> void:
+	var hall := route as Hall
+	route = granary_return
+	granary_return = null
+	route.player = Granary.OUTLET
+	if retry and hall.fighter.hp <= 0:
+		var ready := _make_fighter()
+		for room: Route in [route,bastion_return,den_return,canal_return,cable_return,mine_return,court_return,landing_return,gallery_return]:
+			room.fighter = ready
+	if ledger.data.hollow_knight:
+		route.status = "The inner watch has fallen. The old sluice leads below."
+
 func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 	if at_forge:
 		return
 	route.step(heading,action,guard)
+	if route is Hall:
+		if route.foe_state == Route.Sentry.DEAD and ledger.capture_hollow_knight():
+			dirty = true
+			save_pending()
+		if route.returned:
+			_leave_hall()
+		return
 	if route is Granary:
 		if ledger.capture_granary(route.shortcut_open,(route as Granary).inspected):
 			dirty = true
 			save_pending()
+		var granary := route as Granary
+		if granary.hall_requested and ledger.data.granary_scale:
+			_enter_hall(granary)
+			return
 		if route.returned:
 			_leave_granary()
 		return
@@ -397,6 +434,9 @@ func reset_or_drill() -> void:
 		if not dirty:
 			note = ""
 		_enter_barracks(true)
+	elif route is Hall:
+		save_pending()
+		_leave_hall(true)
 	elif route is Granary:
 		save_pending()
 		_leave_granary()

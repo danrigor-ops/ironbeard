@@ -33,6 +33,7 @@ Do not copy an asset merely because a thumbnail is public. Record creator, sourc
 | `blackstone_archer.png` | `monster/deep_elf_master_archer.png` | `c7d25fd67f8a900aed04d99a34bb5bd6eb2ab5ae1f7bf61f331844b012d108aa` |
 | `granary_ration.png` | `item/food/bread_ration_new.png` | `92c9a6f809d70087d8deac8975f439641bf0767a6064a4f1c68b630e65036ef1` |
 | `granary_crate.png` | `dungeon/large_box.png` | `0be908d2f539ba94a027b1b6e9cc82cad40846547246f5c79e2c5d2f981c40af` |
+| `oath_knight.png` | `monster/death_knight.png` | `da1ddd4500b411966e39d84a2d8fe75d510736bebe3ba100ed9622215cb06800` |
 | `torch0.png` | `dungeon/wall/torches/torch_0.png` | `4a84f6fa2fb5cc26d585128ffd9745d02d657e687f73614b19d1ea32a398d7c8` |
 | `torch1.png` | `dungeon/wall/torches/torch_1.png` | `d61e6f49f19e885dc7483fe319255d229c711ae49bc061a58d5fe73eaceb7303` |
 | `exit.png` | `dungeon/gateways/return.png` | `ae0dffd87e8db1bc20dc8f24fa7de9bd9b245faedf15fa401c56abb1ad5cca6b` |

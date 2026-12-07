@@ -7,4 +7,4 @@
 - [ ] Endgame and polish: expeditions, hunts, rematches, difficulty, NG+, UI/controller, environment animation, soundtrack, accessibility.
 - [ ] QA and release: complete runs, all classes, economy and saves, measure campaign time, Windows and web exports, release package, documentation and approval for playable public release.
 
-Next: use the Granary's actual inner passage to reach the Hollow Knight approach, with an encounter payoff for the dispatch evidence. Final boss and character sprite polish, game audio and first-time playtesting still need work.
+Next: use the unsealed stair to connect the Sunken Halls, with a first real water-control decision. Final boss and character sprites, game audio and first-time playtesting still need work.

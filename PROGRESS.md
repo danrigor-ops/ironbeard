@@ -32,4 +32,6 @@
 - **Tested:** All fourteen suites passed (324 automated assertions; 19 new). Reviewed three 640×360 graphics fixtures. Castle Blackstone is one playable room, not a finished chapter.
 - **Blackstone Granary:** The levy record leads to an authored crate-and-scale puzzle. Push the loaded crate through real collision; an entry winch recovers bad moves. The untouched dispatch crates tell a different story than the official levy. Checkpoint v11 saves the inner passage and optional evidence independently.
 - **Tested:** All fifteen Godot headless suites passed (344 automated assertions; 20 new). Reviewed three native 640×360 graphical fixtures.
-- **Next:** Connect the inner passage to the Hollow Knight approach. Let the player use dispatch evidence to change the encounter opening or read the guard's intent.
+- **Blackstone Oath Hall:** The inner passage leads to the Hollow Knight, whose wide first cut echoes into a longer narrow follow-up. Optional dispatch marks break the magical echo; the knight remains a real fight either way. Checkpoint v12 saves victory and the open Sunken Halls stair, not mid-fight state.
+- **Tested:** All sixteen Godot headless suites passed (362 automated assertions; 18 new). Reviewed three native 640×360 graphical fixtures.
+- **Next:** Connect the Sunken Halls entry and build its first water-control decision. Final sprites and animation, runtime audio, standalone exports and first-time playtesting remain outstanding.

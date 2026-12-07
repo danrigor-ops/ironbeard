@@ -17,3 +17,4 @@
 - Connected and implemented the Devourer Den. A ground-targeted eruption and wide jaw slam create distinct openings; an optional sounding-rail discovery activates a one-use lure with a longer opening. Victory persists and opens the Blackstone road.
 - Connected Castle Blackstone's first room. Bastion archer bolts travel through space and stop on masonry or a timed guard. Recover the levy record to release the granary gate.
 - Opened the Blackstone Granary. Push the loaded crate onto the dispatch scale to lift the inner passage; a return winch resets a bad move. Optional dispatch marks corroborate the levy record and change the Ironhold response.
+- Connected Blackstone’s Oath Hall. The Hollow Knight chains a wide cut into a narrow echo; dispatch evidence can break the echo without skipping the fight. Victory saves and opens the sluice stair toward the Sunken Halls.
