@@ -3,9 +3,9 @@ extends RefCounted
 const Profile = preload("res://combat/weapon_profile.gd")
 const STOCK = preload("res://combat/vanguard.tres")
 const SIDEGRADE = preload("res://combat/gatewright.tres")
-const VERSION := 2
-const FLAGS := ["shortcut","sentinel","cache","returned","forged","signal"]
-const DEFAULTS := {"version":VERSION,"shortcut":false,"sentinel":false,"cache":false,"returned":false,"forged":false,"signal":false,"equipped":"vanguard"}
+const VERSION := 3
+const FLAGS := ["shortcut","sentinel","cache","returned","forged","signal","shift_log"]
+const DEFAULTS := {"version":VERSION,"shortcut":false,"sentinel":false,"cache":false,"returned":false,"forged":false,"signal":false,"shift_log":false,"equipped":"vanguard"}
 
 var data := DEFAULTS.duplicate()
 
@@ -20,15 +20,18 @@ static func valid(value: Variant) -> bool:
 			return false
 	if typeof(value.get("equipped")) != TYPE_STRING or value.equipped not in ["vanguard","gatewright"]:
 		return false
-	return (not value.cache or value.sentinel) and (not value.returned or value.cache) and (not value.forged or value.returned) and (value.equipped != "gatewright" or value.forged) and (not value.signal or value.returned)
+	return (not value.cache or value.sentinel) and (not value.returned or value.cache) and (not value.forged or value.returned) and (value.equipped != "gatewright" or value.forged) and (not value.signal or value.returned) and (not value.shift_log or value.signal)
 
 static func normalize(value: Variant) -> Dictionary:
 	if not value is Dictionary:
 		return {}
 	var next: Dictionary = value.duplicate()
-	if typeof(next.get("version")) in [TYPE_INT,TYPE_FLOAT] and next.version == 1 and not next.has("signal"):
-		next.version = VERSION
+	if typeof(next.get("version")) in [TYPE_INT,TYPE_FLOAT] and next.version == 1 and not next.has("signal") and not next.has("shift_log"):
+		next.version = 2
 		next.signal = false
+	if typeof(next.get("version")) in [TYPE_INT,TYPE_FLOAT] and next.version == 2 and not next.has("shift_log"):
+		next.version = VERSION
+		next.shift_log = false
 	if not valid(next):
 		return {}
 	next.version = VERSION
@@ -81,4 +84,11 @@ func capture_signal() -> bool:
 	if not data.returned or data.signal:
 		return false
 	data.signal = true
+	return true
+
+
+func capture_shift_log() -> bool:
+	if not data.signal or data.shift_log:
+		return false
+	data.shift_log = true
 	return true

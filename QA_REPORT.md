@@ -23,3 +23,9 @@ Unverified: physical controller, graphical 60 FPS, Windows and Web exports, all 
 The new focused suite covers the live 9-tick whiff opening (Gatewright lands; Vanguard is deflected at the same reaction point), the inverse 48 px range tradeoff, a no-damage Vanguard clear using real guard timing and movement, a physically blocked shutter, lever and shortened return, scene keyboard input, checkpoint v1 migration and persistent safe re-entry without spending or duplicating forge iron. This is assisted coverage, not a human balance or duration test.
 
 21/21 new checks passed, with 151 assertions total across six Godot 4.7.2 headless suites. Three native 640×360 Linux software-GL screen captures cover entering, the floor-aligned warning and raising the latch. No production export or physical controller test.
+
+## Fallen Gate Lift Landing
+
+25 focused checks cover migration of a v2 equipped save, a relay-gated room transition, both wrong and correct counterweight totals, physical deck traversal, exit and re-entry, a story discovery without duplicate loot, and the smith's conditional callback. The successful run uses real walking and interaction processing, plus a simulated keyboard event on reload. Three native 640×360 graphical fixtures show initial puzzle, secured deck and the log. No new artwork was purchased or generated.
+
+All seven Godot 4.7.2 headless suites passed: 176 assertions total. No first-time human playthrough, hardware input, or desktop/web export was verified.

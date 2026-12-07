@@ -7,4 +7,4 @@
 - [ ] Endgame and polish: expeditions, hunts, rematches, difficulty, NG+, UI/controller, environment animation, soundtrack, accessibility.
 - [ ] QA and release: complete runs, all classes, economy and saves, measure campaign time, Windows and web exports, release package, documentation and approval for playable public release.
 
-Next: use the now-working relay to unlock an authored lift landing beyond the Signal Gallery. Establish the chapter's first connected discovery and reward beyond a shortcut, then extend Borin’s atlas with distinct light/heavy, dodge and hurt art.
+Next: connect the Lift Landing to the first Gatekeeper approach using the shift-log discovery rather than another generic key. Retain safe room transitions, then extend Borin’s atlas with distinct light/heavy, dodge and hurt art.

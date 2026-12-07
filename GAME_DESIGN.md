@@ -25,6 +25,8 @@ The first sidegrade proves this before randomized loot. Gatewright costs the uni
 
 The Signal Gallery is the first authored counterexample to a strict upgrade ladder. A narrow nine-tick opening rewards a quick axe from just outside the guard’s attack, while a perfect block creates time for either axe and a wider swing can reach at ranges the quicker axe can't. Lighting the relay raises a visible physical shutter and opens a shorter way back instead of awarding another identical ingot.
 
+The Lift Landing is a quieter beat between encounters. A physical bridge puzzle leads to the first piece of documentary evidence, and the smith acknowledges what Borin found. This discovery should inform how the player faces the Gatekeeper, not become an inventory key with a story name.
+
 ## Campaign spine
 
 | Chapter | Authored reason to explore | Boss |

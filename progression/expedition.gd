@@ -1,5 +1,6 @@
 extends RefCounted
 const Route = preload("res://world/fallen_route.gd")
+const Landing = preload("res://world/lift_landing.gd")
 const Gallery = preload("res://world/signal_gallery.gd")
 const Fighter = preload("res://combat/fighter.gd")
 const Ledger = preload("res://progression/run_ledger.gd")
@@ -11,6 +12,8 @@ var route: Route
 var at_forge := false
 var drill := false
 var in_gallery := false
+var in_landing := false
+var gallery_return: Gallery
 var note := ""
 var dirty := false
 
@@ -24,6 +27,8 @@ func _init(path := "user://ironbeard_checkpoint.json") -> void:
 func _enter_barracks(practice: bool) -> void:
 	drill = practice
 	in_gallery = false
+	in_landing = false
+	gallery_return = null
 	route = Route.new()
 	route.fighter = Fighter.new(ledger.equipped())
 	route.shortcut_open = ledger.data.shortcut
@@ -43,6 +48,8 @@ func enter_gallery() -> bool:
 	if ledger.data.signal:
 		gallery.restore_signal()
 	in_gallery = true
+	in_landing = false
+	gallery_return = null
 	drill = false
 	at_forge = false
 	route = gallery
@@ -50,19 +57,52 @@ func enter_gallery() -> bool:
 		note = ""
 	return true
 
+func _enter_landing(gallery: Gallery) -> void:
+	gallery.landing_requested = false
+	gallery_return = gallery
+	var landing := Landing.new()
+	landing.fighter = route.fighter
+	if ledger.data.shift_log:
+		landing.restore_log()
+	in_gallery = false
+	in_landing = true
+	route = landing
+
+func _leave_landing() -> void:
+	in_landing = false
+	in_gallery = true
+	route = gallery_return
+	gallery_return = null
+	route.player = Gallery.LANDING_DOOR
+	route.status = "Shift log recovered. Return by the lower shutter." if ledger.data.shift_log else "The lift landing is still open."
+
 func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 	if at_forge:
 		return
 	route.step(heading,action,guard)
-	if in_gallery:
-		if (route as Gallery).rail_lit and ledger.capture_signal():
+	if in_landing:
+		if route.claimed and ledger.capture_shift_log():
 			dirty = true
 			save_pending()
+		if route.returned:
+			_leave_landing()
+		return
+	if in_gallery:
+		var gallery := route as Gallery
+		if gallery.rail_lit and ledger.capture_signal():
+			dirty = true
+			save_pending()
+		if gallery.landing_requested and ledger.data.signal:
+			_enter_landing(gallery)
+			return
 		if route.returned:
 			save_pending()
 			at_forge = true
 			if not dirty:
-				note = "Signal relay lit. The lower passage is open." if ledger.data.signal else "Back from the Signal Gallery."
+				if ledger.data.shift_log:
+					note = "The smith: Sealed at third bell? Then this wasn't an accident."
+				else:
+					note = "Signal relay lit. The lower passage is open." if ledger.data.signal else "Back from the Signal Gallery."
 		return
 	if not drill and ledger.capture_route(route.shortcut_open,route.foe_state == Route.Sentry.DEAD,route.claimed,route.returned):
 		dirty = true
@@ -88,6 +128,9 @@ func reset_or_drill() -> void:
 		if not dirty:
 			note = ""
 		_enter_barracks(true)
+	elif in_landing:
+		save_pending()
+		_leave_landing()
 	elif in_gallery:
 		save_pending()
 		at_forge = true

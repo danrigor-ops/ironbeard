@@ -48,6 +48,7 @@ func run() -> void:
 	check(not exp.enter_gallery(),"gallery is gated by expedition return, not craft")
 	var legacy := Ledger.DEFAULTS.duplicate()
 	legacy.erase("signal")
+	legacy.erase("shift_log")
 	legacy.version = 1
 	legacy.shortcut = true
 	legacy.sentinel = true
@@ -57,7 +58,7 @@ func run() -> void:
 	file.store_string(JSON.stringify(legacy))
 	file.close()
 	exp = Expedition.new(path)
-	check(exp.at_forge and exp.ledger.data.version == 2 and not exp.ledger.data.signal and exp.ledger.iron() == 1,"V1 migration preserves progress and seeds unlit signal")
+	check(exp.at_forge and exp.ledger.data.version == Ledger.VERSION and not exp.ledger.data.signal and exp.ledger.iron() == 1,"V1 migration preserves progress and seeds unlit signal")
 	check(exp.enter_gallery() and exp.route.fighter.profile == Ledger.STOCK and not exp.drill,"stock axe is allowed into the gallery without spending iron")
 	var g := exp.route as Gallery
 	check(not g.walkable(Gallery.SHUTTER) and not g.clear_line(Vector2(383,241),Vector2(430,241)),"lower shutter physically blocks passage and attacks")

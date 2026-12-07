@@ -3,7 +3,7 @@ extends "res://world/fallen_route.gd"
 const MAP := [
 	"####################",
 	"#......#...........#",
-	"#..##..#...##......#",
+	"#..##..#...##..E...#",
 	"#.......GGGGG.S....#",
 	"#..##...###........#",
 	"#....#......##.....#",
@@ -13,6 +13,7 @@ const MAP := [
 	"####################",
 ]
 const ENTRY := Vector2(80,272)
+const LANDING_DOOR := Vector2(496,80)
 const HATCH := Vector2(144,272)
 const WARDEN := Vector2(464,112)
 const LATCH := Vector2(528,208)
@@ -20,6 +21,7 @@ const SHUTTER := Vector2(400,240)
 const WATCH_HP := 48
 
 var rail_lit := false
+var landing_requested := false
 
 func _init() -> void:
 	player = ENTRY
@@ -82,6 +84,8 @@ func hint() -> String:
 		return "Q / START: Return to Ironhold"
 	if player.distance_to(LATCH) < 34.0:
 		return "Signal latch: burning" if rail_lit else "E / B: Raise the signal"
+	if player.distance_to(LANDING_DOOR) < 30.0:
+		return "E / B: Enter the Lift Landing" if rail_lit else "Lift gate: relay unlit"
 	if player.distance_to(HATCH) < 32.0:
 		return "E / B: Return to Ironhold"
 	return ""
@@ -95,5 +99,10 @@ func interact() -> void:
 		elif not rail_lit:
 			restore_signal()
 			status = "Signal raised. Take the lower shutter back to Ironhold."
+	elif player.distance_to(LANDING_DOOR) < 30.0:
+		if rail_lit:
+			landing_requested = true
+		else:
+			status = "The lift gate has no power. Raise the signal first."
 	elif player.distance_to(HATCH) < 32.0:
 		returned = true
