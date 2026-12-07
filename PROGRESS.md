@@ -65,4 +65,5 @@
 - **Tested:** All thirty Godot suites passed (655 automated assertions; 17 new). Four native 640×360 frames reviewed. The CC0 encounter sprite is temporary. No campaign duration or release export verified.
 - **Ironhold / Homecoming:** The return from the Hollow King now reaches a walkable courtyard, choice-aware conversations and a four-page ending and credit sequence. The forge offers a shortcut back after victory. Checkpoint v27 retains credit completion separately from defeating the king.
 - **Tested:** All thirty-one Godot suites passed (678 automated assertions; 23 new). Five native 640×360 graphical fixtures reviewed. The connected development route is not a finished 8–12-hour campaign. No measured human playtime or release export.
-- **Next:** Validate the full route from a clean save through the bell, then add a title and onboarding.
+- **Clean-slot QA:** One uninterrupted assisted run walked the connected route from the barracks through all eight bosses and the credits, then returned to the forge and verified a cold save reload. All 32 headless suites passed (820 assertions). No teleports, seeded flags, purchased axe or chosen temper. This validates the development route, not release scope or player duration.
+- **Next:** Add a title and onboarding, with scene-level input coverage.

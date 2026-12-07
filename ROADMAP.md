@@ -7,4 +7,4 @@
 - [ ] Endgame and polish: expeditions, hunts, rematches, difficulty, NG+, UI/controller, environment animation, soundtrack, accessibility.
 - [ ] QA and release: complete runs, all classes, economy and saves, measure campaign time, Windows and web exports, release package, documentation and approval for playable public release.
 
-Next: run the complete route from a clean save through the first bell, then build a proper title and onboarding flow. Final boss and character sprites, game audio and first-time playtesting still need work.
+The continuous clean-slot barracks-to-credits simulation is covered. Next: build a title and onboarding flow, then extend scene-level input testing from the title into the first expedition. Final boss and character sprites, game audio and first-time playtesting still need work.

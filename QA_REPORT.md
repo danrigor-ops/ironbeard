@@ -134,3 +134,11 @@ All seven Godot 4.7.2 headless suites passed: 176 assertions total. No first-tim
 ## Ironhold / Homecoming
 
 23 focused checks cover v26 migration, locked early access, the real post-victory stair, return to an intact forge, clean handoff, optional conditional lines, frozen movement on the credit panels, credits completion, cold checkpoint replay, leaving before the ending and invalid data rejection. All thirty-one Godot 4.7.2 headless suites passed (678 assertions). Five native 640×360 software-GL fixture frames cover the courtyard and every ending/credit page. No clean-save full campaign run, measured first-time duration, controller hardware test or release export was verified.
+
+## Continuous clean-slot route
+
+A single headless expedition starts in the barracks from an unused save path, walks the authored passages, takes the real doors, defeats all eight major bosses using Borin's stock axe, completes all four ending/credits pages, returns to the forge, and verifies the resulting ledger by cold load. The assist reads enemy cues, selects movement and facing, times actions, and solves puzzles immediately. It never seeds a checkpoint, relocates actors, edits HP, equips a sidegrade or applies a temper. This route covers the quiet crew rescue, repaired ferry bridge, carried archer damage, one-time field dressing and three-entry royal testimony.
+
+The run logged 17,198 ticks (286.63 seconds of simulation at 60 Hz). This excludes real reading, puzzle discovery, menus, exploration and player trial and error. It is a regression metric for the connected development route, not an estimate of first-time playtime or proof of the 8–12-hour target. The test uses the expedition model, not live hardware, rendering or release exports.
+
+All 32 headless suites passed (820 assertions, including 142 in this route).

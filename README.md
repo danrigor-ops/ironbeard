@@ -18,4 +18,4 @@ Open `project.godot` and press F5 for the courier-barracks route: open the freig
 | Switch axes / blacksteel tabs at the forge | K | Y |
 | Retry, drill or return from drill, return from gallery / swap profile in lab | Q | Start |
 
-Run `godot --headless --script tests/combat_smoke.gd` and `godot --headless --script tests/fallen_route_smoke.gd` for assisted checks. See [design](GAME_DESIGN.md), [roadmap](ROADMAP.md), [tracker](PROGRESS.md), [asset licences](ASSET_MANIFEST.md), and [QA](QA_REPORT.md).
+Run `godot --headless --script tests/combat_smoke.gd` for focused combat checks and `godot --headless --script tests/campaign_route_smoke.gd` for the assisted clean-slot run from the barracks through credits. The latter uses the expedition simulation, not the scene input/rendering layer or a human playtest. See [design](GAME_DESIGN.md), [roadmap](ROADMAP.md), [tracker](PROGRESS.md), [asset licences](ASSET_MANIFEST.md), and [QA](QA_REPORT.md).
