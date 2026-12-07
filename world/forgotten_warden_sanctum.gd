@@ -39,6 +39,7 @@ var wave_hit := false
 var echo_ready := false
 var echo_spent := false
 var shared_wave := false
+var vault_requested := false
 
 func _init() -> void:
 	player = ENTRY
@@ -159,7 +160,7 @@ func hint() -> String:
 		if echo_spent: return "The station is spent"
 		return "Echo ready" if echo_ready else "E / B: Record a grounding echo"
 	if player.distance_to(OUTLET) < 31.0:
-		return "Throne stair open" if shortcut_open else "The Warden holds the stair"
+		return "E / B: Descend to the binding vault" if shortcut_open else "The Warden holds the stair"
 	return ""
 
 func interact() -> void:
@@ -171,4 +172,4 @@ func interact() -> void:
 		echo_ready = true
 		status = "Your echo will ground the middle gap on the next sweep."
 	elif player.distance_to(OUTLET) < 31.0 and shortcut_open:
-		status = "A royal order covers the old rule. Only one voice is permitted below."
+		vault_requested = true

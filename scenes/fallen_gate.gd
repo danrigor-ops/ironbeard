@@ -1,5 +1,6 @@
 extends Node2D
 const Route = preload("res://world/fallen_route.gd")
+const Vault = preload("res://world/throne_binding_vault.gd")
 const Warden = preload("res://world/forgotten_warden_sanctum.gd")
 const Workshop = preload("res://world/forgotten_echo_workshop.gd")
 const Works = preload("res://world/forgotten_first_works.gd")
@@ -153,6 +154,7 @@ func _draw() -> void:
 	var works := route as Works
 	var shop := route as Workshop
 	var warden := route as Warden
+	var vault := route as Vault
 	var map: Array = Hall.MAP if hall != null else (Granary.MAP if granary != null else (Bastion.MAP if bastion != null else (Den.MAP if den != null else (Canal.MAP if canal != null else (Cable.MAP if cable != null else (Mine.MAP if mine != null else (Court.MAP if court != null else (Landing.MAP if landing else (Gallery.MAP if gallery else Route.TILES)))))))))
 	if sluice != null:
 		map = Sluice.MAP
@@ -168,7 +170,9 @@ func _draw() -> void:
 		map = Casting.MAP
 	if terrace != null:
 		map = Terrace.MAP
-	if warden != null:
+	if vault != null:
+		map = Vault.MAP
+	elif warden != null:
 		map = Warden.MAP
 	elif shop != null:
 		map = Workshop.MAP
@@ -182,6 +186,9 @@ func _draw() -> void:
 		for x in map[y].length():
 			var p := Vector2(x*32,y*32)
 			var t: String = map[y][x]
+			if vault != null:
+				draw_vault_tile(vault,t,p,x,y)
+				continue
 			if warden != null:
 				draw_warden_tile(warden,t,p,x,y)
 				continue
@@ -265,7 +272,9 @@ func _draw() -> void:
 			if (court != null or den != null or bastion != null or granary != null or hall != null) and t == "D" and route.shortcut_open:
 				draw_texture(STEP_EXIT,p,Color("#cab895"))
 	var lamps := [Vector2(144,80),Vector2(144,224),Vector2(300,144),Vector2(396,144),Vector2(529,129)] if landing else ([Vector2(256,96),Vector2(431,56),Vector2(529,209),Vector2(592,132)] if gallery else TORCH_SPOTS)
-	if warden != null:
+	if vault != null:
+		lamps = [Vector2(103,119),Vector2(166,64),Vector2(168,228),Vector2(262,174),Vector2(395,168),Vector2(540,237)]
+	elif warden != null:
 		lamps = [Vector2(113,128),Vector2(221,148),Vector2(364,122),Vector2(393,233),Vector2(535,101),Vector2(559,223)]
 	elif shop != null:
 		lamps = [Vector2(117,67),Vector2(226,116),Vector2(258,251),Vector2(367,217),Vector2(533,123),Vector2(508,243)]
@@ -307,7 +316,9 @@ func _draw() -> void:
 		lamps = [Vector2(112,144),Vector2(304,144),Vector2(528,87),Vector2(592,207)]
 	for p in lamps:
 		torch_at(p)
-	if warden != null:
+	if vault != null:
+		draw_vault_collars(vault)
+	elif warden != null:
 		draw_warden_warning(warden)
 	elif works != null:
 		draw_works_relays(works)
@@ -375,14 +386,14 @@ func _draw() -> void:
 	elif gallery:
 		var latched: bool = (route as Gallery).rail_lit
 		draw_signal_latch(Gallery.LATCH,latched)
-	elif court == null and mine == null and canal == null and den == null and bastion == null and granary == null and hall == null and sluice == null and boulevard == null and memorial == null and furnace == null and patterns == null and casting == null and terrace == null and wings == null and command == null and works == null and shop == null and warden == null:
+	elif court == null and mine == null and canal == null and den == null and bastion == null and granary == null and hall == null and sluice == null and boulevard == null and memorial == null and furnace == null and patterns == null and casting == null and terrace == null and wings == null and command == null and works == null and shop == null and warden == null and vault == null:
 		draw_rect(Rect2(Route.WINCH+Vector2(-10,5),Vector2(20,4)),Color("#222025"))
 		draw_rect(Rect2(Route.WINCH+Vector2(-9,-7),Vector2(18,13)),Color("#51464a"))
 		draw_line(Route.WINCH+Vector2(-5,3),Route.WINCH+Vector2(4,-13),Color("#b59a6c"),3)
 		draw_texture(OPEN_COFFER if route.claimed else COFFER,Route.CHEST-Vector2(16,19))
 	var player: Vector2 = route.player.round()
 	var enemy: Vector2 = route.enemy.round()
-	if route.foe_state == Route.Sentry.WINDUP and not gallery and court == null and cable == null and den == null and bastion == null and hall == null and memorial == null and furnace == null and patterns == null and casting == null and terrace == null and wings == null and command == null and works == null and shop == null and warden == null:
+	if route.foe_state == Route.Sentry.WINDUP and not gallery and court == null and cable == null and den == null and bastion == null and hall == null and memorial == null and furnace == null and patterns == null and casting == null and terrace == null and wings == null and command == null and works == null and shop == null and warden == null and vault == null:
 		var end := enemy + route.foe_direction * 58.0
 		draw_line(enemy,end.round(),Color("#8c4734"),6)
 		draw_line(enemy,end.round(),Color("#ffc778"),2 if clock%12 < 7 else 1)
@@ -406,7 +417,7 @@ func _draw() -> void:
 		for i in range(8):
 			var jerk := Vector2.from_angle(float(i)*TAU/8.0)*float(29-den.dust)
 			draw_rect(Rect2((enemy+jerk).round(),Vector2(4,3)),Color("#caa587"))
-	if route.foe_state == Route.Sentry.DEAD and not landing and mine == null and canal == null and granary == null and sluice == null and boulevard == null and memorial == null and furnace == null and patterns == null and casting == null and terrace == null and wings == null and command == null and works == null and shop == null and warden == null:
+	if route.foe_state == Route.Sentry.DEAD and not landing and mine == null and canal == null and granary == null and sluice == null and boulevard == null and memorial == null and furnace == null and patterns == null and casting == null and terrace == null and wings == null and command == null and works == null and shop == null and warden == null and vault == null:
 		draw_texture_rect(KNIGHT if hall != null else (ARCHER if bastion != null else (DEVOURER if den != null else (HAULER if cable != null else SENTINEL))),Rect2(enemy-Vector2(14,9),Vector2(28,12)),false,Color("#656071"))
 	if warden != null and warden.foe_state == Route.Sentry.DEAD:
 		draw_texture_rect(WARDEN_ART,Rect2(enemy-Vector2(16,10),Vector2(32,14)),false,Color("#73908c"))
@@ -1060,7 +1071,9 @@ func hud() -> void:
 		room_title = "ECHO WORKSHOP"
 	elif route is Warden:
 		room_title = "WARDEN SANCTUM"
-	draw_string(font,Vector2(14,19),("FORGOTTEN KINGDOM  /  " if route is Works or route is Workshop or route is Warden else "CITADEL OF ASH  /  " if route is Terrace or route is Wings or route is Command else "EMBERFORGE  /  " if route is Furnace or route is Patterns or route is Casting else "SUNKEN HALLS  /  " if route is Sluice or route is Boulevard or route is Memorial else "CASTLE BLACKSTONE  /  " if route is Bastion or route is Granary or route is Hall else ("HOLLOW MINES  /  " if route is Mine or route is Cable or route is Canal or route is Den else "FALLEN GATE  /  "))+room_title,HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("#e4c8a3"))
+	elif route is Vault:
+		room_title = "BINDING VAULT"
+	draw_string(font,Vector2(14,19),("THRONE BENEATH  /  " if route is Vault else "FORGOTTEN KINGDOM  /  " if route is Works or route is Workshop or route is Warden else "CITADEL OF ASH  /  " if route is Terrace or route is Wings or route is Command else "EMBERFORGE  /  " if route is Furnace or route is Patterns or route is Casting else "SUNKEN HALLS  /  " if route is Sluice or route is Boulevard or route is Memorial else "CASTLE BLACKSTONE  /  " if route is Bastion or route is Granary or route is Hall else ("HOLLOW MINES  /  " if route is Mine or route is Cable or route is Canal or route is Den else "FALLEN GATE  /  "))+room_title,HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("#e4c8a3"))
 	if route is Warden and route.foe_hp > 0:
 		draw_string(font,Vector2(378,13),"WARDEN",HORIZONTAL_ALIGNMENT_LEFT,-1,10,Color("#b4d2c6"))
 		draw_rect(Rect2(378,16,53,4),Color("#263437"))
@@ -1269,3 +1282,43 @@ func draw_warden_warning(warden: Warden) -> void:
 			if warden.wave_x >= 0:
 				draw_rect(Rect2(wave_col-6,y,13,1),Color("#766054"))
 			draw_rect(Rect2(wave_col-1,y,3,1),Color("#e7b590"))
+
+
+func draw_vault_tile(vault: Vault,t: String,p: Vector2,x: int,y: int) -> void:
+	if t == "#":
+		draw_texture(ASH_WALL if (x*2+y)%6 == 0 else WALL,p,Color("#997e8a"))
+		return
+	draw_texture(FLOOR if (x+y*2)%5 < 2 else FLOOR_PLAIN,p,Color("#ac9591"))
+	match t:
+		"E":
+			draw_texture(STEP_EXIT,p,Color("#c3ad98"))
+		"D":
+			draw_texture(STEP_EXIT if vault.shortcut_open else RAIL,p,Color("#c7a295"))
+		"R":
+			draw_texture(OPEN_COFFER if vault.slate_saved else COFFER,p,Color("#bfa399"))
+			draw_texture(SCROLL_ICON,(p+Vector2(16,11)-SCROLL_ICON.get_size()/2).floor(),Color("#c9acb1") if vault.slate_saved else Color("#f3d6aa"))
+		"X":
+			draw_texture(RAIL,p,Color("#aa8e98"))
+
+func draw_vault_collars(vault: Vault) -> void:
+	for i in range(2):
+		var at := Vault.NORTH if i == 0 else Vault.SOUTH
+		var tone := Color("#635353") if vault.severed(i) else (Color("#f0d4a6") if vault.exposed(i) else Color("#a96f79"))
+		if vault.flash_block[i] > 0:
+			tone = Color("#cd93a1")
+		var elbow := Vector2(270,at.y)
+		var line := PackedVector2Array([at,elbow,Vector2(270,Vault.LOCK.y),Vault.LOCK])
+		draw_polyline(line,Color("#382a35"),6,false)
+		draw_polyline(line,tone,1,false)
+		draw_texture(GRATE,at-Vector2(16,16),tone)
+		draw_texture(ASH_EYE,at-Vector2(16,21),tone)
+		var label := "CUT" if vault.severed(i) else ("PALE" if vault.exposed(i) else "CHARGED")
+		draw_string(font,at+Vector2(-21,26),label,HORIZONTAL_ALIGNMENT_LEFT,-1,11,tone)
+		if not vault.severed(i):
+			var meter := float(Vault.WINDOW-vault.remaining(i))/Vault.WINDOW if vault.exposed(i) else 1.0-float(vault.next_exposure(i))/(Vault.CYCLE-Vault.WINDOW)
+			draw_rect(Rect2(at+Vector2(-16,14),Vector2(32,3)),Color("#423039"))
+			draw_rect(Rect2(at+Vector2(-15,15),Vector2(roundi(clampf(meter,0.0,1.0)*30),1)),tone)
+		for j in range(5 if vault.sparks[i] > 0 else 0):
+			var v := Vector2.from_angle(j*TAU/5.0)
+			var point := (at+v*float(30-vault.sparks[i])).round()
+			draw_rect(Rect2(point,Vector2(2,2)),Color("#e7ab89"))

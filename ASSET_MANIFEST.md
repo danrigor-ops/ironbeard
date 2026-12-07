@@ -80,3 +80,5 @@ The First Works uses existing CC0 floors, walls, gratings and the unchanged Spri
 The Echo Workshop draws a translucent copy of Borin’s existing atlas as the recording. The floor, grates and tuning post use existing licensed assets; the tuning prompt uses the unchanged SpriteCook CC0 scroll icon. No paid generation or new external imports.
 
 The Ancient Warden uses the documented CC0 crystal guardian at integer 4× as an internal encounter sprite. The travelling current, real safe gaps and announcement are drawn in Godot. The grounding echo reuses Borin’s approved atlas. No paid generation or imports.
+
+The Binding Vault reuses the existing licensed cracked wall, grates, orb and the unchanged CC0 SpriteCook scroll for the optional slate. Conduits, indicators and sparks are drawn in-engine. No new asset spending or generation.

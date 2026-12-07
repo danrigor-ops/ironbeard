@@ -59,4 +59,6 @@
 - **Tested:** All twenty-seven Godot suites passed (598 automated assertions; 22 new). Three native 640×360 graphical fixtures reviewed. No campaign timing or release exports verified.
 - **Forgotten Kingdom / Warden Sanctum:** The Ancient Warden alternates its hammer with a moving wall of current. Read its alternate gaps as it weakens, or record one grounding echo for an additional middle gap and a longer opening. Checkpoint v24 saves victory and unseals the Throne Beneath stair.
 - **Tested:** All twenty-eight Godot suites passed (617 automated assertions; 19 new). Three native 640×360 graphical fixtures reviewed. The boss art remains a licensed stand-in. No export or human playtime verified.
-- **Next:** Build the Throne Beneath opening and show the cost of the Crown's single-voice rule.
+- **Throne Beneath / Binding Vault:** The Warden stair leads to two clocked collars that take physical attack contact only during their pale windows. Cut both to open the center, then optionally read the king’s three-entry confession. Version 25 saves each cut and the completed testimony independently.
+- **Tested:** All twenty-nine Godot suites passed (638 automated assertions; 21 new). Reviewed three native 640×360 graphical fixtures. No measured first-time playtime or release export.
+- **Next:** Connect the Hollow King beyond the Binding Vault and bring the confession back in the confrontation.

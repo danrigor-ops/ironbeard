@@ -122,3 +122,7 @@ All seven Godot 4.7.2 headless suites passed: 176 assertions total. No first-tim
 ## Forgotten Kingdom / Ancient Warden
 
 19 focused checks cover v23 migration, the gate and fighter handoff, moving rather than instantaneous damage, single-hit shielding behavior, two phase timings, the real middle gap and its one-use recording, the lengthened punish window, KO return, cold restoration and invalid saves. Assisted stock-axe routes clear without damage both with and without grounding. All twenty-eight Godot 4.7.2 headless suites passed (617 assertions); three native 640×360 software-GL fixtures show the station, sweeping wall and unsealed stair. The CC0 boss art remains temporary. No measured first-time playtime or native exports.
+
+## Throne Beneath / Binding Vault
+
+21 focused checks cover v24 migration, walking the actual Warden stair, gate collision and impossible bypass, wrong-facing swings, charged and pale contact, cold partial restore, full passage, optional page reading and reset, ability to reach the threshold without evidence, and impossible save combinations. All twenty-nine Godot 4.7.2 headless suites passed (638 assertions); three native 640×360 software-GL fixtures capture the pale collar, a cut, and the revealed royal testimony. The Hollow King fight, measured playtime and release exports are pending.

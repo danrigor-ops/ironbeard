@@ -1,5 +1,6 @@
 extends RefCounted
 const Route = preload("res://world/fallen_route.gd")
+const Vault = preload("res://world/throne_binding_vault.gd")
 const Warden = preload("res://world/forgotten_warden_sanctum.gd")
 const Workshop = preload("res://world/forgotten_echo_workshop.gd")
 const Works = preload("res://world/forgotten_first_works.gd")
@@ -55,6 +56,7 @@ var wings_return: Wings
 var command_return: Command
 var works_return: Works
 var workshop_return: Workshop
+var warden_return: Warden
 var note := ""
 var dirty := false
 
@@ -93,6 +95,7 @@ func _enter_barracks(practice: bool) -> void:
 	command_return = null
 	works_return = null
 	workshop_return = null
+	warden_return = null
 	route = Route.new()
 	route.fighter = _make_fighter()
 	route.shortcut_open = ledger.data.shortcut
@@ -134,6 +137,7 @@ func enter_gallery() -> bool:
 	command_return = null
 	works_return = null
 	workshop_return = null
+	warden_return = null
 	drill = false
 	at_forge = false
 	route = gallery
@@ -592,14 +596,43 @@ func _leave_warden() -> void:
 			room.fighter = ready
 		route.status = "Back at the Warden door. Your recording can be made again."
 
+func _enter_binding_vault(sanctum: Warden) -> void:
+	sanctum.vault_requested = false
+	warden_return = sanctum
+	var vault := Vault.new()
+	vault.fighter = sanctum.fighter
+	vault.restore_cuts(ledger.data.north_binding_cut,ledger.data.south_binding_cut)
+	vault.slate_saved = ledger.data.royal_confession
+	route = vault
+
+func _leave_binding_vault() -> void:
+	route = warden_return
+	warden_return = null
+	route.player = Warden.OUTLET
+
 func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 	if at_forge:
 		return
 	route.step(heading,action,guard)
+	if route is Vault:
+		var vault := route as Vault
+		if ledger.capture_binding_cuts(vault.north_severed,vault.south_severed):
+			dirty = true
+		if vault.slate_saved and ledger.capture_royal_confession():
+			dirty = true
+		if dirty:
+			save_pending()
+		if route.returned:
+			_leave_binding_vault()
+		return
 	if route is Warden:
+		var sanctum := route as Warden
 		if route.foe_state == Route.Sentry.DEAD and ledger.capture_ancient_warden():
 			dirty = true
 			save_pending()
+		if sanctum.vault_requested and ledger.data.ancient_warden:
+			_enter_binding_vault(sanctum)
+			return
 		if route.returned:
 			_leave_warden()
 		return
@@ -883,6 +916,9 @@ func reset_or_drill() -> void:
 		if not dirty:
 			note = ""
 		_enter_barracks(true)
+	elif route is Vault:
+		save_pending()
+		_leave_binding_vault()
 	elif route is Warden:
 		save_pending()
 		_leave_warden()
