@@ -1,5 +1,6 @@
 extends RefCounted
 const Route = preload("res://world/fallen_route.gd")
+const Patterns = preload("res://world/emberforge_patternworks.gd")
 const Furnace = preload("res://world/emberforge_furnace.gd")
 const Memorial = preload("res://world/sunken_memorial.gd")
 const Boulevard = preload("res://world/sunken_boulevard.gd")
@@ -39,6 +40,7 @@ var hall_return: Hall
 var sluice_return: Sluice
 var boulevard_return: Boulevard
 var memorial_return: Memorial
+var furnace_return: Furnace
 var note := ""
 var dirty := false
 
@@ -69,6 +71,7 @@ func _enter_barracks(practice: bool) -> void:
 	sluice_return = null
 	boulevard_return = null
 	memorial_return = null
+	furnace_return = null
 	route = Route.new()
 	route.fighter = _make_fighter()
 	route.shortcut_open = ledger.data.shortcut
@@ -102,6 +105,7 @@ func enter_gallery() -> bool:
 	sluice_return = null
 	boulevard_return = null
 	memorial_return = null
+	furnace_return = null
 	drill = false
 	at_forge = false
 	route = gallery
@@ -376,14 +380,53 @@ func _leave_furnace(retry := false) -> void:
 		for room: Route in [route,boulevard_return,sluice_return,hall_return,granary_return,bastion_return,den_return,canal_return,cable_return,mine_return,court_return,landing_return,gallery_return]:
 			room.fighter = ready
 
+func _enter_patterns(furnace: Furnace) -> void:
+	furnace.patterns_requested = false
+	furnace_return = furnace
+	var patterns := Patterns.new()
+	patterns.fighter = furnace.fighter
+	patterns.mode = ledger.data.weapon_temper
+	route = patterns
+
+func _leave_patterns() -> void:
+	route = furnace_return
+	furnace_return = null
+	route.player = Furnace.OUTLET
+	route.status = "The upper gate stays open. You can refit at either pattern station."
+
+func _try_temper(patterns: Patterns, id: String) -> void:
+	var prior := ledger.snapshot()
+	if not ledger.fit_temper(id):
+		return
+	if not store.save_checkpoint(ledger.snapshot()):
+		ledger.restore(prior)
+		note = store.issue
+		return
+	patterns.fighter.profile = ledger.equipped()
+	patterns.confirm_temper(id)
+	dirty = false
+	note = ""
+
 func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 	if at_forge:
 		return
 	route.step(heading,action,guard)
+	if route is Patterns:
+		var patterns := route as Patterns
+		if patterns.pending_temper != "":
+			var id := patterns.pending_temper
+			patterns.pending_temper = ""
+			_try_temper(patterns,id)
+		if route.returned:
+			_leave_patterns()
+		return
 	if route is Furnace:
 		if route.claimed and ledger.capture_tempered_blank():
 			dirty = true
 			save_pending()
+		if (route as Furnace).patterns_requested and ledger.data.tempered_blank:
+			_enter_patterns(route as Furnace)
+			return
 		if route.returned:
 			_leave_furnace()
 		return
@@ -572,6 +615,9 @@ func reset_or_drill() -> void:
 		if not dirty:
 			note = ""
 		_enter_barracks(true)
+	elif route is Patterns:
+		save_pending()
+		_leave_patterns()
 	elif route is Furnace:
 		save_pending()
 		_leave_furnace(true)

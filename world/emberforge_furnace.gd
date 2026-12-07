@@ -23,6 +23,7 @@ const TEMPER_HIGH := 72.0
 const RUNNER_WARN := 72.0
 const RUNNER_HOT := 78.0
 
+var patterns_requested := false
 var fed := false
 var damper := false
 var heat := SAFE_HEAT
@@ -78,7 +79,7 @@ func hint() -> String:
 	if player.distance_to(PRESS) < 30.0:
 		return "Tempered Ember Blank recovered" if claimed else "E / B: Temper the blank  /  Heat 52–72"
 	if player.distance_to(OUTLET) < 30.0:
-		return "E / B: Inspect the upper gate" if shortcut_open else "Upper gate: press interlock"
+		return "E / B: Enter the Patternworks" if shortcut_open else "Upper gate: press interlock"
 	return ""
 
 func restore_blank() -> void:
@@ -107,4 +108,4 @@ func interact() -> void:
 		sparks = 24
 		status = "Tempered Ember Blank recovered. The press releases the upper gate."
 	elif player.distance_to(OUTLET) < 30.0 and shortcut_open:
-		status = "The upper gate leads to the old patternworks."
+		patterns_requested = true

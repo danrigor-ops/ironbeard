@@ -85,3 +85,8 @@ All seven Godot 4.7.2 headless suites passed: 176 assertions total. No first-tim
 ## Emberforge Furnace Floor
 
 25 focused checks verify v15 migration, actual transition from the memorial, separately controlled heat targets, too-hot and too-cold feedback, unrestricted lower catwalk, burn timing on the heated runner, a continuous assisted solve with real movement, no duplicate material, permanent gate collision, safe cold replay, and KO recovery at the correct return doorway. All twenty Godot 4.7.2 headless suites passed (450 assertions). Three native Linux software-GL fixtures cover the heated runner, working-band indicator and opened press. No equipment temper effect, human balance, campaign duration or platform release was verified.
+
+
+## Emberforge Patternworks
+
+24 focused assertions verify v16 migration, transition from the recovered blank, actual heavy speed/cost/reach differences, live contact at the near/far/side plates, unchanged resource templates and light attacks, failed-save rollback, free clearing and refitting, cold persistence, and the same temper following either axe. All twenty-one Godot 4.7.2 headless suites passed (474 assertions). Three native Linux software-GL fixtures cover the benches and test hits. The three verified SpriteCook CC0 icons were imported unchanged. No first-time player testing or export verification was performed.

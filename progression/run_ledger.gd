@@ -1,16 +1,17 @@
 extends RefCounted
 ## The material balance is derived from two permanent facts, never credited a second time.
+const Temper = preload("res://combat/weapon_temper.gd")
 const Fittings = preload("res://combat/shield_fitting.gd")
 const Profile = preload("res://combat/weapon_profile.gd")
 const STOCK = preload("res://combat/vanguard.tres")
 const SIDEGRADE = preload("res://combat/gatewright.tres")
-const VERSION := 16
+const VERSION := 17
 const FLAGS := ["shortcut","sentinel","cache","returned","forged","signal","shift_log","gatekeeper","pump_bled","blacksteel","crew_rescued","crew_isolated","canal_bridge","devourer","blackstone_watch","blackstone_record","granary_scale","granary_marks","hollow_knight","evacuation_register","boulevard_bridge","refuge_names","drowned_king","tempered_blank"]
-const DEFAULTS := {"version":VERSION,"shortcut":false,"sentinel":false,"cache":false,"returned":false,"forged":false,"signal":false,"shift_log":false,"gatekeeper":false,"pump_bled":false,"blacksteel":false,"equipped":"vanguard","fitting":Fittings.NONE,"crew_rescued":false,"crew_isolated":false,"canal_bridge":false,"devourer":false,"blackstone_watch":false,"blackstone_record":false,"granary_scale":false,"granary_marks":false,"hollow_knight":false,"sluice_mode":"pressure","evacuation_register":false,"boulevard_bridge":false,"refuge_names":false,"drowned_king":false,"tempered_blank":false}
+const DEFAULTS := {"version":VERSION,"shortcut":false,"sentinel":false,"cache":false,"returned":false,"forged":false,"signal":false,"shift_log":false,"gatekeeper":false,"pump_bled":false,"blacksteel":false,"equipped":"vanguard","fitting":Fittings.NONE,"crew_rescued":false,"crew_isolated":false,"canal_bridge":false,"devourer":false,"blackstone_watch":false,"blackstone_record":false,"granary_scale":false,"granary_marks":false,"hollow_knight":false,"sluice_mode":"pressure","evacuation_register":false,"boulevard_bridge":false,"refuge_names":false,"drowned_king":false,"tempered_blank":false,"weapon_temper":Temper.NONE}
 
 # Added fields in each transition from the original schema. Each old payload has
 # exactly the keys available in its own version; later flags must never be accepted early.
-const ADDITIONS := {2:["signal"],3:["shift_log"],4:["gatekeeper"],5:["pump_bled","blacksteel"],6:["fitting"],7:["crew_rescued","crew_isolated"],8:["canal_bridge"],9:["devourer"],10:["blackstone_watch","blackstone_record"],11:["granary_scale","granary_marks"],12:["hollow_knight"],13:["sluice_mode","evacuation_register"],14:["boulevard_bridge","refuge_names"],15:["drowned_king"],16:["tempered_blank"]}
+const ADDITIONS := {2:["signal"],3:["shift_log"],4:["gatekeeper"],5:["pump_bled","blacksteel"],6:["fitting"],7:["crew_rescued","crew_isolated"],8:["canal_bridge"],9:["devourer"],10:["blackstone_watch","blackstone_record"],11:["granary_scale","granary_marks"],12:["hollow_knight"],13:["sluice_mode","evacuation_register"],14:["boulevard_bridge","refuge_names"],15:["drowned_king"],16:["tempered_blank"],17:["weapon_temper"]}
 
 var data := DEFAULTS.duplicate()
 
@@ -30,6 +31,10 @@ static func valid(value: Variant) -> bool:
 	if typeof(value.get("sluice_mode")) != TYPE_STRING or value.sluice_mode not in ["pressure","drained"]:
 		return false
 	if (value.sluice_mode == "drained" or value.evacuation_register or value.boulevard_bridge or value.refuge_names or value.drowned_king) and not value.hollow_knight:
+		return false
+	if typeof(value.get("weapon_temper")) != TYPE_STRING or value.weapon_temper not in Temper.IDS:
+		return false
+	if value.weapon_temper != Temper.NONE and not value.tempered_blank:
 		return false
 	if value.tempered_blank and not value.drowned_king:
 		return false
@@ -68,7 +73,7 @@ func iron() -> int:
 	return int(data.cache and not data.forged)
 
 func equipped() -> Profile:
-	return SIDEGRADE if data.equipped == "gatewright" else STOCK
+	return Temper.apply(SIDEGRADE if data.equipped == "gatewright" else STOCK,data.weapon_temper)
 
 func weapon_ids() -> Array:
 	return ["vanguard","gatewright"] if data.forged else ["vanguard"]
@@ -218,4 +223,11 @@ func capture_tempered_blank() -> bool:
 	if not data.drowned_king or data.tempered_blank:
 		return false
 	data.tempered_blank = true
+	return true
+
+
+func fit_temper(id: String) -> bool:
+	if not data.tempered_blank or id not in Temper.IDS or data.weapon_temper == id:
+		return false
+	data.weapon_temper = id
 	return true

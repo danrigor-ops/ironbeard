@@ -1,5 +1,7 @@
 extends Node2D
 const Route = preload("res://world/fallen_route.gd")
+const Patterns = preload("res://world/emberforge_patternworks.gd")
+const Temper = preload("res://combat/weapon_temper.gd")
 const Furnace = preload("res://world/emberforge_furnace.gd")
 const Memorial = preload("res://world/sunken_memorial.gd")
 const Boulevard = preload("res://world/sunken_boulevard.gd")
@@ -41,7 +43,9 @@ const BANNER = preload(art + "blackstone_banner.png")
 const DEVOURER = preload(art + "devourer.png")
 const HAULER = preload(art + "hauler.png")
 const SENTINEL = preload(art + "sentinel.png")
-const ARMOUR_ICON = preload("res://art/vendor/spritecook/armour.png")
+const AXE_ICON = preload("res://art/vendor/spritecook/axe.png")
+const BLANK_ICON = preload("res://art/vendor/spritecook/cube.png")
+const SHIELD_ICON = preload("res://art/vendor/spritecook/shield.png")
 const BORIN = preload(art + "borin_motion.png")
 const TORCH_SPOTS := [Vector2(112,96),Vector2(271,40),Vector2(431,128),Vector2(592,96),Vector2(624,176),Vector2(160,209),Vector2(387,209)]
 
@@ -128,6 +132,7 @@ func _draw() -> void:
 	var boulevard := route as Boulevard
 	var memorial := route as Memorial
 	var furnace := route as Furnace
+	var patterns := route as Patterns
 	var map: Array = Hall.MAP if hall != null else (Granary.MAP if granary != null else (Bastion.MAP if bastion != null else (Den.MAP if den != null else (Canal.MAP if canal != null else (Cable.MAP if cable != null else (Mine.MAP if mine != null else (Court.MAP if court != null else (Landing.MAP if landing else (Gallery.MAP if gallery else Route.TILES)))))))))
 	if sluice != null:
 		map = Sluice.MAP
@@ -137,10 +142,15 @@ func _draw() -> void:
 		map = Memorial.MAP
 	if furnace != null:
 		map = Furnace.MAP
+	if patterns != null:
+		map = Patterns.MAP
 	for y in map.size():
 		for x in map[y].length():
 			var p := Vector2(x*32,y*32)
 			var t: String = map[y][x]
+			if patterns != null:
+				draw_patterns_tile(t,p,x,y)
+				continue
 			if furnace != null:
 				draw_furnace_tile(furnace,t,p,x,y)
 				continue
@@ -200,7 +210,9 @@ func _draw() -> void:
 			if (court != null or den != null or bastion != null or granary != null or hall != null) and t == "D" and route.shortcut_open:
 				draw_texture(STEP_EXIT,p,Color("#cab895"))
 	var lamps := [Vector2(144,80),Vector2(144,224),Vector2(300,144),Vector2(396,144),Vector2(529,129)] if landing else ([Vector2(256,96),Vector2(431,56),Vector2(529,209),Vector2(592,132)] if gallery else TORCH_SPOTS)
-	if furnace != null:
+	if patterns != null:
+		lamps = [Vector2(110,132),Vector2(167,89),Vector2(284,139),Vector2(440,163),Vector2(548,111),Vector2(585,227)]
+	elif furnace != null:
 		lamps = [Vector2(107,95),Vector2(182,174),Vector2(457,113),Vector2(559,109),Vector2(560,199)]
 	elif memorial != null:
 		lamps = [Vector2(126,111),Vector2(186,141),Vector2(308,98),Vector2(379,237),Vector2(545,108),Vector2(590,210)]
@@ -226,7 +238,9 @@ func _draw() -> void:
 		lamps = [Vector2(112,144),Vector2(304,144),Vector2(528,87),Vector2(592,207)]
 	for p in lamps:
 		torch_at(p)
-	if furnace != null:
+	if patterns != null:
+		draw_pattern_benches(patterns)
+	elif furnace != null:
 		draw_signal_latch(Furnace.FEED,furnace.fed)
 		draw_signal_latch(Furnace.DAMPER,furnace.damper)
 		draw_texture(OPEN_COFFER if furnace.claimed else COFFER,Furnace.PRESS-Vector2(16,16),Color("#e0ac7c"))
@@ -282,14 +296,14 @@ func _draw() -> void:
 	elif gallery:
 		var latched: bool = (route as Gallery).rail_lit
 		draw_signal_latch(Gallery.LATCH,latched)
-	elif court == null and mine == null and canal == null and den == null and bastion == null and granary == null and hall == null and sluice == null and boulevard == null and memorial == null and furnace == null:
+	elif court == null and mine == null and canal == null and den == null and bastion == null and granary == null and hall == null and sluice == null and boulevard == null and memorial == null and furnace == null and patterns == null:
 		draw_rect(Rect2(Route.WINCH+Vector2(-10,5),Vector2(20,4)),Color("#222025"))
 		draw_rect(Rect2(Route.WINCH+Vector2(-9,-7),Vector2(18,13)),Color("#51464a"))
 		draw_line(Route.WINCH+Vector2(-5,3),Route.WINCH+Vector2(4,-13),Color("#b59a6c"),3)
 		draw_texture(OPEN_COFFER if route.claimed else COFFER,Route.CHEST-Vector2(16,19))
 	var player: Vector2 = route.player.round()
 	var enemy: Vector2 = route.enemy.round()
-	if route.foe_state == Route.Sentry.WINDUP and not gallery and court == null and cable == null and den == null and bastion == null and hall == null and memorial == null and furnace == null:
+	if route.foe_state == Route.Sentry.WINDUP and not gallery and court == null and cable == null and den == null and bastion == null and hall == null and memorial == null and furnace == null and patterns == null:
 		var end := enemy + route.foe_direction * 58.0
 		draw_line(enemy,end.round(),Color("#8c4734"),6)
 		draw_line(enemy,end.round(),Color("#ffc778"),2 if clock%12 < 7 else 1)
@@ -306,7 +320,7 @@ func _draw() -> void:
 		for i in range(8):
 			var jerk := Vector2.from_angle(float(i)*TAU/8.0)*float(29-den.dust)
 			draw_rect(Rect2((enemy+jerk).round(),Vector2(4,3)),Color("#caa587"))
-	if route.foe_state == Route.Sentry.DEAD and not landing and mine == null and canal == null and granary == null and sluice == null and boulevard == null and memorial == null and furnace == null:
+	if route.foe_state == Route.Sentry.DEAD and not landing and mine == null and canal == null and granary == null and sluice == null and boulevard == null and memorial == null and furnace == null and patterns == null:
 		draw_texture_rect(KNIGHT if hall != null else (ARCHER if bastion != null else (DEVOURER if den != null else (HAULER if cable != null else SENTINEL))),Rect2(enemy-Vector2(14,9),Vector2(28,12)),false,Color("#656071"))
 	if memorial != null and memorial.foe_state == Route.Sentry.DEAD:
 		draw_texture_rect(DROWNED,Rect2(enemy-Vector2(16,10),Vector2(32,14)),false,Color("#6c7f87"))
@@ -368,6 +382,42 @@ func draw_sluice_tile(sluice: Sluice, t: String, p: Vector2, x: int, y: int) -> 
 			draw_texture(STEP_EXIT,p,Color("#8fb5ae"))
 		"J":
 			draw_texture(COFFER if sluice.mode == Sluice.PRESSURE else OPEN_COFFER,p,Color("#727f71") if sluice.mode == Sluice.PRESSURE else Color("#ac9470"))
+
+func draw_patterns_tile(t: String, p: Vector2, x: int, y: int) -> void:
+	if t == "#":
+		draw_texture(WALL,p,Color("#9a887c"))
+		return
+	draw_texture(FLOOR if (x+2*y)%3 == 0 else FLOOR_PLAIN,p,Color("#b49e80"))
+	if t == "E":
+		draw_texture(STEP_EXIT,p,Color("#bb9a7c"))
+	elif t == "X":
+		draw_texture(RAIL,p,Color("#c19a79"))
+	elif t == "M":
+		draw_texture(GRATE,p,Color("#d3a575"))
+		draw_rect(Rect2(p+Vector2(3,3),Vector2(26,26)),Color("#747b67"),false,1)
+		for i in range(3):
+			draw_rect(Rect2(p+Vector2(12+5*i,13+i*2),Vector2(2,2)),Color("#dab281"))
+
+func draw_pattern_benches(patterns: Patterns) -> void:
+	var spots := [Patterns.QUICK_STATION,Patterns.LONG_STATION,Patterns.CLEAR_STATION]
+	var modes := [Temper.QUICK,Temper.LONG,Temper.NONE]
+	var labels := ["QUICK", "LONG", "CLEAR"]
+	for i in spots.size():
+		var at: Vector2 = spots[i]
+		var tone := Color("#edbe85") if patterns.mode == modes[i] else Color("#9f8a79")
+		draw_texture(GRATE,at-Vector2(16,16),Color("#b18972"))
+		var icon := BLANK_ICON if i == 2 else AXE_ICON
+		draw_texture(icon,(at-icon.get_size()/2.0).floor(),tone)
+		draw_string(font,at+Vector2(-16,28),labels[i],HORIZONTAL_ALIGNMENT_LEFT,-1,10,tone)
+	for i in Patterns.TARGETS.size():
+		var at: Vector2 = Patterns.TARGETS[i]
+		var marked: bool = patterns.hits[i] > 0
+		draw_texture(GRATE,at-Vector2(16,16),Color("#ecc58a") if marked else Color("#78635a"))
+		draw_rect(Rect2(at-Vector2(5,5),Vector2(10,10)),Color("#d09f76") if marked else Color("#947353"),false,2)
+		if marked:
+			for j in range(3):
+				var q := at+Vector2((j-1)*3,-float(30-patterns.hits[i])/2.0)
+				draw_rect(Rect2(q.round(),Vector2(2,2)),Color("#f5cb94"))
 
 func draw_furnace_tile(furnace: Furnace, t: String, p: Vector2, x: int, y: int) -> void:
 	if t == "~":
@@ -649,6 +699,8 @@ func draw_forge() -> void:
 		draw_fitting_card(1,Vector2(327,133))
 	else:
 		draw_string(font,Vector2(47,116),"ROYAL FORGE IRON  %s" % expedition.ledger.iron(),HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("#deb780"))
+		if expedition.ledger.data.tempered_blank:
+			draw_string(font,Vector2(374,116),"TEMPER: "+Temper.label(expedition.ledger.data.weapon_temper),HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("#deb780"))
 		draw_weapon_card(0,Vector2(48,133),Ledger.STOCK)
 		draw_weapon_card(1,Vector2(327,133),Ledger.SIDEGRADE)
 	var line := expedition.note
@@ -666,7 +718,7 @@ func draw_fitting_card(index: int, at: Vector2) -> void:
 	var selected := fitting_selected == index
 	draw_rect(Rect2(at,Vector2(263,119)),Color("#423038") if selected else Color("#2a242e"))
 	draw_rect(Rect2(at,Vector2(263,119)),Color("#e2ad71") if selected else Color("#665254"),false,1)
-	draw_texture(ARMOUR_ICON,at+Vector2(222,11),Color("#d0b28b") if index == 0 else Color("#98bbb6"))
+	draw_texture(SHIELD_ICON,at+Vector2(222,11),Color("#d0b28b") if index == 0 else Color("#98bbb6"))
 	draw_string(font,at+Vector2(12,25),Fittings.label(id),HORIZONTAL_ALIGNMENT_LEFT,-1,18,Color("#f4d9a6"))
 	var perk := "Perfect block restores 12 stamina" if index == 0 else "Dodge: 18 stamina (was 24)"
 	draw_string(font,at+Vector2(12,53),perk,HORIZONTAL_ALIGNMENT_LEFT,239,14,Color("#ddbd96"))
@@ -674,13 +726,14 @@ func draw_fitting_card(index: int, at: Vector2) -> void:
 	draw_string(font,at+Vector2(12,99),choice,HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("#edbf81") if id == saved else Color("#b99c90"))
 
 func draw_weapon_card(index: int, at: Vector2, profile: Ledger.Profile) -> void:
-	var active: bool = expedition.ledger.equipped() == profile
+	var active: bool = expedition.ledger.data.equipped == ("vanguard" if index == 0 else "gatewright")
 	var available: bool = index == 0 or expedition.ledger.data.forged
 	var edge := Color("#e2ad71") if forge_selected == index else Color("#665254")
 	var bg := Color("#423038") if forge_selected == index else Color("#2a242e")
 	draw_rect(Rect2(at,Vector2(263,119)),bg)
 	draw_rect(Rect2(at,Vector2(263,119)),edge,false,1)
 	draw_string(font,at+Vector2(12,25),profile.label,HORIZONTAL_ALIGNMENT_LEFT,-1,18,Color("#f4d9a6"))
+	draw_texture(AXE_ICON,at+Vector2(221,12),Color("#e7c288") if active else Color("#a68e7f"))
 	var detail := "Wider arc and longer reach" if index == 0 else "Quicker light swing; shorter reach"
 	draw_string(font,at+Vector2(12,49),detail,HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("#ddbd96"))
 	var light := "Light: %s dmg / %s px / %s stamina" % [profile.light.w, profile.reach_px.x, profile.stamina_cost.x]
@@ -774,7 +827,9 @@ func hud() -> void:
 		room_title = "EMPTY MEMORIAL"
 	elif route is Furnace:
 		room_title = "FURNACE FLOOR"
-	draw_string(font,Vector2(14,19),("EMBERFORGE  /  " if route is Furnace else "SUNKEN HALLS  /  " if route is Sluice or route is Boulevard or route is Memorial else "CASTLE BLACKSTONE  /  " if route is Bastion or route is Granary or route is Hall else ("HOLLOW MINES  /  " if route is Mine or route is Cable or route is Canal or route is Den else "FALLEN GATE  /  "))+room_title,HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("#e4c8a3"))
+	elif route is Patterns:
+		room_title = "PATTERNWORKS"
+	draw_string(font,Vector2(14,19),("EMBERFORGE  /  " if route is Furnace or route is Patterns else "SUNKEN HALLS  /  " if route is Sluice or route is Boulevard or route is Memorial else "CASTLE BLACKSTONE  /  " if route is Bastion or route is Granary or route is Hall else ("HOLLOW MINES  /  " if route is Mine or route is Cable or route is Canal or route is Den else "FALLEN GATE  /  "))+room_title,HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("#e4c8a3"))
 	if (route is Court or route is Den or route is Hall or route is Memorial) and route.foe_hp > 0:
 		draw_string(font,Vector2(308,13),"DROWNED KING" if route is Memorial else ("HOLLOW KNIGHT" if route is Hall else ("THE DEVOURER" if route is Den else "THE GATEKEEPER")),HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color("#d9a686"))
 		draw_rect(Rect2(308,16,101,4),Color("#372826"))
@@ -786,6 +841,10 @@ func hud() -> void:
 		draw_rect(Rect2(287,17,84,3),Color("#4c3c32"))
 		draw_rect(Rect2(331,16,16,5),Color("#5e6352"))
 		draw_rect(Rect2(287,17,roundi(furnace.heat*0.84),2),tone)
+	if route is Patterns:
+		var patterns := route as Patterns
+		draw_texture(AXE_ICON,Vector2(290,3),Color("#d5b38f"))
+		draw_string(font,Vector2(315,18),Temper.label(patterns.mode),HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color("#e4c8a3"))
 	var advice: String = route.hint()
 	draw_string(font,Vector2(624-font.get_string_size(advice,HORIZONTAL_ALIGNMENT_LEFT,-1,13).x,18),advice,HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("#d0ae7c"))
 	draw_rect(Rect2(0,320,640,40),Color("#17181e"))
