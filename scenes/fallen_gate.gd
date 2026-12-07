@@ -32,6 +32,7 @@ const Motion = preload("res://art/borin_motion.gd")
 const Fittings = preload("res://combat/shield_fitting.gd")
 const Fighter = preload("res://combat/fighter.gd")
 const Inputs = preload("res://scenes/player_inputs.gd")
+const Guide = preload("res://scenes/barracks_guide.gd")
 const art := "res://art/fallen/"
 const FLOOR = preload(art + "floor.png")
 const FLOOR_PLAIN = preload(art + "floor_plain.png")
@@ -82,7 +83,7 @@ func _ready() -> void:
 	Inputs.install()
 	expedition = Expedition.new(save_path)
 	route = expedition.route
-	forge_selected = int(expedition.ledger.data.equipped == "gatewright")
+	forge_selected = int(expedition.ledger.data.equipped == "gatewright" or (expedition.at_forge and not expedition.ledger.data.forged and expedition.ledger.iron() == 1))
 	fitting_selected = int(expedition.ledger.data.fitting == Fittings.FLEET)
 
 func _physics_process(_dt: float) -> void:
@@ -103,6 +104,9 @@ func _physics_process(_dt: float) -> void:
 				break
 		expedition.field_tick(heading,action,Input.is_action_pressed("guard"))
 		route = expedition.route
+		# First return: highlight the craftable axe without spending any iron.
+		if expedition.at_forge and not expedition.drill and not expedition.ledger.data.forged and expedition.ledger.iron() == 1:
+			forge_selected = 1
 	if expedition.dirty and clock % 120 == 0:
 		expedition.save_pending()
 	clock += 1
@@ -486,6 +490,9 @@ func _draw() -> void:
 				var bit := bastion.blocked_at+Vector2(i*4-4,-i*2)
 				draw_rect(Rect2(bit.round(),Vector2(2,2)),Color("#e8ae79"))
 	draw_impact(enemy)
+	var beat := Guide.beat(route,expedition.drill)
+	if beat != Guide.Beat.HIDDEN and beat != Guide.Beat.SENTINEL:
+		draw_field_marker(Guide.target(route,beat))
 	hud()
 	if home != null and home.page >= 0:
 		draw_ending_panel(home)
@@ -1084,6 +1091,13 @@ func draw_swing(p: Vector2, fighter: Fighter) -> void:
 	draw_arc(p,reach,bounds.x,head,16,Color("#edb77c"),2 if fighter.power == 0 else 4,false)
 	draw_arc(p,reach+2,maxf(bounds.x,head-0.45),head,8,Color("#f9e1af"),1,false)
 
+func draw_field_marker(at: Vector2) -> void:
+	# Shape and light both identify the target; keep it off Borin's feet and the object.
+	var y := clampf(at.y-29-floorf((clock%60)/20.0),29,292)
+	var center := Vector2(at.x,y)
+	draw_colored_polygon(PackedVector2Array([center+Vector2(-6,-3),center+Vector2(6,-3),center+Vector2(0,6)]),Color("#302029"))
+	draw_colored_polygon(PackedVector2Array([center+Vector2(-4,-2),center+Vector2(4,-2),center+Vector2(0,4)]),Color("#f6c87a"))
+
 func hud() -> void:
 	# 320px playfield + 40px HUD, with a restrained objective header above the wall.
 	draw_rect(Rect2(0,0,640,26),Color("#17181e"))
@@ -1163,7 +1177,15 @@ func hud() -> void:
 	draw_rect(Rect2(15,332,route.fighter.hp,3),Color("#c06152"))
 	draw_rect(Rect2(14,342,102,5),Color("#344038"))
 	draw_rect(Rect2(15,343,route.fighter.stamina,3),Color("#a0aa6b"))
-	draw_string(font,Vector2(130,343),expedition.note if not expedition.note.is_empty() else route.status,HORIZONTAL_ALIGNMENT_LEFT,497,13,Color("#e4c8a3"))
+	var stage := Guide.beat(route,expedition.drill)
+	if stage == Guide.Beat.HIDDEN or expedition.dirty:
+		draw_string(font,Vector2(130,343),expedition.note if not expedition.note.is_empty() else route.status,HORIZONTAL_ALIGNMENT_LEFT,497,13,Color("#e4c8a3"))
+	else:
+		draw_string(font,Vector2(131,335),Guide.objective(stage),HORIZONTAL_ALIGNMENT_LEFT,491,13,Color("#f5d5a4"))
+		var tip := Guide.advice(route,stage)
+		if route.block_flash > 0 and route.status.begins_with("Shield catches"):
+			tip = "Shield deflected your hit. Use Heavy (K / Y) or swing from the side."
+		draw_string(font,Vector2(131,352),tip,HORIZONTAL_ALIGNMENT_LEFT,491,12,Color("#cbbaad"))
 	if route.returned or route.fighter.hp <= 0:
 		draw_rect(Rect2(145,126,350,97),Color(0.10,0.10,0.14,0.96))
 		draw_rect(Rect2(145,126,350,97),Color("#977e60"),false,1)

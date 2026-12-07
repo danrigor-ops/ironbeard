@@ -146,3 +146,7 @@ All 32 headless suites passed (820 assertions, including 142 in this route).
 ## Boot and onboarding
 
 22 checks cover the configured title, empty and valid slots, field manual, three opening cards, skip, real injected keyboard/controller events, live barracks motion, saved loadout, and incompatible/backup checkpoint handling. All 33 headless suites passed (842 assertions). Three native 640×360 Linux software-GL frames show the title, field manual and first intro card. The controller events were simulated, not a physical controller test.
+
+## First-expedition guidance
+
+16 checks cover actual scene movement from entry to winch, interaction and saved state, real spear/guard state guidance, correct cache and return targets, no prompts in drills or later rooms, and forge highlighting without spending. Confirming at the forge once crafts the sidegrade; confirming again equips it. Actual mapped actions carry it into Signal Gallery. All 34 suites passed (858 assertions), including the existing clean-slot campaign simulation. Reviewed four 640×360 Godot fixture frames. These checks verify behavior, not whether a first-time player understands the guidance.

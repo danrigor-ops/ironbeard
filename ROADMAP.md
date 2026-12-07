@@ -7,4 +7,4 @@
 - [ ] Endgame and polish: expeditions, hunts, rematches, difficulty, NG+, UI/controller, environment animation, soundtrack, accessibility.
 - [ ] QA and release: complete runs, all classes, economy and saves, measure campaign time, Windows and web exports, release package, documentation and approval for playable public release.
 
-The continuous clean-slot barracks-to-credits simulation is covered. The title, protected Continue and opening brief are integrated. Next: improve first-room playable onboarding and validate that a new player can understand the sentinel and reach the first forge reward. Final boss and character sprites, game audio and first-time playtesting still need work.
+The continuous clean-slot barracks-to-credits simulation is covered. The title, protected Continue, opening brief and contextual first-room guidance are integrated. Next: lay the foundations for inventory, equipment and loot beyond the first forge, with playtest feedback on how well the expedition teaches its controls. Final boss and character sprites, game audio and first-time playtesting still need work.

@@ -37,3 +37,5 @@
 - Added a clean-slot Godot regression run through all eight bosses, ending cards, credits, and a cold save reload.
 
 - Added the animated title, a three-card skippable opening, Field Manual and protected single-slot Continue.
+
+- Added contextual first-expedition objectives, combat prompts and a forge reward highlight that leaves spending and equipping to the player.
