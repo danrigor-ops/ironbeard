@@ -71,7 +71,7 @@ func _init(path := "user://ironbeard_checkpoint.json") -> void:
 	_enter_barracks(false)
 
 func _make_fighter() -> Fighter:
-	return Fighter.new(ledger.equipped(),ledger.data.fitting)
+	return Fighter.new(ledger.equipped(),ledger.data.fitting,ledger.data.body_armour)
 
 func _enter_barracks(practice: bool) -> void:
 	drill = practice
@@ -179,6 +179,7 @@ func _enter_court(landing: Landing) -> void:
 	court.fighter = landing.fighter
 	if ledger.data.gatekeeper:
 		court.restore_victory()
+	court.rack_empty = ledger.data.gatewatch_loot
 	in_landing = false
 	route = court
 
@@ -918,6 +919,9 @@ func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 			dirty = true
 			save_pending()
 		var court := route as Court
+		if court.rack_requested:
+			court.rack_requested = false
+			_take_court_armour(court)
 		if court.mine_requested and ledger.data.gatekeeper:
 			_enter_mine(court)
 			return
@@ -1114,4 +1118,37 @@ func fit_blacksteel(id: String) -> bool:
 		return false
 	dirty = false
 	note = Fittings.label(id) + " fitted. Refit at the forge any time."
+	return true
+
+
+func _take_court_armour(court: Court) -> bool:
+	var prior := ledger.snapshot()
+	if not ledger.take_gatewatch_armour():
+		return false
+	if not store.save_checkpoint(ledger.snapshot()):
+		ledger.restore(prior)
+		note = store.issue
+		return false
+	dirty = false
+	note = ""
+	court.rack_empty = true
+	court.status = "Gatewatch Hauberk recovered. Open your field pack with I / R3."
+	return true
+
+func armour_changes_safe() -> bool:
+	return at_forge or (route is Court and route.foe_state == Route.Sentry.DEAD and route.fighter.hp > 0)
+
+func equip_body_armour(id: String) -> bool:
+	if not armour_changes_safe():
+		return false
+	var prior := ledger.snapshot()
+	if not ledger.equip_armour(id):
+		return false
+	if not store.save_checkpoint(ledger.snapshot()):
+		ledger.restore(prior)
+		note = store.issue
+		return false
+	dirty = false
+	note = ""
+	route.fighter.body_armour = id
 	return true

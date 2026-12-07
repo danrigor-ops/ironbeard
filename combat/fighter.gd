@@ -1,5 +1,6 @@
 extends RefCounted
 const Fittings = preload("res://combat/shield_fitting.gd")
+const Gear = preload("res://progression/field_gear.gd")
 const Profile = preload("res://combat/weapon_profile.gd")
 enum Phase { IDLE, WINDUP, ACTIVE, RECOVERY, GUARD, DODGE }
 const MAX_STAMINA := 100
@@ -9,6 +10,7 @@ const DODGE_COST := 24
 
 var profile: Profile
 var fitting := Fittings.NONE
+var body_armour := Gear.NONE
 var phase := Phase.IDLE
 var tick := 0
 var stamina := MAX_STAMINA
@@ -22,13 +24,15 @@ var buffered := -1
 var regen_clock := 0
 var dodge_age := 0
 
-func _init(weapon: Profile, fitting_id := Fittings.NONE) -> void:
+func _init(weapon: Profile, fitting_id := Fittings.NONE, armour_id := Gear.NONE) -> void:
 	profile = weapon
+	body_armour = armour_id if Gear.BODY.has(armour_id) else Gear.NONE
 	if fitting_id in Fittings.IDS:
 		fitting = fitting_id
 
 func dodge_cost() -> int:
-	return DODGE_COST-Fittings.FLEET_DODGE_DISCOUNT if fitting == Fittings.FLEET else DODGE_COST
+	var light_roll := Fittings.FLEET_DODGE_DISCOUNT if fitting == Fittings.FLEET else 0
+	return DODGE_COST-light_roll+int(Gear.BODY.get(body_armour,{}).get("roll_cost",0))
 
 func aim(direction: Vector2) -> void:
 	if phase == Phase.IDLE and direction.length_squared() > 0.0:
@@ -123,7 +127,8 @@ func take_damage(amount: int, source: Vector2) -> String:
 		var cost := maxi(4, ceili(amount * 0.5))
 		if stamina >= cost:
 			stamina -= cost
-			hp = maxi(0, hp - floori(amount * 0.2))
+			var reduction := int(Gear.BODY.get(body_armour,{}).get("chip_reduction",0))
+			hp = maxi(0,hp-maxi(0,floori(amount*0.2)-reduction))
 			return "blocked"
 		stamina = 0
 		phase = Phase.IDLE

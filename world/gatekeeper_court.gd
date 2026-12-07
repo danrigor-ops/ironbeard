@@ -15,12 +15,15 @@ const MAP := [
 const ENTRY := Vector2(80,272)
 const CREW_ENTRY := Vector2(464,240)
 const STAIRS := Vector2(592,80)
+const ARMOUR_RACK := Vector2(560,144)
 const KEEP := Vector2(496,144)
 const MAX_HP := 140
 enum Pattern { HAMMER_LINE, CHAIN_SWEEP }
 var pattern := Pattern.HAMMER_LINE
 var crew := false
 var mine_requested := false
+var rack_requested := false
+var rack_empty := false
 
 func _init() -> void:
 	player = ENTRY
@@ -102,6 +105,8 @@ func hint() -> String:
 		return "Q / START: Back to lift landing"
 	if player.distance_to(ENTRY) < 34.0 or (crew and player.distance_to(CREW_ENTRY) < 33.0):
 		return "E / B: Back to the lift"
+	if player.distance_to(ARMOUR_RACK) < 30.0 and foe_state == Sentry.DEAD:
+		return "Empty armour rack" if rack_empty else "E / B: Check armour rack"
 	if player.distance_to(STAIRS) < 37.0:
 		return "E / B: Descend to the Hollow Mines" if shortcut_open else "The Gatekeeper holds the stair"
 	return ""
@@ -111,6 +116,8 @@ func interact() -> void:
 		return
 	if player.distance_to(ENTRY) < 34.0 or (crew and player.distance_to(CREW_ENTRY) < 33.0):
 		returned = true
+	elif player.distance_to(ARMOUR_RACK) < 30.0 and foe_state == Sentry.DEAD and not rack_empty:
+		rack_requested = true
 	elif player.distance_to(STAIRS) < 37.0:
 		if shortcut_open:
 			mine_requested = true

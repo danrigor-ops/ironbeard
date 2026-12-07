@@ -150,3 +150,7 @@ All 32 headless suites passed (820 assertions, including 142 in this route).
 ## First-expedition guidance
 
 16 checks cover actual scene movement from entry to winch, interaction and saved state, real spear/guard state guidance, correct cache and return targets, no prompts in drills or later rooms, and forge highlighting without spending. Confirming at the forge once crafts the sidegrade; confirming again equips it. Actual mapped actions carry it into Signal Gallery. All 34 suites passed (858 assertions), including the existing clean-slot campaign simulation. Reviewed four 640×360 Godot fixture frames. These checks verify behavior, not whether a first-time player understands the guidance.
+
+## Field Pack and optional rack loot
+
+19 focused checks cover v27 migration, retaining earlier boss victory without granting new gear, real interaction with the Gate Court rack, save rollback, one-time ownership, the body slot, live guard and roll differences, forbidden in-field changes, equipment propagation, reload and mapped Field Pack actions. All 35 headless suites passed (877 checks), including the stock open-to-credits route. Three native 640×360 fixtures show the rack, owned armour and the worn indicator. The internal pack is not the complete inventory/economy.

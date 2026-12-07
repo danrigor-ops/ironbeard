@@ -196,7 +196,7 @@ func _draw() -> void:
 		Page.MANUAL:
 			panel(Rect2(109,65,422,227))
 			centered(97,"FIELD MANUAL",22,GOLD)
-			var rows := ["Move                        WASD / Left stick","Light / Heavy         J / K    •    X / Y","Guard / Dodge       L / Space    •    LB / A","Interact                  E    •    B","Hold guard just before contact to punish a stagger.","Roll or move out of marked floor attacks."]
+			var rows := ["Move                        WASD / Left stick","Light / Heavy         J / K    •    X / Y","Guard / Dodge       L / Space    •    LB / A","Use / Field Pack     E / I    •    B / R3","Hold guard just before contact to punish a stagger.","Roll or move out of marked floor attacks."]
 			for i in range(rows.size()):
 				text_at(Vector2(135,130+i*24),rows[i],14,PALE if i < 4 else MUTED)
 			centered(320,"E / Enter / A / B  Return   ·   Q / Esc  Back",13,GOLD)

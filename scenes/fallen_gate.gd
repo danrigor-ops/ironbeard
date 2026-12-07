@@ -33,6 +33,7 @@ const Fittings = preload("res://combat/shield_fitting.gd")
 const Fighter = preload("res://combat/fighter.gd")
 const Inputs = preload("res://scenes/player_inputs.gd")
 const Guide = preload("res://scenes/barracks_guide.gd")
+const Pack = preload("res://scenes/field_pack.gd")
 const art := "res://art/fallen/"
 const FLOOR = preload(art + "floor.png")
 const FLOOR_PLAIN = preload(art + "floor_plain.png")
@@ -78,6 +79,7 @@ var fitting_selected := 0
 var fitting_tab := false
 var font := ThemeDB.fallback_font
 var clock := 0
+var pack := Pack.new()
 
 func _ready() -> void:
 	Inputs.install()
@@ -89,6 +91,20 @@ func _ready() -> void:
 func _physics_process(_dt: float) -> void:
 	if ignore_launch_input:
 		ignore_launch_input = false
+		return
+	if Input.is_action_just_pressed("field_pack"):
+		if pack.open:
+			pack.open = false
+		elif route.fighter.hp > 0 and (not route is Home or (route as Home).page < 0):
+			pack.start(expedition)
+		queue_redraw()
+		return
+	if pack.open:
+		if Input.is_action_just_pressed("switch_profile"):
+			pack.open = false
+		else:
+			pack.input(expedition)
+		queue_redraw()
 		return
 	if Input.is_action_just_pressed("switch_profile"):
 		expedition.reset_or_drill()
@@ -146,6 +162,8 @@ func _draw() -> void:
 		return
 	if expedition.at_forge:
 		draw_forge()
+		if pack.open:
+			pack.paint(self,expedition)
 		return
 	draw_rect(Rect2(0,0,640,360),Color("#101219"))
 	var gallery: bool = expedition.in_gallery
@@ -411,6 +429,11 @@ func _draw() -> void:
 		draw_texture(OPEN_COFFER if cable.claimed else COFFER,shelter,Color("#97a99a"))
 		if not cable.claimed:
 			draw_circle(Cable.CREW-Vector2(0,12),9,Color(0.84,0.57,0.20,0.35))
+	elif court != null:
+		var rack := Court.ARMOUR_RACK
+		draw_texture(OPEN_COFFER if court.rack_empty else COFFER,rack-Vector2(16,16),Color("#b0a38e"))
+		if court.foe_state == Route.Sentry.DEAD and not court.rack_empty:
+			draw_texture(Pack.ARMOUR,rack-Vector2(10,20))
 	elif mine != null:
 		draw_signal_latch(Mine.RELIEF,mine.shortcut_open)
 		draw_texture(OPEN_COFFER if mine.claimed else COFFER,Mine.COFFER-Vector2(16,19),Color("#99b8ad"))
@@ -496,6 +519,8 @@ func _draw() -> void:
 	hud()
 	if home != null and home.page >= 0:
 		draw_ending_panel(home)
+	if pack.open:
+		pack.paint(self,expedition)
 
 func draw_sluice_tile(sluice: Sluice, t: String, p: Vector2, x: int, y: int) -> void:
 	var flooded := sluice.tile(Vector2i(x,y)) == "#" and t not in ["#","X"]

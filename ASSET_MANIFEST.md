@@ -91,3 +91,5 @@ The Hollow King uses the documented CC0 ancient lich at integer 4× as an intern
 Homecoming uses unchanged CC0 grass and dwarf tiles, existing SpriteCook scroll and axe icons, and a small bell animated in Godot. The citizen art is an internal stand-in. Credits reference both asset collections. No paid generation or imports.
 
 The title, field manual and opening cards reuse the documented CC0 quarry wall, gate, two torch frames and unchanged SpriteCook axe and scroll icons. The pixel wordmark, frames and embers are drawn in Godot. No new credits, packs or purchases.
+
+The Field Pack and armour rack reuse the existing free CC0 SpriteCook axe, shield, cube and armour icons at native size. No new purchases or generation.
