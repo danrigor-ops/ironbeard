@@ -36,10 +36,15 @@ func capture() -> void:
 		game.route.fighter.attack(1)
 		game.queue_redraw()
 		var ok := await save_frame(hero)
+		game.expedition.at_forge = true
+		game.expedition.ledger.capture_route(false,true,true,true)
+		game.forge_selected = 1
+		game.queue_redraw()
+		ok = (await save_frame(hero+"_forge")) and ok
 		game.queue_free()
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 		if not ok:
 			quit(1)
 			return
-	print("Character select and both starters: 3 native 640×360 fixtures.")
+	print("Character select and both starters: 5 native 640×360 fixtures.")
 	quit()

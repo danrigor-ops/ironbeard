@@ -1085,14 +1085,14 @@ func use_forge() -> bool:
 	if not at_forge or ledger.data.forged or ledger.iron() != 1:
 		return false
 	var prior := ledger.snapshot()
-	if not ledger.forge_gatewright():
+	if not ledger.forge_sidegrade():
 		return false
 	if not store.save_checkpoint(ledger.snapshot()):
 		ledger.restore(prior)
 		note = store.issue
 		return false
 	dirty = false
-	note = "Gatewright Axe forged. Select a weapon and press E / B to equip."
+	note = Ledger.SIDES[ledger.data.hero].label + " forged. Press E / B again to equip."
 	return true
 
 func equip(id: String) -> bool:

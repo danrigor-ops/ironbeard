@@ -10,13 +10,15 @@ const Discipline = preload("res://progression/discipline.gd")
 const Kit = preload("res://combat/hero_kit.gd")
 const STOCKS := {Kit.BORIN:STOCK,Kit.DURGAN:preload("res://combat/berserker.tres"),Kit.THRAIN:preload("res://combat/guardian.tres")}
 const STARTER_IDS := {Kit.BORIN:"vanguard",Kit.DURGAN:"berserker",Kit.THRAIN:"guardian"}
-const VERSION := 31
+const SIDE_IDS := {Kit.BORIN:"gatewright",Kit.DURGAN:"crowfoot",Kit.THRAIN:"kilnward"}
+const SIDES := {Kit.BORIN:SIDEGRADE,Kit.DURGAN:preload("res://combat/crowfoot.tres"),Kit.THRAIN:preload("res://combat/kilnward.tres")}
+const VERSION := 32
 const FLAGS := ["shortcut","sentinel","cache","returned","forged","signal","shift_log","gatekeeper","pump_bled","blacksteel","crew_rescued","crew_isolated","canal_bridge","devourer","blackstone_watch","blackstone_record","granary_scale","granary_marks","hollow_knight","evacuation_register","boulevard_bridge","refuge_names","drowned_king","tempered_blank","iron_colossus","ash_eye_unbound","ash_general","field_dressing_used","first_works_seam","first_works_rubbing","workshop_seal","ancient_warden","north_binding_cut","south_binding_cut","royal_confession","hollow_king","homecoming_seen","gatewatch_loot","freehaul_loot"]
 const DEFAULTS := {"version":VERSION,"shortcut":false,"sentinel":false,"cache":false,"returned":false,"forged":false,"signal":false,"shift_log":false,"gatekeeper":false,"pump_bled":false,"blacksteel":false,"equipped":"vanguard","fitting":Fittings.NONE,"crew_rescued":false,"crew_isolated":false,"canal_bridge":false,"devourer":false,"blackstone_watch":false,"blackstone_record":false,"granary_scale":false,"granary_marks":false,"hollow_knight":false,"sluice_mode":"pressure","evacuation_register":false,"boulevard_bridge":false,"refuge_names":false,"drowned_king":false,"tempered_blank":false,"weapon_temper":Temper.NONE,"iron_colossus":false,"ash_eye_unbound":false,"citadel_salvage":"none","ash_general":false,"field_dressing_used":false,"first_works_seam":false,"first_works_rubbing":false,"workshop_seal":false,"ancient_warden":false,"north_binding_cut":false,"south_binding_cut":false,"royal_confession":false,"hollow_king":false,"homecoming_seen":false,"gatewatch_loot":false,"body_armour":Gear.NONE,"freehaul_loot":false,"discipline_mask":0,"hero":Kit.BORIN}
 
 # Added fields in each transition from the original schema. Each old payload has
 # exactly the keys available in its own version; later flags must never be accepted early.
-const ADDITIONS := {2:["signal"],3:["shift_log"],4:["gatekeeper"],5:["pump_bled","blacksteel"],6:["fitting"],7:["crew_rescued","crew_isolated"],8:["canal_bridge"],9:["devourer"],10:["blackstone_watch","blackstone_record"],11:["granary_scale","granary_marks"],12:["hollow_knight"],13:["sluice_mode","evacuation_register"],14:["boulevard_bridge","refuge_names"],15:["drowned_king"],16:["tempered_blank"],17:["weapon_temper"],18:["iron_colossus"],19:["ash_eye_unbound"],20:["citadel_salvage"],21:["ash_general","field_dressing_used"],22:["first_works_seam","first_works_rubbing"],23:["workshop_seal"],24:["ancient_warden"],25:["north_binding_cut","south_binding_cut","royal_confession"],26:["hollow_king"],27:["homecoming_seen"],28:["gatewatch_loot","body_armour"],29:["freehaul_loot"],30:["discipline_mask"],31:["hero"]}
+const ADDITIONS := {2:["signal"],3:["shift_log"],4:["gatekeeper"],5:["pump_bled","blacksteel"],6:["fitting"],7:["crew_rescued","crew_isolated"],8:["canal_bridge"],9:["devourer"],10:["blackstone_watch","blackstone_record"],11:["granary_scale","granary_marks"],12:["hollow_knight"],13:["sluice_mode","evacuation_register"],14:["boulevard_bridge","refuge_names"],15:["drowned_king"],16:["tempered_blank"],17:["weapon_temper"],18:["iron_colossus"],19:["ash_eye_unbound"],20:["citadel_salvage"],21:["ash_general","field_dressing_used"],22:["first_works_seam","first_works_rubbing"],23:["workshop_seal"],24:["ancient_warden"],25:["north_binding_cut","south_binding_cut","royal_confession"],26:["hollow_king"],27:["homecoming_seen"],28:["gatewatch_loot","body_armour"],29:["freehaul_loot"],30:["discipline_mask"],31:["hero"],32:[]}
 
 var data := DEFAULTS.duplicate()
 
@@ -74,7 +76,7 @@ static func valid(value: Variant) -> bool:
 		return false
 	if value.iron_colossus and not value.tempered_blank:
 		return false
-	return (not value.cache or value.sentinel) and (not value.returned or value.cache) and (not value.forged or (value.returned and value.hero == Kit.BORIN)) and (value.equipped != "gatewright" or value.forged) and (not value.signal or value.returned) and (not value.shift_log or value.signal) and (not value.gatekeeper or value.signal) and (not value.pump_bled or value.gatekeeper) and (not value.blacksteel or value.pump_bled) and (not value.crew_rescued or value.pump_bled) and (not value.crew_isolated or value.crew_rescued) and (not value.canal_bridge or value.crew_rescued) and (not value.devourer or value.crew_rescued) and (not value.blackstone_watch or value.devourer) and (not value.blackstone_record or value.blackstone_watch) and (not value.granary_scale or value.blackstone_record) and (not value.granary_marks or value.blackstone_record) and (not value.hollow_knight or value.granary_scale)
+	return (not value.cache or value.sentinel) and (not value.returned or value.cache) and (not value.forged or value.returned) and (not value.signal or value.returned) and (not value.shift_log or value.signal) and (not value.gatekeeper or value.signal) and (not value.pump_bled or value.gatekeeper) and (not value.blacksteel or value.pump_bled) and (not value.crew_rescued or value.pump_bled) and (not value.crew_isolated or value.crew_rescued) and (not value.canal_bridge or value.crew_rescued) and (not value.devourer or value.crew_rescued) and (not value.blackstone_watch or value.devourer) and (not value.blackstone_record or value.blackstone_watch) and (not value.granary_scale or value.blackstone_record) and (not value.granary_marks or value.blackstone_record) and (not value.hollow_knight or value.granary_scale)
 
 static func normalize(value: Variant) -> Dictionary:
 	if not value is Dictionary:
@@ -90,6 +92,9 @@ static func normalize(value: Variant) -> Dictionary:
 			if next.has(key):
 				return {}
 			next[key] = DEFAULTS[key]
+	# v31 never had a legal alternate-hero recipe; don't legitimize impossible old states.
+	if source_version < 32 and next.get("hero") != Kit.BORIN and (next.get("forged") != false or next.get("equipped") != STARTER_IDS.get(next.get("hero"))):
+		return {}
 	next.version = VERSION
 	if not valid(next):
 		return {}
@@ -110,10 +115,10 @@ func iron() -> int:
 	return int(data.cache and not data.forged)
 
 func equipped() -> Profile:
-	return Temper.apply(SIDEGRADE if data.equipped == "gatewright" else STOCKS[data.hero],data.weapon_temper)
+	return Temper.apply(SIDES[data.hero] if data.equipped == SIDE_IDS[data.hero] else STOCKS[data.hero],data.weapon_temper)
 
 static func allowed_weapons(hero: String, forged: bool) -> Array:
-	return [STARTER_IDS[hero],"gatewright"] if hero == Kit.BORIN and forged else [STARTER_IDS[hero]]
+	return [STARTER_IDS[hero],SIDE_IDS[hero]] if forged else [STARTER_IDS[hero]]
 
 static func new_run(hero: String) -> Dictionary:
 	if hero not in Kit.IDS:
@@ -126,8 +131,8 @@ static func new_run(hero: String) -> Dictionary:
 func weapon_ids() -> Array:
 	return allowed_weapons(data.hero,data.forged)
 
-func forge_gatewright() -> bool:
-	if data.hero != Kit.BORIN or not data.returned or iron() != 1:
+func forge_sidegrade() -> bool:
+	if not data.returned or iron() != 1:
 		return false
 	data.forged = true
 	return true

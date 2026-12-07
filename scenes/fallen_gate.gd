@@ -87,7 +87,7 @@ func _ready() -> void:
 	Inputs.install()
 	expedition = Expedition.new(save_path)
 	route = expedition.route
-	forge_selected = int(expedition.ledger.data.equipped == "gatewright" or (expedition.at_forge and not expedition.ledger.data.forged and expedition.ledger.iron() == 1 and expedition.ledger.data.hero == Kit.BORIN))
+	forge_selected = int(expedition.ledger.data.equipped == Ledger.SIDE_IDS[expedition.ledger.data.hero] or (expedition.at_forge and not expedition.ledger.data.forged and expedition.ledger.iron() == 1))
 	fitting_selected = int(expedition.ledger.data.fitting == Fittings.FLEET)
 
 func _physics_process(_dt: float) -> void:
@@ -123,7 +123,7 @@ func _physics_process(_dt: float) -> void:
 		expedition.field_tick(heading,action,Input.is_action_pressed("guard"))
 		route = expedition.route
 		# First return: highlight the craftable axe without spending any iron.
-		if expedition.at_forge and not expedition.drill and not expedition.ledger.data.forged and expedition.ledger.iron() == 1 and expedition.ledger.data.hero == Kit.BORIN:
+		if expedition.at_forge and not expedition.drill and not expedition.ledger.data.forged and expedition.ledger.iron() == 1:
 			forge_selected = 1
 	if expedition.dirty and clock % 120 == 0:
 		expedition.save_pending()
@@ -148,8 +148,6 @@ func forge_input() -> void:
 		if Input.is_action_just_pressed("interact"):
 			expedition.fit_blacksteel(Fittings.IDS[fitting_selected])
 		return
-	if expedition.ledger.data.hero != Kit.BORIN:
-		return
 	if Input.is_action_just_pressed("move_left"):
 		forge_selected = 0
 	elif Input.is_action_just_pressed("move_right"):
@@ -159,7 +157,7 @@ func forge_input() -> void:
 	if forge_selected == 1 and not expedition.ledger.data.forged:
 		expedition.use_forge()
 	else:
-		expedition.equip("gatewright" if forge_selected == 1 else "vanguard")
+		expedition.equip(Ledger.SIDE_IDS[expedition.ledger.data.hero] if forge_selected == 1 else Ledger.STARTER_IDS[expedition.ledger.data.hero])
 
 func _draw() -> void:
 	if expedition == null:
@@ -980,24 +978,18 @@ func draw_forge() -> void:
 	draw_string(font,Vector2(36,41),"IRONHOLD  /  THE FIRST FORGE",HORIZONTAL_ALIGNMENT_LEFT,-1,24,Color("#f4d9a6"))
 	if expedition.ledger.training_points() > 0 and expedition.ledger.data.discipline_mask != Pack.Discipline.ALL:
 		draw_string(font,Vector2(434,40),"TRAINING   I / R3, THEN J / X",HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color("#deb780"))
-	draw_string(font,Vector2(36,66),"The smith: Brace for the blow, or roll clear?" if fitting_tab else ("The smith: Good iron. You want a wider swing, or a quicker axe?" if expedition.ledger.data.hero == Kit.BORIN else "The smith: Keep that old hammer. Good steel remembers its hand."),HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("#ddbd96"))
-	var axes: bool = expedition.ledger.data.hero == Kit.BORIN
+	draw_string(font,Vector2(36,66),"The smith: Brace for the blow, or roll clear?" if fitting_tab else ("The smith: Good iron. You want a wider swing, or a quicker axe?" if expedition.ledger.data.hero == Kit.BORIN else "The smith: Tell me how you fight. Then we can talk about the hammer."),HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("#ddbd96"))
+	var hero: String = expedition.ledger.data.hero
 	if fitting_tab:
 		draw_string(font,Vector2(47,116),"BLACKSTEEL STOCK  %s   /   ONE FITTING SLOT" % expedition.ledger.blacksteel_stock(),HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("#deb780"))
 		draw_fitting_card(0,Vector2(48,133))
 		draw_fitting_card(1,Vector2(327,133))
-	elif not axes:
-		var id: String = expedition.ledger.data.hero
-		draw_texture_rect_region(HeroArt.texture(id),Rect2(58,139,72,72),Rect2(0,0,72,72))
-		draw_string(font,Vector2(143,160),expedition.ledger.equipped().label,HORIZONTAL_ALIGNMENT_LEFT,-1,20,Color("#f4d9a6"))
-		draw_string(font,Vector2(143,185),"Your own weapon travels with you. No alternate forging pattern yet.",HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("#ddbd96"))
-		draw_string(font,Vector2(143,205),"Royal Forge Iron held: %d" % expedition.ledger.iron(),HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("#ddbd96"))
 	else:
 		draw_string(font,Vector2(47,116),"ROYAL FORGE IRON  %s" % expedition.ledger.iron(),HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("#deb780"))
 		if expedition.ledger.data.tempered_blank:
 			draw_string(font,Vector2(374,116),"TEMPER: "+Temper.label(expedition.ledger.data.weapon_temper),HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("#deb780"))
-		draw_weapon_card(0,Vector2(48,133),Ledger.STOCK)
-		draw_weapon_card(1,Vector2(327,133),Ledger.SIDEGRADE)
+		draw_weapon_card(0,Vector2(48,133),Ledger.STOCKS[hero],hero)
+		draw_weapon_card(1,Vector2(327,133),Ledger.SIDES[hero],hero)
 	var line := expedition.note
 	if line.is_empty():
 		line = "One piece makes either fitting. Refits are free." if fitting_tab else "The workbench keeps your equipped weapon at each checkpoint."
@@ -1005,8 +997,7 @@ func draw_forge() -> void:
 		line = "Recover blacksteel from the Hollow Mines Pumpworks to begin."
 	draw_string(font,Vector2(47,280),line,HORIZONTAL_ALIGNMENT_LEFT,547,14,Color("#ddbd96"))
 	var controls := "K / Y: %s" % ("weapons" if fitting_tab else "blacksteel")
-	if fitting_tab or axes:
-		controls += "     A / D: select     E / B: forge / fit / equip"
+	controls += "     A / D: select     E / B: forge / fit / equip"
 	draw_string(font,Vector2(36,322),controls,HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("#ccaf90"))
 	var footer := "Q / START: drill     R / RB: Signal Gallery     H / VIEW: Homecoming" if expedition.ledger.data.hollow_king else "Q / START: sparring drill     R / RB: Signal Gallery"
 	draw_string(font,Vector2(36,342),footer,HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("#ccaf90"))
@@ -1024,21 +1015,28 @@ func draw_fitting_card(index: int, at: Vector2) -> void:
 	var choice := "FITTED" if id == saved else ("REFIT FREE" if saved != Fittings.NONE else ("FIT: 1 BLACKSTEEL" if expedition.ledger.data.blacksteel else "SALVAGE NEEDED"))
 	draw_string(font,at+Vector2(12,99),choice,HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("#edbf81") if id == saved else Color("#b99c90"))
 
-func draw_weapon_card(index: int, at: Vector2, profile: Ledger.Profile) -> void:
-	var active: bool = expedition.ledger.data.equipped == ("vanguard" if index == 0 else "gatewright")
+func draw_weapon_card(index: int, at: Vector2, profile: Ledger.Profile, hero: String) -> void:
+	var active: bool = expedition.ledger.data.equipped == (Ledger.STARTER_IDS[hero] if index == 0 else Ledger.SIDE_IDS[hero])
 	var available: bool = index == 0 or expedition.ledger.data.forged
 	var edge := Color("#e2ad71") if forge_selected == index else Color("#665254")
 	var bg := Color("#423038") if forge_selected == index else Color("#2a242e")
 	draw_rect(Rect2(at,Vector2(263,119)),bg)
 	draw_rect(Rect2(at,Vector2(263,119)),edge,false,1)
 	draw_string(font,at+Vector2(12,25),profile.label,HORIZONTAL_ALIGNMENT_LEFT,-1,18,Color("#f4d9a6"))
-	draw_texture(AXE_ICON,at+Vector2(221,12),Color("#e7c288") if active else Color("#a68e7f"))
-	var detail := "Wider arc and longer reach" if index == 0 else "Quicker light swing; shorter reach"
-	draw_string(font,at+Vector2(12,49),detail,HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("#ddbd96"))
-	var light := "Light: %s dmg / %s px / %s stamina" % [profile.light.w, profile.reach_px.x, profile.stamina_cost.x]
-	draw_string(font,at+Vector2(12,72),light,HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("#ddbd96"))
+	if hero == Kit.BORIN:
+		draw_texture(AXE_ICON,at+Vector2(221,9),Color("#e7c288") if active else Color("#a68e7f"))
+	var detail: String = {
+		Kit.BORIN:["Wider arc and longer reach","Quicker light swing; shorter reach"],
+		Kit.DURGAN:["Reach and raw impact","Recover faster; trade away reach"],
+		Kit.THRAIN:["Quicker, stronger heavy impact","Wider, cheaper ward-building swing"]
+	}[hero][index]
+	draw_string(font,at+Vector2(12,47),detail,HORIZONTAL_ALIGNMENT_LEFT,239,13,Color("#ddbd96"))
+	var light := "Light     %d dmg  ·  %d st  ·  %d px  ·  %df windup" % [profile.light.w,profile.stamina_cost.x,profile.reach_px.x,profile.light.x]
+	var heavy := "Heavy   %d dmg  ·  %d st  ·  %d px  ·  %df windup" % [profile.heavy.w,profile.stamina_cost.y,profile.reach_px.y,profile.heavy.x]
+	draw_string(font,at+Vector2(12,66),light,HORIZONTAL_ALIGNMENT_LEFT,239,11,Color("#ddbd96"))
+	draw_string(font,at+Vector2(12,82),heavy,HORIZONTAL_ALIGNMENT_LEFT,239,11,Color("#ddbd96"))
 	var choice := "EQUIPPED" if active else ("READY TO EQUIP" if available else "FORGE: 1 ROYAL FORGE IRON")
-	draw_string(font,at+Vector2(12,100),choice,HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("#edbf81") if active else Color("#b99c90"))
+	draw_string(font,at+Vector2(12,105),choice,HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("#edbf81") if active else Color("#b99c90"))
 
 func torch_at(p: Vector2) -> void:
 	var flicker := int((clock/5+int(p.x))%5)

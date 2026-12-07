@@ -1,0 +1,12 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://combat/weapon_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+label = "Kilnward Maul"
+light = Vector4i(11,4,15,15)
+heavy = Vector4i(23,7,25,24)
+stamina_cost = Vector2i(13,20)
+reach_px = Vector2i(49,64)
+arc_cosine = Vector2(0.55,0.06)
