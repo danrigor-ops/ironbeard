@@ -53,4 +53,6 @@
 - **Tested:** All twenty-four Godot headless suites passed (535 automated assertions; 22 new), including both entrances, different crossings and a blocked checkpoint. Reviewed three native 640×360 graphical fixtures. Added SpriteCook’s CC0 scroll icon; the route ends at the Ash General’s sealed inner gate.
 - **Citadel Command Hall:** The Ash General alternates a parryable blade with two fixed ranks of charging ash. Records forecast the second lane earlier; supplies give one optional dressing (up to 40 health). Checkpoint v21 retains victory and the spent dressing. The room ends at the unlocked threshold to the Forgotten Kingdom.
 - **Tested:** All twenty-five Godot headless suites passed (557 automated assertions; 22 new), including both stock-axe routes, rollback and cold restore. Three native 640×360 fixture frames reviewed. The CC0 boss art is temporary. No human duration or export result.
-- **Next:** Connect the Forgotten Kingdom and use its geography to reveal the first pre-dwarven evidence.
+- **Forgotten Kingdom / First Works:** The Ash General’s tunnel now leads to pre-dwarven relays. Route both currents to a shared seam to form a two-way crossing. An optional rubbing explains why neither post may hold the stone alone. Checkpoint v22 saves the seam and the discovered evidence separately.
+- **Tested:** 576 automated assertions across twenty-six Godot suites (19 new). Three native 640×360 graphical fixtures reviewed. No first-time playtime or release exports verified.
+- **Next:** Connect the lower workshop and make the discovery matter in play.

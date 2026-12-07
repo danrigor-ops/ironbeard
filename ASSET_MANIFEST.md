@@ -73,3 +73,5 @@ The Iron Colossus displays the documented CC0 stone golem at integer 4× during 
 The Citadel uses the CC0 cracked wall and orb listed above, with integer 2× orb scale. Ash, the fixed floor warning and the brief eruption are composited in Godot.
 
 The Ash General uses the documented 32 px CC0 hell knight at integer 4× as a temporary encounter sprite. The solid/dashed rank and pulse effects are drawn in-engine using the actual attack rows. The field coffer reuses the verified SpriteCook CC0 cube as an interim supplies marker. No credits used.
+
+The First Works uses existing CC0 floors, walls, gratings and the unchanged SpriteCook scroll icon for the stone rubbing. Relay geometry and labels are drawn in Godot; no new assets were purchased or generated.

@@ -110,3 +110,7 @@ All seven Godot 4.7.2 headless suites passed: 176 assertions total. No first-tim
 ## Citadel Command Hall
 
 22 focused checks cover v20 migration, actual entry and gate collision, one-step fixed lane damage, late and early warning, stock-axe assisted no-damage victory on both routes, safe KO return, full-health protection, save rollback, one-time dressing spend, cold restores and inconsistent save rejection. All twenty-five Godot 4.7.2 headless suites passed (557 assertions). Three 640×360 native Linux software-GL fixtures show the previewed ranks, first pulse and unsealed tunnel. Final boss art, real player duration and release exports remain unverified.
+
+## Forgotten Kingdom / First Works
+
+19 focused assertions cover v21 migration, room entry, actual crossing collision, relay tracing and wrong turns, two-feed opening, optional rubbing, backtracking, cold restoration and invalid save combinations. All twenty-six Godot 4.7.2 headless suites passed (576 assertions). Three native 640×360 software-GL fixture frames verify a one-feed warning, the completed seam and the readable rubbing. No human playtime or launch export was verified.

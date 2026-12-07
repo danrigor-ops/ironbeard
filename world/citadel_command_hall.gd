@@ -27,6 +27,7 @@ enum Move { CLEAVE, ORDER, ECHO }
 var load_id := "none"
 var medicine_used := false
 var medicine_requested := false
+var works_requested := false
 var move := Move.CLEAVE
 var order_next := false
 var engaged := false
@@ -144,7 +145,7 @@ func hint() -> String:
 		if medicine_used: return "Field dressing used"
 		return "E / B: Bind wounds" if fighter.hp < 100 else "Field dressing / no wounds"
 	if player.distance_to(OUTLET) < 29.0:
-		return "Tunnel unsealed" if shortcut_open else "The General holds the tunnel"
+		return "E / B: Enter the Forgotten Kingdom" if shortcut_open else "The General holds the tunnel"
 	return ""
 
 func interact() -> void:
@@ -155,4 +156,4 @@ func interact() -> void:
 	elif player.distance_to(MEDKIT) < 28.0 and load_id == "supplies" and not medicine_used and fighter.hp < 100:
 		medicine_requested = true
 	elif player.distance_to(OUTLET) < 29.0 and shortcut_open:
-		status = "Beyond the tunnel: stonework older than any dwarven clan."
+		works_requested = true

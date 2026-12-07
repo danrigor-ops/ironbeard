@@ -1,5 +1,6 @@
 extends RefCounted
 const Route = preload("res://world/fallen_route.gd")
+const Works = preload("res://world/forgotten_first_works.gd")
 const Command = preload("res://world/citadel_command_hall.gd")
 const Wings = preload("res://world/citadel_salvage_wings.gd")
 const Terrace = preload("res://world/citadel_ash_terrace.gd")
@@ -49,6 +50,7 @@ var patterns_return: Patterns
 var casting_return: Casting
 var terrace_return: Terrace
 var wings_return: Wings
+var command_return: Command
 var note := ""
 var dirty := false
 
@@ -84,6 +86,7 @@ func _enter_barracks(practice: bool) -> void:
 	casting_return = null
 	terrace_return = null
 	wings_return = null
+	command_return = null
 	route = Route.new()
 	route.fighter = _make_fighter()
 	route.shortcut_open = ledger.data.shortcut
@@ -122,6 +125,7 @@ func enter_gallery() -> bool:
 	casting_return = null
 	terrace_return = null
 	wings_return = null
+	command_return = null
 	drill = false
 	at_forge = false
 	route = gallery
@@ -530,10 +534,36 @@ func _apply_dressing(command: Command) -> void:
 	command.fighter.hp = mini(100,command.fighter.hp+40)
 	command.status = "Field dressing restores up to 40 health. The coffer is now empty."
 
+func _enter_first_works(command: Command) -> void:
+	command.works_requested = false
+	command_return = command
+	var works := Works.new()
+	works.fighter = command.fighter
+	if ledger.data.first_works_seam:
+		works.restore_seam()
+	works.witness_read = ledger.data.first_works_rubbing
+	route = works
+
+func _leave_first_works() -> void:
+	route = command_return
+	command_return = null
+	route.player = Command.OUTLET
+
 func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 	if at_forge:
 		return
 	route.step(heading,action,guard)
+	if route is Works:
+		var works := route as Works
+		if works.shortcut_open and ledger.capture_first_works_seam():
+			dirty = true
+		if works.witness_read and ledger.capture_first_works_rubbing():
+			dirty = true
+		if dirty:
+			save_pending()
+		if route.returned:
+			_leave_first_works()
+		return
 	if route is Command:
 		var command := route as Command
 		if command.medicine_requested:
@@ -542,6 +572,9 @@ func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 		if command.foe_state == Route.Sentry.DEAD and ledger.capture_ash_general():
 			dirty = true
 			save_pending()
+		if command.works_requested and ledger.data.ash_general:
+			_enter_first_works(command)
+			return
 		if command.returned:
 			_leave_command()
 		return
@@ -785,6 +818,9 @@ func reset_or_drill() -> void:
 		if not dirty:
 			note = ""
 		_enter_barracks(true)
+	elif route is Works:
+		save_pending()
+		_leave_first_works()
 	elif route is Command:
 		save_pending()
 		_leave_command()
