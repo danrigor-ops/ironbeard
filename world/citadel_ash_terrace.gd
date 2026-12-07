@@ -8,7 +8,7 @@ const MAP := [
 	"#.......MMMMMMM....#",
 	"#.......MMMMMMM....#",
 	"#..#.....#.....#...#",
-	"#......V.D...#.....#",
+	"#......V.D.S.#.....#",
 	"#.E......#.........#",
 	"####################",
 ]
@@ -16,11 +16,13 @@ const ENTRY := Vector2(80,272)
 const EYE := Vector2(464,80)
 const VESSEL := Vector2(240,240)
 const SHORTCUT := Vector2(304,240)
+const SERVICE_DOOR := Vector2(368,240)
 const OUTLET := Vector2(592,80)
 const WARN := 30
 const LINGER := 12
 const REST := 26
 enum Cast { WATCH, MARK, FLASH, RESTING }
+var wings_door := ""
 var phase := Cast.WATCH
 var clock_left := 0
 var marked := Vector2i(-1,-1)
@@ -35,7 +37,7 @@ func tile(c: Vector2i) -> String:
 	if c.y < 0 or c.y >= MAP.size() or c.x < 0 or c.x >= MAP[c.y].length():
 		return "#"
 	var t: String = MAP[c.y][c.x]
-	return "#" if t == "X" else t
+	return "#" if t == "S" and not shortcut_open else t
 
 func cell_at(point: Vector2) -> Vector2i:
 	return Vector2i((point/32.0).floor())
@@ -93,8 +95,10 @@ func hint() -> String:
 		return "E / B: Back to Emberforge"
 	if player.distance_to(VESSEL) < 29.0:
 		return "Binding vessel: silent" if shortcut_open else "E / B: Unbind the Ash Eye"
+	if shortcut_open and player.distance_to(SERVICE_DOOR) < 31.0:
+		return "E / B: Enter the wings via service"
 	if player.distance_to(OUTLET) < 35.0:
-		return "E / B: Inspect the inner postern"
+		return "E / B: Enter the inner postern"
 	if phase == Cast.MARK:
 		return "ASH MARK  /  Keep moving"
 	return ""
@@ -106,5 +110,7 @@ func interact() -> void:
 		returned = true
 	elif player.distance_to(VESSEL) < 29.0 and not shortcut_open:
 		restore_unbound()
+	elif shortcut_open and player.distance_to(SERVICE_DOOR) < 31.0:
+		wings_door = "service"
 	elif player.distance_to(OUTLET) < 35.0:
-		status = "The inner postern is barred. Ash leaks through the seam."
+		wings_door = "postern"

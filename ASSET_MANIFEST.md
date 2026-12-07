@@ -21,6 +21,7 @@ Do not copy an asset merely because a thumbnail is public. Record creator, sourc
 | `axe.png` | `208340429d00f9cea1a144b79b1224df74266de9536d087e4aa047ff6b2fd759` | Forge weapon cards; weapon temper status and two benches |
 | `cube.png` | `1a4b2e65b72c18ec9b4e51c411d8d48bc309d2c081658c67c6cd013ff0d46814` | Temper removal bench |
 | `shield.png` | `1b79e0156153572ff40ab84900ac6db1483151923a4999a3fafb6a8b2554da78` | Blacksteel fitting cards |
+| `scroll.png` | `73e33340096123d8f07b036ca912da7b32b6e408680f6da73700f28ad8e1627e` | Sealed orders choice, Citadel Salvage Wings |
 
 ## Fallen Gate small-scale evaluation set
 

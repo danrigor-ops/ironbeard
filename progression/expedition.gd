@@ -1,5 +1,6 @@
 extends RefCounted
 const Route = preload("res://world/fallen_route.gd")
+const Wings = preload("res://world/citadel_salvage_wings.gd")
 const Terrace = preload("res://world/citadel_ash_terrace.gd")
 const Casting = preload("res://world/emberforge_casting.gd")
 const Patterns = preload("res://world/emberforge_patternworks.gd")
@@ -45,6 +46,7 @@ var memorial_return: Memorial
 var furnace_return: Furnace
 var patterns_return: Patterns
 var casting_return: Casting
+var terrace_return: Terrace
 var note := ""
 var dirty := false
 
@@ -78,6 +80,7 @@ func _enter_barracks(practice: bool) -> void:
 	furnace_return = null
 	patterns_return = null
 	casting_return = null
+	terrace_return = null
 	route = Route.new()
 	route.fighter = _make_fighter()
 	route.shortcut_open = ledger.data.shortcut
@@ -114,6 +117,7 @@ func enter_gallery() -> bool:
 	furnace_return = null
 	patterns_return = null
 	casting_return = null
+	terrace_return = null
 	drill = false
 	at_forge = false
 	route = gallery
@@ -453,14 +457,58 @@ func _leave_terrace(retry := false) -> void:
 		for room: Route in [route,patterns_return,furnace_return,memorial_return,boulevard_return,sluice_return,hall_return,granary_return,bastion_return,den_return,canal_return,cable_return,mine_return,court_return,landing_return,gallery_return]:
 			room.fighter = ready
 
+func _enter_wings(terrace: Terrace, service: bool) -> void:
+	terrace.wings_door = ""
+	terrace_return = terrace
+	var wings := Wings.new()
+	wings.fighter = terrace.fighter
+	wings.service_open = terrace.shortcut_open
+	wings.return_service = service
+	if service:
+		wings.player = Wings.SERVICE
+		wings.status = "The unbound Eye left a service entry beside the infirmary."
+	wings.restore_salvage(ledger.data.citadel_salvage)
+	route = wings
+
+func _leave_wings() -> void:
+	var wings := route as Wings
+	route = terrace_return
+	terrace_return = null
+	route.player = Terrace.SERVICE_DOOR if wings.return_service else Terrace.OUTLET
+
+func _capture_wing_choice(wings: Wings, id: String) -> void:
+	var prior := ledger.snapshot()
+	if not ledger.capture_citadel_salvage(id):
+		return
+	if not store.save_checkpoint(ledger.snapshot()):
+		ledger.restore(prior)
+		note = store.issue
+		return
+	wings.restore_salvage(id)
+	dirty = false
+	note = ""
+
 func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 	if at_forge:
 		return
 	route.step(heading,action,guard)
+	if route is Wings:
+		var wings := route as Wings
+		if wings.pending != Wings.NONE:
+			var id := wings.pending
+			wings.pending = Wings.NONE
+			_capture_wing_choice(wings,id)
+		if route.returned:
+			_leave_wings()
+		return
 	if route is Terrace:
 		if route.shortcut_open and ledger.capture_ash_eye():
 			dirty = true
 			save_pending()
+		var terrace := route as Terrace
+		if terrace.wings_door != "" and ledger.data.iron_colossus:
+			_enter_wings(terrace,terrace.wings_door == "service")
+			return
 		if route.returned:
 			_leave_terrace()
 		return
@@ -681,6 +729,9 @@ func reset_or_drill() -> void:
 		if not dirty:
 			note = ""
 		_enter_barracks(true)
+	elif route is Wings:
+		save_pending()
+		_leave_wings()
 	elif route is Terrace:
 		save_pending()
 		_leave_terrace(true)

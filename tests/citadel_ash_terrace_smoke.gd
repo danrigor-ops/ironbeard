@@ -41,7 +41,7 @@ func _initialize() -> void:
 	check(caught.fighter.hp == 74 and caught.phase == Terrace.Cast.WATCH,"displayed flare and recharge do not hit repeatedly")
 	var straight := Terrace.new()
 	check(walk_to(straight,Terrace.OUTLET-Vector2(32,0)) and straight.fighter.hp == 100 and not straight.shortcut_open,"plain movement can safely take the main courtyard without unbinding")
-	check(not straight.walkable(Terrace.OUTLET),"future postern stays physically barred")
+	check(straight.walkable(Terrace.OUTLET) and not straight.walkable(Terrace.SERVICE_DOOR),"postern entry is available while the service door requires unbinding")
 	check(walk_to(r,Terrace.VESSEL),"reachable lower alcove offers a fully protected approach")
 	var cancel := Terrace.new()
 	cancel.player = EXPOSED

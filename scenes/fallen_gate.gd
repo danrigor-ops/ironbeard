@@ -1,5 +1,6 @@
 extends Node2D
 const Route = preload("res://world/fallen_route.gd")
+const Wings = preload("res://world/citadel_salvage_wings.gd")
 const Terrace = preload("res://world/citadel_ash_terrace.gd")
 const Casting = preload("res://world/emberforge_casting.gd")
 const Patterns = preload("res://world/emberforge_patternworks.gd")
@@ -48,6 +49,7 @@ const BANNER = preload(art + "blackstone_banner.png")
 const DEVOURER = preload(art + "devourer.png")
 const HAULER = preload(art + "hauler.png")
 const SENTINEL = preload(art + "sentinel.png")
+const SCROLL_ICON = preload("res://art/vendor/spritecook/scroll.png")
 const AXE_ICON = preload("res://art/vendor/spritecook/axe.png")
 const BLANK_ICON = preload("res://art/vendor/spritecook/cube.png")
 const SHIELD_ICON = preload("res://art/vendor/spritecook/shield.png")
@@ -140,6 +142,7 @@ func _draw() -> void:
 	var patterns := route as Patterns
 	var casting := route as Casting
 	var terrace := route as Terrace
+	var wings := route as Wings
 	var map: Array = Hall.MAP if hall != null else (Granary.MAP if granary != null else (Bastion.MAP if bastion != null else (Den.MAP if den != null else (Canal.MAP if canal != null else (Cable.MAP if cable != null else (Mine.MAP if mine != null else (Court.MAP if court != null else (Landing.MAP if landing else (Gallery.MAP if gallery else Route.TILES)))))))))
 	if sluice != null:
 		map = Sluice.MAP
@@ -155,10 +158,15 @@ func _draw() -> void:
 		map = Casting.MAP
 	if terrace != null:
 		map = Terrace.MAP
+	if wings != null:
+		map = Wings.MAP
 	for y in map.size():
 		for x in map[y].length():
 			var p := Vector2(x*32,y*32)
 			var t: String = map[y][x]
+			if wings != null:
+				draw_wing_tile(wings,t,p,x,y)
+				continue
 			if terrace != null:
 				draw_terrace_tile(terrace,t,p,x,y)
 				continue
@@ -227,7 +235,9 @@ func _draw() -> void:
 			if (court != null or den != null or bastion != null or granary != null or hall != null) and t == "D" and route.shortcut_open:
 				draw_texture(STEP_EXIT,p,Color("#cab895"))
 	var lamps := [Vector2(144,80),Vector2(144,224),Vector2(300,144),Vector2(396,144),Vector2(529,129)] if landing else ([Vector2(256,96),Vector2(431,56),Vector2(529,209),Vector2(592,132)] if gallery else TORCH_SPOTS)
-	if terrace != null:
+	if wings != null:
+		lamps = [Vector2(107,144),Vector2(217,66),Vector2(308,122),Vector2(266,228),Vector2(467,116),Vector2(559,209)]
+	elif terrace != null:
 		lamps = [Vector2(108,137),Vector2(238,193),Vector2(379,107),Vector2(548,104),Vector2(553,208)]
 	elif casting != null:
 		lamps = [Vector2(91,117),Vector2(193,148),Vector2(300,103),Vector2(368,126),Vector2(526,231),Vector2(578,100)]
@@ -321,14 +331,14 @@ func _draw() -> void:
 	elif gallery:
 		var latched: bool = (route as Gallery).rail_lit
 		draw_signal_latch(Gallery.LATCH,latched)
-	elif court == null and mine == null and canal == null and den == null and bastion == null and granary == null and hall == null and sluice == null and boulevard == null and memorial == null and furnace == null and patterns == null and casting == null and terrace == null:
+	elif court == null and mine == null and canal == null and den == null and bastion == null and granary == null and hall == null and sluice == null and boulevard == null and memorial == null and furnace == null and patterns == null and casting == null and terrace == null and wings == null:
 		draw_rect(Rect2(Route.WINCH+Vector2(-10,5),Vector2(20,4)),Color("#222025"))
 		draw_rect(Rect2(Route.WINCH+Vector2(-9,-7),Vector2(18,13)),Color("#51464a"))
 		draw_line(Route.WINCH+Vector2(-5,3),Route.WINCH+Vector2(4,-13),Color("#b59a6c"),3)
 		draw_texture(OPEN_COFFER if route.claimed else COFFER,Route.CHEST-Vector2(16,19))
 	var player: Vector2 = route.player.round()
 	var enemy: Vector2 = route.enemy.round()
-	if route.foe_state == Route.Sentry.WINDUP and not gallery and court == null and cable == null and den == null and bastion == null and hall == null and memorial == null and furnace == null and patterns == null and casting == null and terrace == null:
+	if route.foe_state == Route.Sentry.WINDUP and not gallery and court == null and cable == null and den == null and bastion == null and hall == null and memorial == null and furnace == null and patterns == null and casting == null and terrace == null and wings == null:
 		var end := enemy + route.foe_direction * 58.0
 		draw_line(enemy,end.round(),Color("#8c4734"),6)
 		draw_line(enemy,end.round(),Color("#ffc778"),2 if clock%12 < 7 else 1)
@@ -346,7 +356,7 @@ func _draw() -> void:
 		for i in range(8):
 			var jerk := Vector2.from_angle(float(i)*TAU/8.0)*float(29-den.dust)
 			draw_rect(Rect2((enemy+jerk).round(),Vector2(4,3)),Color("#caa587"))
-	if route.foe_state == Route.Sentry.DEAD and not landing and mine == null and canal == null and granary == null and sluice == null and boulevard == null and memorial == null and furnace == null and patterns == null and casting == null and terrace == null:
+	if route.foe_state == Route.Sentry.DEAD and not landing and mine == null and canal == null and granary == null and sluice == null and boulevard == null and memorial == null and furnace == null and patterns == null and casting == null and terrace == null and wings == null:
 		draw_texture_rect(KNIGHT if hall != null else (ARCHER if bastion != null else (DEVOURER if den != null else (HAULER if cable != null else SENTINEL))),Rect2(enemy-Vector2(14,9),Vector2(28,12)),false,Color("#656071"))
 	if casting != null and casting.foe_state == Route.Sentry.DEAD:
 		draw_texture_rect(COLOSSUS,Rect2(enemy-Vector2(18,10),Vector2(36,16)),false,Color("#725750"))
@@ -411,6 +421,30 @@ func draw_sluice_tile(sluice: Sluice, t: String, p: Vector2, x: int, y: int) -> 
 		"J":
 			draw_texture(COFFER if sluice.mode == Sluice.PRESSURE else OPEN_COFFER,p,Color("#727f71") if sluice.mode == Sluice.PRESSURE else Color("#ac9470"))
 
+func draw_wing_tile(wings: Wings, t: String, p: Vector2, x: int, y: int) -> void:
+	if t == "#":
+		draw_texture(ASH_WALL if (x*3+y)%5 == 0 else WALL,p,Color("#9a9290") if y < 5 else Color("#9c8274"))
+		return
+	draw_texture(FLOOR if (x*3+y*2)%5 < 2 else FLOOR_PLAIN,p,Color("#969a92") if y < 5 else Color("#a79583"))
+	match t:
+		"A", "B":
+			var icon := SCROLL_ICON if t == "A" else BLANK_ICON
+			var id := Wings.RECORDS if t == "A" else Wings.SUPPLIES
+			var emphasis := Color("#edc090") if wings.selected == id or wings.available_choice == id else Color("#a89078")
+			draw_texture(OPEN_COFFER if wings.selected == id else COFFER,p,emphasis)
+			draw_texture(icon,(p+Vector2(16,10)-icon.get_size()/2.0).floor(),emphasis)
+			if wings.selected == Wings.NONE:
+				draw_string(font,p+Vector2(-3,32),"RECORDS" if t == "A" else "SUPPLIES",HORIZONTAL_ALIGNMENT_LEFT,-1,10,emphasis)
+		"N", "G":
+			var open := (t == "N" and wings.selected == Wings.RECORDS) or (t == "G" and wings.selected == Wings.SUPPLIES)
+			draw_texture(GRATE if open else RAIL,p,Color("#bca084") if open else Color("#8f7064"))
+		"S":
+			draw_texture(STEP_EXIT if wings.service_open else RAIL,p,Color("#a5a889"))
+		"E":
+			draw_texture(STEP_EXIT,p,Color("#a49581"))
+		"X":
+			draw_texture(RAIL,p,Color("#aa897d"))
+
 func draw_terrace_tile(terrace: Terrace, t: String, p: Vector2, x: int, y: int) -> void:
 	if t == "#":
 		draw_texture(ASH_WALL if (x*3+y)%5 == 0 else WALL,p,Color("#96887f"))
@@ -425,7 +459,9 @@ func draw_terrace_tile(terrace: Terrace, t: String, p: Vector2, x: int, y: int) 
 	elif t == "D":
 		draw_texture(GRATE if terrace.shortcut_open else RAIL,p,Color("#a7a58d"))
 	elif t == "X":
-		draw_texture(RAIL,p,Color("#a48a76"))
+		draw_texture(STEP_EXIT,p,Color("#a48a76"))
+	elif t == "S":
+		draw_texture(STEP_EXIT if terrace.shortcut_open else RAIL,p,Color("#a8a58d"))
 	elif t == "E":
 		draw_texture(STEP_EXIT,p,Color("#bba190"))
 
@@ -952,7 +988,9 @@ func hud() -> void:
 		room_title = "CASTING CHAMBER"
 	elif route is Terrace:
 		room_title = "SIEGE TERRACE"
-	draw_string(font,Vector2(14,19),("CITADEL OF ASH  /  " if route is Terrace else "EMBERFORGE  /  " if route is Furnace or route is Patterns or route is Casting else "SUNKEN HALLS  /  " if route is Sluice or route is Boulevard or route is Memorial else "CASTLE BLACKSTONE  /  " if route is Bastion or route is Granary or route is Hall else ("HOLLOW MINES  /  " if route is Mine or route is Cable or route is Canal or route is Den else "FALLEN GATE  /  "))+room_title,HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("#e4c8a3"))
+	elif route is Wings:
+		room_title = "SALVAGE WINGS"
+	draw_string(font,Vector2(14,19),("CITADEL OF ASH  /  " if route is Terrace or route is Wings else "EMBERFORGE  /  " if route is Furnace or route is Patterns or route is Casting else "SUNKEN HALLS  /  " if route is Sluice or route is Boulevard or route is Memorial else "CASTLE BLACKSTONE  /  " if route is Bastion or route is Granary or route is Hall else ("HOLLOW MINES  /  " if route is Mine or route is Cable or route is Canal or route is Den else "FALLEN GATE  /  "))+room_title,HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("#e4c8a3"))
 	if (route is Court or route is Den or route is Hall or route is Memorial or route is Casting) and route.foe_hp > 0:
 		draw_string(font,Vector2(308,13),"IRON COLOSSUS" if route is Casting else ("DROWNED KING" if route is Memorial else ("HOLLOW KNIGHT" if route is Hall else ("THE DEVOURER" if route is Den else "THE GATEKEEPER"))),HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color("#d9a686"))
 		draw_rect(Rect2(308,16,101,4),Color("#372826"))
