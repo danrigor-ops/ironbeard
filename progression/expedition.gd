@@ -251,6 +251,7 @@ func _enter_canal(cable: Cable) -> void:
 	canal.configure_crew(ledger.data.crew_isolated)
 	if ledger.data.canal_bridge:
 		canal.restore_canal()
+	canal.locker_empty = ledger.data.freehaul_loot
 	route = canal
 
 func _leave_canal() -> void:
@@ -886,6 +887,9 @@ func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 			dirty = true
 			save_pending()
 		var canal := route as Canal
+		if canal.locker_requested:
+			canal.locker_requested = false
+			_take_freehaul(canal)
 		if canal.den_requested and ledger.data.crew_rescued:
 			_enter_den(canal)
 			return
@@ -1136,7 +1140,7 @@ func _take_court_armour(court: Court) -> bool:
 	return true
 
 func armour_changes_safe() -> bool:
-	return at_forge or (route is Court and route.foe_state == Route.Sentry.DEAD and route.fighter.hp > 0)
+	return at_forge or (route.fighter.hp > 0 and ((route is Court and route.foe_state == Route.Sentry.DEAD) or (route is Canal and (route as Canal).travel != Canal.Travel.RIDING)))
 
 func equip_body_armour(id: String) -> bool:
 	if not armour_changes_safe():
@@ -1151,4 +1155,19 @@ func equip_body_armour(id: String) -> bool:
 	dirty = false
 	note = ""
 	route.fighter.body_armour = id
+	return true
+
+
+func _take_freehaul(canal: Canal) -> bool:
+	var prior := ledger.snapshot()
+	if not ledger.take_freehaul():
+		return false
+	if not store.save_checkpoint(ledger.snapshot()):
+		ledger.restore(prior)
+		note = store.issue
+		return false
+	dirty = false
+	note = ""
+	canal.locker_empty = true
+	canal.status = "Mara left you a Freehaul Jack. Lighter on the roll, weaker behind a shield."
 	return true

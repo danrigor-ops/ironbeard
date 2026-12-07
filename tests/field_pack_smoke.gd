@@ -43,10 +43,10 @@ func run() -> void:
 	for k in ["sentinel","cache","returned","signal","shift_log","gatekeeper"]:
 		old[k] = true
 	old.version = 27
-	for k in Ledger.ADDITIONS[28]:
+	for k in Ledger.ADDITIONS[28]+Ledger.ADDITIONS[29]:
 		old.erase(k)
 	var migrated := Ledger.normalize(old)
-	check(migrated.version == 28 and migrated.gatekeeper and not migrated.gatewatch_loot and migrated.body_armour == Gear.NONE,"v27 resumes with victory but no free loot")
+	check(migrated.version == Ledger.VERSION and migrated.gatekeeper and not migrated.gatewatch_loot and migrated.body_armour == Gear.NONE,"v27 resumes with victory but no free loot")
 	var malformed := migrated.duplicate()
 	malformed.body_armour = Gear.HAUBERK
 	check(not Ledger.valid(malformed),"unowned armour cannot be equipped in save")

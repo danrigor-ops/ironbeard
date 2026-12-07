@@ -18,6 +18,7 @@ const WEST := Vector2(208,144)
 const EAST := Vector2(400,144)
 const RETURN_CRANK := Vector2(560,240)
 const SOUNDING := Vector2(560,112)
+const LOCKER := Vector2(144,144)
 const RIDE_SPEED := 3.0
 enum Travel { AT_DOCK, CALLING, RIDING }
 
@@ -27,6 +28,8 @@ var travel := Travel.AT_DOCK
 var seen_sounding := false
 var den_requested := false
 var preserved_hauler := false
+var locker_requested := false
+var locker_empty := false
 
 func _init() -> void:
 	player = ENTRY
@@ -86,6 +89,8 @@ func hint() -> String:
 		return "E / B: Enter the Devourer den"
 	if player.distance_to(SOUNDING) < 36.0:
 		return "E / B: Inspect the sounding rail"
+	if player.distance_to(LOCKER) < 33.0:
+		return "Empty ferry locker" if locker_empty else "E / B: Check Mara's locker"
 	var dock := _available_dock()
 	if dock != Vector2.ZERO:
 		if travel == Travel.CALLING:
@@ -107,6 +112,11 @@ func interact() -> void:
 	elif player.distance_to(SOUNDING) < 36.0:
 		seen_sounding = true
 		status = "Fresh scrape marks. The feeding plate echoes the sounding rail."
+	elif player.distance_to(LOCKER) < 33.0 and not locker_empty:
+		if shortcut_open:
+			locker_requested = true
+		else:
+			status = "Mara left a note: lower the return bridge, then check my locker."
 	elif travel == Travel.AT_DOCK:
 		var dock := _available_dock()
 		if dock == Vector2.ZERO:

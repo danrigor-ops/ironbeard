@@ -43,16 +43,16 @@ func paint(canvas: Node2D,ex: Expedition) -> void:
 	canvas.draw_rect(Rect2(65,77,510,1),Color("#675349"))
 	line(canvas,67,105,"BODY ARMOUR",13,GOLD)
 	for i in range(ids.size()):
-		var y := 116+i*42
+		var y := 113+i*36
 		var worn: bool = ids[i] == ex.ledger.data.body_armour
-		canvas.draw_rect(Rect2(65,y,240,36),Color("#472e28") if i == selected else Color("#30252b"))
+		canvas.draw_rect(Rect2(65,y,240,32),Color("#472e28") if i == selected else Color("#30252b"))
 		if i == selected:
-			canvas.draw_rect(Rect2(65,y,2,36),GOLD)
+			canvas.draw_rect(Rect2(65,y,2,32),GOLD)
 		if ids[i] != Gear.NONE:
-			canvas.draw_texture(ARMOUR,Vector2(75,y+8))
-		line(canvas,103,y+23,title(ids[i]),14)
+			canvas.draw_texture(ARMOUR,Vector2(75,y+6),Color("#a5c5bc") if ids[i] == Gear.JACK else Color.WHITE)
+		line(canvas,103,y+21,title(ids[i]),14)
 		if worn:
-			line(canvas,253,y+23,"WORN",10,GOLD)
+			line(canvas,253,y+21,"WORN",10,GOLD)
 	var id := ids[selected]
 	canvas.draw_texture(AXE,Vector2(333,113))
 	line(canvas,368,128,ex.ledger.equipped().label,14)
@@ -64,12 +64,13 @@ func paint(canvas: Node2D,ex: Expedition) -> void:
 	canvas.draw_rect(Rect2(65,226,510,1),Color("#675349"))
 	if id != Gear.NONE:
 		var item: Dictionary = Gear.BODY[id]
-		line(canvas,67,249,"%s   •   −%d damage through a normal guard" % [item.tier,item.chip_reduction],14,GOLD)
-		line(canvas,67,270,"Rolls cost %d more stamina. Perfect guards are unchanged." % item.roll_cost,13,MUTED)
+		var less: bool = item.chip_reduction > 0
+		line(canvas,67,249,"%s   •   %d %s damage through a normal guard" % [item.tier,absi(item.chip_reduction),"less" if less else "more"],14,GOLD)
+		line(canvas,67,270,"Rolls cost %d %s stamina. Perfect guards are unchanged." % [absi(item.roll_cost),"less" if item.roll_cost < 0 else "more"],13,MUTED)
 	else:
 		line(canvas,67,249,"Stock protection   •   No extra roll cost",14,GOLD)
-		line(canvas,67,270,"The royal forge and the cleared Gate Court are safe fitting points.",13,MUTED)
-	var footer := "W / S or stick: Select   ·   E / B: Equip" if ex.armour_changes_safe() else "Fitting is only available at the forge or the cleared Gate Court."
+		line(canvas,67,270,"Fit armour at the forge, cleared Gate Court, or canal banks.",13,MUTED)
+	var footer := "W / S or stick: Select   ·   E / B: Equip" if ex.armour_changes_safe() else "Fit armour at the forge, cleared Gate Court, or canal banks."
 	if not ex.note.is_empty() and (ex.note.contains("checkpoint") or ex.note.contains("Checkpoint")):
 		footer = ex.note
 	line(canvas,67,303,footer,13,MUTED)

@@ -154,3 +154,7 @@ All 32 headless suites passed (820 assertions, including 142 in this route).
 ## Field Pack and optional rack loot
 
 19 focused checks cover v27 migration, retaining earlier boss victory without granting new gear, real interaction with the Gate Court rack, save rollback, one-time ownership, the body slot, live guard and roll differences, forbidden in-field changes, equipment propagation, reload and mapped Field Pack actions. All 35 headless suites passed (877 checks), including the stock open-to-credits route. Three native 640×360 fixtures show the rack, owned armour and the worn indicator. The internal pack is not the complete inventory/economy.
+
+## Canal armour choice
+
+19 focused checks cover v28 migration, real west-bank navigation and ferry ride, changed collision at the return bridge, safe changes only on shore, locker transaction rollback, no duplicate or automatic equip, either body option persisted, roll cost with Fleet Hinge, block damage, perfect guarding and cold return. All 36 headless suites passed (896 checks), including the stock-axe campaign. Three native 640×360 graphical fixtures show the locker and both body choices. This is an early equipment loop, not the planned loot economy or full item catalogue.

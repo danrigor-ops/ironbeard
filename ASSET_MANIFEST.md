@@ -93,3 +93,5 @@ Homecoming uses unchanged CC0 grass and dwarf tiles, existing SpriteCook scroll 
 The title, field manual and opening cards reuse the documented CC0 quarry wall, gate, two torch frames and unchanged SpriteCook axe and scroll icons. The pixel wordmark, frames and embers are drawn in Godot. No new credits, packs or purchases.
 
 The Field Pack and armour rack reuse the existing free CC0 SpriteCook axe, shield, cube and armour icons at native size. No new purchases or generation.
+
+Mara’s locker uses the existing licensed coffer and an in-engine tint of the existing free SpriteCook armour icon. No additional assets or spending.

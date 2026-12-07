@@ -423,6 +423,9 @@ func _draw() -> void:
 		draw_texture(GRATE,Canal.SOUNDING-Vector2(16,15),Color("#a9957e"))
 		draw_line(Canal.SOUNDING+Vector2(-8,3),Canal.SOUNDING+Vector2(8,-12),Color("#ac826c"),3,false)
 		draw_ferry(canal)
+		draw_texture(OPEN_COFFER if canal.locker_empty else COFFER,Canal.LOCKER-Vector2(16,16),Color("#8ba699"))
+		if canal.shortcut_open and not canal.locker_empty:
+			draw_texture(Pack.ARMOUR,Canal.LOCKER-Vector2(10,20),Color("#a5c5bc"))
 	elif cable != null:
 		draw_signal_latch(Cable.ISOLATOR,cable.isolated)
 		var shelter := Cable.CREW - Vector2(16,19)
