@@ -1,5 +1,6 @@
 extends Node2D
 const Route = preload("res://world/fallen_route.gd")
+const Home = preload("res://world/ironhold_homecoming.gd")
 const Throne = preload("res://world/throne_hollow_king.gd")
 const Vault = preload("res://world/throne_binding_vault.gd")
 const Warden = preload("res://world/forgotten_warden_sanctum.gd")
@@ -44,6 +45,8 @@ const TORCHES := [preload(art + "torch0.png"), preload(art + "torch1.png")]
 const LAVA := [preload("res://art/fallen/ember_lava_0.png"),preload("res://art/fallen/ember_lava_1.png"),preload("res://art/fallen/ember_lava_2.png")]
 const ASH_EYE = preload("res://art/fallen/ash_eye.png")
 const ASH_WALL = preload("res://art/fallen/ash_cracked_wall.png")
+const HOME_GRASS = preload("res://art/fallen/ironhold_grass.png")
+const HOME_CITIZEN = preload("res://art/fallen/ironhold_citizen.png")
 const HOLLOW_KING_ART = preload("res://art/fallen/hollow_king.png")
 const WARDEN_ART = preload("res://art/fallen/ancient_warden.png")
 const GENERAL_ART = preload("res://art/fallen/ash_general.png")
@@ -102,6 +105,9 @@ func _physics_process(_dt: float) -> void:
 	queue_redraw()
 
 func forge_input() -> void:
+	if Input.is_action_just_pressed("homecoming") and expedition.enter_homecoming():
+		route = expedition.route
+		return
 	if Input.is_action_just_pressed("heavy"):
 		fitting_tab = not fitting_tab
 		return
@@ -158,6 +164,7 @@ func _draw() -> void:
 	var warden := route as Warden
 	var vault := route as Vault
 	var throne := route as Throne
+	var home := route as Home
 	var map: Array = Hall.MAP if hall != null else (Granary.MAP if granary != null else (Bastion.MAP if bastion != null else (Den.MAP if den != null else (Canal.MAP if canal != null else (Cable.MAP if cable != null else (Mine.MAP if mine != null else (Court.MAP if court != null else (Landing.MAP if landing else (Gallery.MAP if gallery else Route.TILES)))))))))
 	if sluice != null:
 		map = Sluice.MAP
@@ -173,7 +180,9 @@ func _draw() -> void:
 		map = Casting.MAP
 	if terrace != null:
 		map = Terrace.MAP
-	if throne != null:
+	if home != null:
+		map = Home.MAP
+	elif throne != null:
 		map = Throne.MAP
 	elif vault != null:
 		map = Vault.MAP
@@ -191,6 +200,9 @@ func _draw() -> void:
 		for x in map[y].length():
 			var p := Vector2(x*32,y*32)
 			var t: String = map[y][x]
+			if home != null:
+				draw_home_tile(home,t,p,x,y)
+				continue
 			if throne != null:
 				draw_throne_tile(throne,t,p,x,y)
 				continue
@@ -280,7 +292,9 @@ func _draw() -> void:
 			if (court != null or den != null or bastion != null or granary != null or hall != null) and t == "D" and route.shortcut_open:
 				draw_texture(STEP_EXIT,p,Color("#cab895"))
 	var lamps := [Vector2(144,80),Vector2(144,224),Vector2(300,144),Vector2(396,144),Vector2(529,129)] if landing else ([Vector2(256,96),Vector2(431,56),Vector2(529,209),Vector2(592,132)] if gallery else TORCH_SPOTS)
-	if throne != null:
+	if home != null:
+		lamps = [Vector2(120,152),Vector2(286,91),Vector2(411,85),Vector2(501,147),Vector2(514,218)]
+	elif throne != null:
 		lamps = [Vector2(105,128),Vector2(214,211),Vector2(326,126),Vector2(327,239),Vector2(518,127),Vector2(529,220)]
 	elif vault != null:
 		lamps = [Vector2(103,119),Vector2(166,64),Vector2(168,228),Vector2(262,174),Vector2(395,168),Vector2(540,237)]
@@ -326,7 +340,9 @@ func _draw() -> void:
 		lamps = [Vector2(112,144),Vector2(304,144),Vector2(528,87),Vector2(592,207)]
 	for p in lamps:
 		torch_at(p)
-	if throne != null:
+	if home != null:
+		draw_home_crowd(home)
+	elif throne != null:
 		draw_king_effects(throne)
 	elif vault != null:
 		draw_vault_collars(vault)
@@ -398,14 +414,14 @@ func _draw() -> void:
 	elif gallery:
 		var latched: bool = (route as Gallery).rail_lit
 		draw_signal_latch(Gallery.LATCH,latched)
-	elif court == null and mine == null and canal == null and den == null and bastion == null and granary == null and hall == null and sluice == null and boulevard == null and memorial == null and furnace == null and patterns == null and casting == null and terrace == null and wings == null and command == null and works == null and shop == null and warden == null and vault == null and throne == null:
+	elif court == null and mine == null and canal == null and den == null and bastion == null and granary == null and hall == null and sluice == null and boulevard == null and memorial == null and furnace == null and patterns == null and casting == null and terrace == null and wings == null and command == null and works == null and shop == null and warden == null and vault == null and throne == null and home == null:
 		draw_rect(Rect2(Route.WINCH+Vector2(-10,5),Vector2(20,4)),Color("#222025"))
 		draw_rect(Rect2(Route.WINCH+Vector2(-9,-7),Vector2(18,13)),Color("#51464a"))
 		draw_line(Route.WINCH+Vector2(-5,3),Route.WINCH+Vector2(4,-13),Color("#b59a6c"),3)
 		draw_texture(OPEN_COFFER if route.claimed else COFFER,Route.CHEST-Vector2(16,19))
 	var player: Vector2 = route.player.round()
 	var enemy: Vector2 = route.enemy.round()
-	if route.foe_state == Route.Sentry.WINDUP and not gallery and court == null and cable == null and den == null and bastion == null and hall == null and memorial == null and furnace == null and patterns == null and casting == null and terrace == null and wings == null and command == null and works == null and shop == null and warden == null and vault == null and throne == null:
+	if route.foe_state == Route.Sentry.WINDUP and not gallery and court == null and cable == null and den == null and bastion == null and hall == null and memorial == null and furnace == null and patterns == null and casting == null and terrace == null and wings == null and command == null and works == null and shop == null and warden == null and vault == null and throne == null and home == null:
 		var end := enemy + route.foe_direction * 58.0
 		draw_line(enemy,end.round(),Color("#8c4734"),6)
 		draw_line(enemy,end.round(),Color("#ffc778"),2 if clock%12 < 7 else 1)
@@ -429,7 +445,7 @@ func _draw() -> void:
 		for i in range(8):
 			var jerk := Vector2.from_angle(float(i)*TAU/8.0)*float(29-den.dust)
 			draw_rect(Rect2((enemy+jerk).round(),Vector2(4,3)),Color("#caa587"))
-	if route.foe_state == Route.Sentry.DEAD and not landing and mine == null and canal == null and granary == null and sluice == null and boulevard == null and memorial == null and furnace == null and patterns == null and casting == null and terrace == null and wings == null and command == null and works == null and shop == null and warden == null and vault == null and throne == null:
+	if route.foe_state == Route.Sentry.DEAD and not landing and mine == null and canal == null and granary == null and sluice == null and boulevard == null and memorial == null and furnace == null and patterns == null and casting == null and terrace == null and wings == null and command == null and works == null and shop == null and warden == null and vault == null and throne == null and home == null:
 		draw_texture_rect(KNIGHT if hall != null else (ARCHER if bastion != null else (DEVOURER if den != null else (HAULER if cable != null else SENTINEL))),Rect2(enemy-Vector2(14,9),Vector2(28,12)),false,Color("#656071"))
 	if throne != null and throne.foe_state == Route.Sentry.DEAD:
 		draw_texture_rect(HOLLOW_KING_ART,Rect2(enemy-Vector2(16,10),Vector2(32,14)),false,Color("#856b7d"))
@@ -467,6 +483,8 @@ func _draw() -> void:
 				draw_rect(Rect2(bit.round(),Vector2(2,2)),Color("#e8ae79"))
 	draw_impact(enemy)
 	hud()
+	if home != null and home.page >= 0:
+		draw_ending_panel(home)
 
 func draw_sluice_tile(sluice: Sluice, t: String, p: Vector2, x: int, y: int) -> void:
 	var flooded := sluice.tile(Vector2i(x,y)) == "#" and t not in ["#","X"]
@@ -935,7 +953,8 @@ func draw_forge() -> void:
 		line = "Recover blacksteel from the Hollow Mines Pumpworks to begin."
 	draw_string(font,Vector2(47,280),line,HORIZONTAL_ALIGNMENT_LEFT,547,14,Color("#ddbd96"))
 	draw_string(font,Vector2(36,322),"K / Y: %s     A / D: select     E / B: forge / fit / equip" % ("axes" if fitting_tab else "blacksteel"),HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("#ccaf90"))
-	draw_string(font,Vector2(36,342),"Q / START: sparring drill     R / RB: Signal Gallery",HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("#ccaf90"))
+	var footer := "Q / START: drill     R / RB: Signal Gallery     H / VIEW: Homecoming" if expedition.ledger.data.hollow_king else "Q / START: sparring drill     R / RB: Signal Gallery"
+	draw_string(font,Vector2(36,342),footer,HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("#ccaf90"))
 
 func draw_fitting_card(index: int, at: Vector2) -> void:
 	var id: String = Fittings.IDS[index]
@@ -1094,7 +1113,9 @@ func hud() -> void:
 		room_title = "BINDING VAULT"
 	elif route is Throne:
 		room_title = "HOLLOW KING"
-	draw_string(font,Vector2(14,19),("THRONE BENEATH  /  " if route is Vault or route is Throne else "FORGOTTEN KINGDOM  /  " if route is Works or route is Workshop or route is Warden else "CITADEL OF ASH  /  " if route is Terrace or route is Wings or route is Command else "EMBERFORGE  /  " if route is Furnace or route is Patterns or route is Casting else "SUNKEN HALLS  /  " if route is Sluice or route is Boulevard or route is Memorial else "CASTLE BLACKSTONE  /  " if route is Bastion or route is Granary or route is Hall else ("HOLLOW MINES  /  " if route is Mine or route is Cable or route is Canal or route is Den else "FALLEN GATE  /  "))+room_title,HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("#e4c8a3"))
+	elif route is Home:
+		room_title = "FIRST BELL"
+	draw_string(font,Vector2(14,19),("IRONHOLD  /  " if route is Home else "THRONE BENEATH  /  " if route is Vault or route is Throne else "FORGOTTEN KINGDOM  /  " if route is Works or route is Workshop or route is Warden else "CITADEL OF ASH  /  " if route is Terrace or route is Wings or route is Command else "EMBERFORGE  /  " if route is Furnace or route is Patterns or route is Casting else "SUNKEN HALLS  /  " if route is Sluice or route is Boulevard or route is Memorial else "CASTLE BLACKSTONE  /  " if route is Bastion or route is Granary or route is Hall else ("HOLLOW MINES  /  " if route is Mine or route is Cable or route is Canal or route is Den else "FALLEN GATE  /  "))+room_title,HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("#e4c8a3"))
 	if route is Throne and route.foe_state != Route.Sentry.DEAD:
 		var king := route as Throne
 		var label := "I : SHELL" if king.act == Throne.Act.SHELL else ("II : BINDING" if king.act == Throne.Act.BINDING else "III : LAST VOICE")
@@ -1403,3 +1424,67 @@ func draw_king_effects(throne: Throne) -> void:
 	draw_circle(c,radius,Color(0.56,0.35,0.45,0.22),true,-1,false)
 	draw_arc(c,radius,0,TAU,42,Color("#deacb7"),2,false)
 	draw_arc(c,radius-4,-PI/2,-PI/2+TAU*maxf(0.02,1.0-float(throne.foe_ticks)/44.0),34,Color("#f5ccbe"),1,false)
+
+
+func draw_home_tile(home: Home,t: String,p: Vector2,x: int,y: int) -> void:
+	if t == "#":
+		draw_texture(ASH_WALL if (x+y*4)%9 == 0 else WALL,p,Color("#b49a7c"))
+		return
+	if t == "g":
+		draw_texture(HOME_GRASS,p,Color("#9da981") if (x+y)%4 < 2 else Color("#a9b284"))
+		return
+	draw_texture(FLOOR if (x+y*2)%5 < 2 else FLOOR_PLAIN,p,Color("#bfb097"))
+	match t:
+		"E":
+			draw_texture(STEP_EXIT,p,Color("#c8bb9e"))
+		"W":
+			draw_texture(OPEN_COFFER,p,Color("#c4ad98"))
+			draw_texture(SCROLL_ICON,(p+Vector2(16,10)-SCROLL_ICON.get_size()/2).floor(),Color("#f8d4a6"))
+		"F":
+			draw_texture(GRATE,p,Color("#b5b1a3"))
+			draw_texture(AXE_ICON,(p+Vector2(16,9)-AXE_ICON.get_size()/2).floor(),Color("#ead1a9"))
+		"C":
+			draw_texture(CRATE,p,Color("#c2a18c"))
+		"B":
+			draw_texture(BANNER,p,Color("#c8a273"))
+			var v := int((home.bell_ticks/5)%3)-1 if home.bell_ticks > 0 else 0
+			draw_rect(Rect2(p+Vector2(6,4),Vector2(20,2)),Color("#a27d58"))
+			draw_rect(Rect2(p+Vector2(11+v,7),Vector2(10,9)),Color("#d5aa66"))
+			draw_rect(Rect2(p+Vector2(9+v,16),Vector2(14,2)),Color("#cb9a56"))
+			draw_rect(Rect2(p+Vector2(15+v,18),Vector2(2,3)),Color("#e4b879"))
+
+func draw_home_crowd(home: Home) -> void:
+	for i in range(3):
+		var p: Vector2 = [Vector2(247,104),Vector2(389,110),Vector2(256,246)][i]
+		var tone: Color = [Color("#b8b8a7"),Color("#dec2a3"),Color("#a7b7c3")][i]
+		var nod := int((clock+i*9)/44)%2
+		draw_texture_rect(HOME_CITIZEN,Rect2(p-Vector2(25,43+nod),Vector2(50,50)),false,tone)
+	if home.bell_ticks > 0:
+		var age := float(64-home.bell_ticks)
+		draw_arc(Home.BELL-Vector2(0,6),10+age*0.63,PI,TAU,24,Color(0.84,0.66,0.40,float(home.bell_ticks)/105),1,false)
+
+func draw_ending_panel(home: Home) -> void:
+	draw_rect(Rect2(0,26,640,294),Color(0.05,0.05,0.07,0.79))
+	draw_rect(Rect2(65,56,510,226),Color("#202025"))
+	draw_rect(Rect2(65,56,510,226),Color("#c8a779"),false,1)
+	draw_rect(Rect2(70,61,500,216),Color("#614c42"),false,1)
+	var heading: String
+	var lines: Array[String]
+	match home.page:
+		0:
+			heading = "The first bell"
+			lines = ["Ironhold always rang once for a royal order.", "This time it rang until someone laughed.", "Then they went inside for breakfast."]
+		1:
+			heading = "What they kept"
+			lines = [home.witness_line(), home.smith_line().trim_prefix("SMITH: "), home.clinic_line()]
+		2:
+			heading = "IRONBEARD"
+			lines = ["Kingdom Beneath", "Project direction: danrigor-ops", "Design, writing, programming and build: Cody"]
+		_:
+			heading = "With thanks"
+			lines = ["Dungeon Crawl Stone Soup tile artists (CC0)", "SpriteCook free inventory icons (CC0)", "To everyone who brings the next shift home."]
+	draw_string(font,Vector2(86,110),heading,HORIZONTAL_ALIGNMENT_CENTER,468,29,Color("#f0d3a0"))
+	draw_line(Vector2(143,126),Vector2(497,126),Color("#806659"),1,false)
+	for i in range(lines.size()):
+		draw_string(font,Vector2(86,163+i*25),lines[i],HORIZONTAL_ALIGNMENT_CENTER,468,14,Color("#e5c4a1"))
+	draw_string(font,Vector2(86,257),"%s / %s    %s" % [home.page+1,Home.LAST_PAGE+1,home.hint()],HORIZONTAL_ALIGNMENT_CENTER,468,13,Color("#cda878"))

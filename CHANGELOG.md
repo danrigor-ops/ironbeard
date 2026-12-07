@@ -32,3 +32,4 @@
 - Connected the Warden Sanctum. The Ancient Warden sweeps a moving wall through alternate marked gaps. A one-use recording grounds a second gap and lengthens the recovery. Victory opens the Throne Beneath stair (checkpoint v24).
 - Opened the Binding Vault below the Warden. Strike each exposed collar to unseal the internal passage. The optional slate reveals the king’s role in the disaster. Checkpoint v25 stores each cut and the completed reading separately.
 - Opened the Hollow King hall with three acts, a distinct optional confession response and checkpoint v26 victory. The route currently ends before the return to Ironhold.
+- Linked the defeated king’s exit to Ironhold’s First Bell courtyard. Optional evidence and rescue choices change the homecoming text. The epilogue and credits can be replayed after victory; checkpoint v27 stores completion.

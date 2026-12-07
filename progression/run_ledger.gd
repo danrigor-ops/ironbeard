@@ -5,13 +5,13 @@ const Fittings = preload("res://combat/shield_fitting.gd")
 const Profile = preload("res://combat/weapon_profile.gd")
 const STOCK = preload("res://combat/vanguard.tres")
 const SIDEGRADE = preload("res://combat/gatewright.tres")
-const VERSION := 26
-const FLAGS := ["shortcut","sentinel","cache","returned","forged","signal","shift_log","gatekeeper","pump_bled","blacksteel","crew_rescued","crew_isolated","canal_bridge","devourer","blackstone_watch","blackstone_record","granary_scale","granary_marks","hollow_knight","evacuation_register","boulevard_bridge","refuge_names","drowned_king","tempered_blank","iron_colossus","ash_eye_unbound","ash_general","field_dressing_used","first_works_seam","first_works_rubbing","workshop_seal","ancient_warden","north_binding_cut","south_binding_cut","royal_confession","hollow_king"]
-const DEFAULTS := {"version":VERSION,"shortcut":false,"sentinel":false,"cache":false,"returned":false,"forged":false,"signal":false,"shift_log":false,"gatekeeper":false,"pump_bled":false,"blacksteel":false,"equipped":"vanguard","fitting":Fittings.NONE,"crew_rescued":false,"crew_isolated":false,"canal_bridge":false,"devourer":false,"blackstone_watch":false,"blackstone_record":false,"granary_scale":false,"granary_marks":false,"hollow_knight":false,"sluice_mode":"pressure","evacuation_register":false,"boulevard_bridge":false,"refuge_names":false,"drowned_king":false,"tempered_blank":false,"weapon_temper":Temper.NONE,"iron_colossus":false,"ash_eye_unbound":false,"citadel_salvage":"none","ash_general":false,"field_dressing_used":false,"first_works_seam":false,"first_works_rubbing":false,"workshop_seal":false,"ancient_warden":false,"north_binding_cut":false,"south_binding_cut":false,"royal_confession":false,"hollow_king":false}
+const VERSION := 27
+const FLAGS := ["shortcut","sentinel","cache","returned","forged","signal","shift_log","gatekeeper","pump_bled","blacksteel","crew_rescued","crew_isolated","canal_bridge","devourer","blackstone_watch","blackstone_record","granary_scale","granary_marks","hollow_knight","evacuation_register","boulevard_bridge","refuge_names","drowned_king","tempered_blank","iron_colossus","ash_eye_unbound","ash_general","field_dressing_used","first_works_seam","first_works_rubbing","workshop_seal","ancient_warden","north_binding_cut","south_binding_cut","royal_confession","hollow_king","homecoming_seen"]
+const DEFAULTS := {"version":VERSION,"shortcut":false,"sentinel":false,"cache":false,"returned":false,"forged":false,"signal":false,"shift_log":false,"gatekeeper":false,"pump_bled":false,"blacksteel":false,"equipped":"vanguard","fitting":Fittings.NONE,"crew_rescued":false,"crew_isolated":false,"canal_bridge":false,"devourer":false,"blackstone_watch":false,"blackstone_record":false,"granary_scale":false,"granary_marks":false,"hollow_knight":false,"sluice_mode":"pressure","evacuation_register":false,"boulevard_bridge":false,"refuge_names":false,"drowned_king":false,"tempered_blank":false,"weapon_temper":Temper.NONE,"iron_colossus":false,"ash_eye_unbound":false,"citadel_salvage":"none","ash_general":false,"field_dressing_used":false,"first_works_seam":false,"first_works_rubbing":false,"workshop_seal":false,"ancient_warden":false,"north_binding_cut":false,"south_binding_cut":false,"royal_confession":false,"hollow_king":false,"homecoming_seen":false}
 
 # Added fields in each transition from the original schema. Each old payload has
 # exactly the keys available in its own version; later flags must never be accepted early.
-const ADDITIONS := {2:["signal"],3:["shift_log"],4:["gatekeeper"],5:["pump_bled","blacksteel"],6:["fitting"],7:["crew_rescued","crew_isolated"],8:["canal_bridge"],9:["devourer"],10:["blackstone_watch","blackstone_record"],11:["granary_scale","granary_marks"],12:["hollow_knight"],13:["sluice_mode","evacuation_register"],14:["boulevard_bridge","refuge_names"],15:["drowned_king"],16:["tempered_blank"],17:["weapon_temper"],18:["iron_colossus"],19:["ash_eye_unbound"],20:["citadel_salvage"],21:["ash_general","field_dressing_used"],22:["first_works_seam","first_works_rubbing"],23:["workshop_seal"],24:["ancient_warden"],25:["north_binding_cut","south_binding_cut","royal_confession"],26:["hollow_king"]}
+const ADDITIONS := {2:["signal"],3:["shift_log"],4:["gatekeeper"],5:["pump_bled","blacksteel"],6:["fitting"],7:["crew_rescued","crew_isolated"],8:["canal_bridge"],9:["devourer"],10:["blackstone_watch","blackstone_record"],11:["granary_scale","granary_marks"],12:["hollow_knight"],13:["sluice_mode","evacuation_register"],14:["boulevard_bridge","refuge_names"],15:["drowned_king"],16:["tempered_blank"],17:["weapon_temper"],18:["iron_colossus"],19:["ash_eye_unbound"],20:["citadel_salvage"],21:["ash_general","field_dressing_used"],22:["first_works_seam","first_works_rubbing"],23:["workshop_seal"],24:["ancient_warden"],25:["north_binding_cut","south_binding_cut","royal_confession"],26:["hollow_king"],27:["homecoming_seen"]}
 
 var data := DEFAULTS.duplicate()
 
@@ -51,6 +51,8 @@ static func valid(value: Variant) -> bool:
 	if (value.north_binding_cut or value.south_binding_cut) and not value.ancient_warden:
 		return false
 	if (value.royal_confession or value.hollow_king) and not (value.north_binding_cut and value.south_binding_cut):
+		return false
+	if value.homecoming_seen and not value.hollow_king:
 		return false
 	if value.iron_colossus and not value.tempered_blank:
 		return false
@@ -329,4 +331,11 @@ func capture_hollow_king() -> bool:
 	if not data.north_binding_cut or not data.south_binding_cut or data.hollow_king:
 		return false
 	data.hollow_king = true
+	return true
+
+
+func capture_homecoming() -> bool:
+	if not data.hollow_king or data.homecoming_seen:
+		return false
+	data.homecoming_seen = true
 	return true

@@ -130,3 +130,7 @@ All seven Godot 4.7.2 headless suites passed: 176 assertions total. No first-tim
 ## Throne Beneath / Hollow King
 
 17 focused checks cover v25 migration, true entrance and exit geometry, retry with an intact binding checkpoint, phase protections, the fixed consecutive sigils, optional testimony, no-damage assisted stock-axe victories with and without it, cold victory restore and invalid prerequisites. All thirty Godot 4.7.2 headless suites passed (655 assertions); four native 640×360 software-GL fixture frames show the lectern, collars, second order and opened exit. The ending sequence, measured first-time duration and release exports are still pending.
+
+## Ironhold / Homecoming
+
+23 focused checks cover v26 migration, locked early access, the real post-victory stair, return to an intact forge, clean handoff, optional conditional lines, frozen movement on the credit panels, credits completion, cold checkpoint replay, leaving before the ending and invalid data rejection. All thirty-one Godot 4.7.2 headless suites passed (678 assertions). Five native 640×360 software-GL fixture frames cover the courtyard and every ending/credit page. No clean-save full campaign run, measured first-time duration, controller hardware test or release export was verified.

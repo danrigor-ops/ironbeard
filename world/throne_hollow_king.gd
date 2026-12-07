@@ -38,6 +38,7 @@ var north_cut := false
 var south_cut := false
 var confession_known := false
 var words_spoken := false
+var home_requested := false
 
 func _init() -> void:
 	player = ENTRY
@@ -181,7 +182,7 @@ func hint() -> String:
 		if player.distance_to(NORTH_LINK if not north_cut else SOUTH_LINK) < 68.0:
 			return "Strike a pale collar" if foe_state == Sentry.RECOVER else "Collars are charged"
 	if player.distance_to(OUTLET) < 32.0:
-		return "The way home is open" if shortcut_open else "The Crown holds the way home"
+		return "E / B: Return to Ironhold" if shortcut_open else "The Crown holds the way home"
 	return ""
 
 func interact() -> void:
@@ -193,4 +194,4 @@ func interact() -> void:
 		words_spoken = true
 		status = "BORIN: No one made you shut the doors. Those are your own words."
 	elif shortcut_open and player.distance_to(OUTLET) < 32.0:
-		status = "Above, the forge bell rings. A worker pulls the cord this time."
+		home_requested = true

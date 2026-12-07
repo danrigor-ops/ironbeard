@@ -1,5 +1,6 @@
 extends RefCounted
 const Route = preload("res://world/fallen_route.gd")
+const Home = preload("res://world/ironhold_homecoming.gd")
 const Throne = preload("res://world/throne_hollow_king.gd")
 const Vault = preload("res://world/throne_binding_vault.gd")
 const Warden = preload("res://world/forgotten_warden_sanctum.gd")
@@ -635,14 +636,52 @@ func _leave_throne() -> void:
 			room.fighter = ready
 		route.status = "Back outside the throne hall. The vault bindings remain cut."
 
+func _open_homecoming() -> void:
+	var home := Home.new()
+	home.fighter = _make_fighter()
+	home.rescued_by_isolator = ledger.data.crew_isolated
+	home.named_refuge = ledger.data.refuge_names
+	home.recorded_refuge = ledger.data.evacuation_register
+	home.royal_record = ledger.data.royal_confession
+	home.salvage = ledger.data.citadel_salvage
+	home.finished = ledger.data.homecoming_seen
+	# Ending the expedition releases every travel back-reference.
+	_enter_barracks(false)
+	at_forge = false
+	route = home
+
+func enter_homecoming() -> bool:
+	if not at_forge or not ledger.data.hollow_king:
+		return false
+	_open_homecoming()
+	return true
+
+func _leave_homecoming() -> void:
+	save_pending()
+	_enter_barracks(false)
+	at_forge = true
+
 func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 	if at_forge:
 		return
 	route.step(heading,action,guard)
+	if route is Home:
+		var home := route as Home
+		if home.finished and ledger.capture_homecoming():
+			dirty = true
+		if dirty:
+			save_pending()
+		if route.returned:
+			_leave_homecoming()
+		return
 	if route is Throne:
+		var throne := route as Throne
 		if route.foe_state == Route.Sentry.DEAD and ledger.capture_hollow_king():
 			dirty = true
 			save_pending()
+		if throne.home_requested and ledger.data.hollow_king:
+			_open_homecoming()
+			return
 		if route.returned:
 			_leave_throne()
 		return
@@ -951,6 +990,8 @@ func reset_or_drill() -> void:
 		if not dirty:
 			note = ""
 		_enter_barracks(true)
+	elif route is Home:
+		_leave_homecoming()
 	elif route is Throne:
 		save_pending()
 		_leave_throne()

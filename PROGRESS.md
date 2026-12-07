@@ -63,4 +63,6 @@
 - **Tested:** All twenty-nine Godot suites passed (638 automated assertions; 21 new). Reviewed three native 640×360 graphical fixtures. No measured first-time playtime or release export.
 - **Throne Beneath / Hollow King:** The connected throne hall contains three acts: armoured shell, two severable collars, and a last voice with paired fixed strikes. The optional confession can be read aloud for a different response and longer first opening. Checkpoint v26 saves victory and the open way home; the epilogue is not yet connected.
 - **Tested:** All thirty Godot suites passed (655 automated assertions; 17 new). Four native 640×360 frames reviewed. The CC0 encounter sprite is temporary. No campaign duration or release export verified.
-- **Next:** Connect the return to Ironhold and the epilogue.
+- **Ironhold / Homecoming:** The return from the Hollow King now reaches a walkable courtyard, choice-aware conversations and a four-page ending and credit sequence. The forge offers a shortcut back after victory. Checkpoint v27 retains credit completion separately from defeating the king.
+- **Tested:** All thirty-one Godot suites passed (678 automated assertions; 23 new). Five native 640×360 graphical fixtures reviewed. The connected development route is not a finished 8–12-hour campaign. No measured human playtime or release export.
+- **Next:** Validate the full route from a clean save through the bell, then add a title and onboarding.
