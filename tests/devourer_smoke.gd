@@ -1,4 +1,5 @@
 extends "res://tests/fallen_route_smoke.gd"
+const Bastion = preload("res://world/blackstone_bastion.gd")
 const Den = preload("res://world/mine_devourer_den.gd")
 const Canal = preload("res://world/mine_lower_canal.gd")
 const Cable = preload("res://world/mine_cable_gallery.gd")
@@ -65,9 +66,7 @@ func _initialize() -> void:
 	check(direct.foe_hp == Den.MAX_HP and direct.foe_state == Route.Sentry.WINDUP,"cannot hit buried boss before emergence")
 	for i in range(38): direct.step(Vector2.ZERO)
 	check(direct.fighter.hp == 68 and direct.foe_state == Route.Sentry.RECOVER,"stationary player takes stated burst damage at impact")
-	var v8 := Ledger.DEFAULTS.duplicate()
-	v8.version = 8
-	v8.erase("devourer")
+	var v8 := old_save(8)
 	for key in ["sentinel","cache","returned","signal","shift_log","gatekeeper","pump_bled","crew_rescued","canal_bridge"]: v8[key] = true
 	var out := FileAccess.open(path,FileAccess.WRITE)
 	out.store_string(JSON.stringify(v8))
@@ -116,7 +115,7 @@ func _initialize() -> void:
 	check(den.foe_state == Route.Sentry.DEAD and ex.ledger.data.devourer and not den.bait_used,"stock axe can win without the bait")
 	check(den.walkable(Den.OUTLET) and walk_to(den,Den.OUTLET),"victory physically opens Blackstone road")
 	ex.field_tick(Vector2.ZERO,"interact",false)
-	check(den.status.contains("Blackstone") and den.status.contains("ends"),"road names next destination honestly")
+	check(ex.route is Bastion and ex.route.player == Bastion.ENTRY,"open road now enters the real Blackstone Bastion")
 	var cold := Expedition.new(path)
 	check(cold.at_forge and cold.ledger.data.devourer,"stable save preserves Devourer victory")
 	canal = to_canal(cold)

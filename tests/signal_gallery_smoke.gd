@@ -46,18 +46,7 @@ func run() -> void:
 	check(quick.foe_hp == Gallery.WATCH_HP,"quicker axe cannot reach the same space")
 	var exp := Expedition.new(path)
 	check(not exp.enter_gallery(),"gallery is gated by expedition return, not craft")
-	var legacy := Ledger.DEFAULTS.duplicate()
-	legacy.erase("signal")
-	legacy.erase("shift_log")
-	legacy.erase("gatekeeper")
-	legacy.erase("pump_bled")
-	legacy.erase("blacksteel")
-	legacy.erase("fitting")
-	legacy.erase("crew_rescued")
-	legacy.erase("crew_isolated")
-	legacy.erase("canal_bridge")
-	legacy.erase("devourer")
-	legacy.version = 1
+	var legacy := old_save(1)
 	legacy.shortcut = true
 	legacy.sentinel = true
 	legacy.cache = true

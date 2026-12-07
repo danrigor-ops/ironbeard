@@ -1,9 +1,18 @@
 extends SceneTree
+const SaveLedger = preload("res://progression/run_ledger.gd")
 const Route = preload("res://world/fallen_route.gd")
 const Fighter = preload("res://combat/fighter.gd")
 var good := 0
 var bad := 0
 const DIRS := [Vector2i.RIGHT,Vector2i.LEFT,Vector2i.DOWN,Vector2i.UP]
+
+func old_save(version: int) -> Dictionary:
+	var state := SaveLedger.DEFAULTS.duplicate()
+	state.version = version
+	for v in range(version+1,SaveLedger.VERSION+1):
+		for key in SaveLedger.ADDITIONS[v]:
+			state.erase(key)
+	return state
 
 func check(ok: bool, label: String) -> void:
 	if ok:

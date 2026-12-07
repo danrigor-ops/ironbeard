@@ -11,17 +11,7 @@ func _initialize() -> void:
 
 func run() -> void:
 	var exp := Expedition.new(path)
-	var version_two := Ledger.DEFAULTS.duplicate()
-	version_two.erase("shift_log")
-	version_two.erase("gatekeeper")
-	version_two.erase("pump_bled")
-	version_two.erase("blacksteel")
-	version_two.erase("fitting")
-	version_two.erase("crew_rescued")
-	version_two.erase("crew_isolated")
-	version_two.erase("canal_bridge")
-	version_two.erase("devourer")
-	version_two.version = 2.0
+	var version_two := old_save(2)
 	version_two.sentinel = true
 	version_two.cache = true
 	version_two.returned = true

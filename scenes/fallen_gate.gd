@@ -1,5 +1,6 @@
 extends Node2D
 const Route = preload("res://world/fallen_route.gd")
+const Bastion = preload("res://world/blackstone_bastion.gd")
 const Den = preload("res://world/mine_devourer_den.gd")
 const Canal = preload("res://world/mine_lower_canal.gd")
 const Cable = preload("res://world/mine_cable_gallery.gd")
@@ -23,6 +24,9 @@ const RAIL = preload(art + "gate.png")
 const COFFER = preload(art + "chest.png")
 const OPEN_COFFER = preload(art + "chest_open.png")
 const TORCHES := [preload(art + "torch0.png"), preload(art + "torch1.png")]
+const ARCHER = preload(art + "blackstone_archer.png")
+const VINES = preload(art + "blackstone_vines.png")
+const BANNER = preload(art + "blackstone_banner.png")
 const DEVOURER = preload(art + "devourer.png")
 const HAULER = preload(art + "hauler.png")
 const SENTINEL = preload(art + "sentinel.png")
@@ -106,7 +110,8 @@ func _draw() -> void:
 	var cable := route as Cable
 	var canal := route as Canal
 	var den := route as Den
-	var map: Array = Den.MAP if den != null else (Canal.MAP if canal != null else (Cable.MAP if cable != null else (Mine.MAP if mine != null else (Court.MAP if court != null else (Landing.MAP if landing else (Gallery.MAP if gallery else Route.TILES))))))
+	var bastion := route as Bastion
+	var map: Array = Bastion.MAP if bastion != null else (Den.MAP if den != null else (Canal.MAP if canal != null else (Cable.MAP if cable != null else (Mine.MAP if mine != null else (Court.MAP if court != null else (Landing.MAP if landing else (Gallery.MAP if gallery else Route.TILES)))))))
 	for y in map.size():
 		for x in map[y].length():
 			var p := Vector2(x*32,y*32)
@@ -121,7 +126,10 @@ func _draw() -> void:
 				continue
 			if t == "#":
 				var wall_color := Color(0.65,0.61,0.60) if (x+y)%6 < 1 else Color(0.49,0.47,0.49)
-				draw_texture(WALL,p,wall_color if mine == null and cable == null and canal == null and den == null else wall_color * Color("#82adae"))
+				if bastion != null:
+					draw_texture(VINES if (x*3+y*7)%5 < 2 else WALL,p,Color("#7f806b"))
+				else:
+					draw_texture(WALL,p,wall_color if mine == null and cable == null and canal == null and den == null else wall_color * Color("#82adae"))
 			else:
 				draw_texture(FLOOR if y in [1,5,8] and (x+y)%3 != 2 else FLOOR_PLAIN,p,Color("#a99a9b") if court != null else (Color("#a29a8e") if landing else (Color("#8f9d9b") if gallery else Color(0.70,0.66,0.71))))
 			if t == "D":
@@ -147,10 +155,12 @@ func _draw() -> void:
 				draw_vent(mine,p,x)
 			if t == "E" or t == "A":
 				draw_texture(STEP_EXIT,p,Color("#8fb5ae") if t == "A" else Color.WHITE)
-			if (court != null or den != null) and t == "D" and route.shortcut_open:
+			if (court != null or den != null or bastion != null) and t == "D" and route.shortcut_open:
 				draw_texture(STEP_EXIT,p,Color("#cab895"))
 	var lamps := [Vector2(144,80),Vector2(144,224),Vector2(300,144),Vector2(396,144),Vector2(529,129)] if landing else ([Vector2(256,96),Vector2(431,56),Vector2(529,209),Vector2(592,132)] if gallery else TORCH_SPOTS)
-	if den != null:
+	if bastion != null:
+		lamps = [Vector2(109,139),Vector2(268,117),Vector2(395,171),Vector2(490,48),Vector2(592,175)]
+	elif den != null:
 		lamps = [Vector2(144,195),Vector2(240,157),Vector2(415,224),Vector2(561,101)]
 	elif canal != null:
 		lamps = [Vector2(112,206),Vector2(187,129),Vector2(417,128),Vector2(561,108),Vector2(560,228)]
@@ -162,7 +172,11 @@ func _draw() -> void:
 		lamps = [Vector2(112,144),Vector2(304,144),Vector2(528,87),Vector2(592,207)]
 	for p in lamps:
 		torch_at(p)
-	if den != null:
+	if bastion != null:
+		for p in [Vector2(481,24),Vector2(577,24),Vector2(228,40)]:
+			draw_texture(BANNER,p,Color("#d1b498"))
+		draw_texture(OPEN_COFFER if bastion.claimed else COFFER,Bastion.RECORD-Vector2(16,13),Color("#c2a985"))
+	elif den != null:
 		draw_signal_latch(Den.BAIT,den.bait_ready)
 		if den.foe_state == Route.Sentry.WINDUP:
 			draw_den_warning(den)
@@ -188,14 +202,14 @@ func _draw() -> void:
 	elif gallery:
 		var latched: bool = (route as Gallery).rail_lit
 		draw_signal_latch(Gallery.LATCH,latched)
-	elif court == null and mine == null and canal == null and den == null:
+	elif court == null and mine == null and canal == null and den == null and bastion == null:
 		draw_rect(Rect2(Route.WINCH+Vector2(-10,5),Vector2(20,4)),Color("#222025"))
 		draw_rect(Rect2(Route.WINCH+Vector2(-9,-7),Vector2(18,13)),Color("#51464a"))
 		draw_line(Route.WINCH+Vector2(-5,3),Route.WINCH+Vector2(4,-13),Color("#b59a6c"),3)
 		draw_texture(OPEN_COFFER if route.claimed else COFFER,Route.CHEST-Vector2(16,19))
 	var player: Vector2 = route.player.round()
 	var enemy: Vector2 = route.enemy.round()
-	if route.foe_state == Route.Sentry.WINDUP and not gallery and court == null and cable == null and den == null:
+	if route.foe_state == Route.Sentry.WINDUP and not gallery and court == null and cable == null and den == null and bastion == null:
 		var end := enemy + route.foe_direction * 58.0
 		draw_line(enemy,end.round(),Color("#8c4734"),6)
 		draw_line(enemy,end.round(),Color("#ffc778"),2 if clock%12 < 7 else 1)
@@ -209,7 +223,7 @@ func _draw() -> void:
 			var jerk := Vector2.from_angle(float(i)*TAU/8.0)*float(29-den.dust)
 			draw_rect(Rect2((enemy+jerk).round(),Vector2(4,3)),Color("#caa587"))
 	if route.foe_state == Route.Sentry.DEAD and not landing and mine == null and canal == null:
-		draw_texture_rect(DEVOURER if den != null else (HAULER if cable != null else SENTINEL),Rect2(enemy-Vector2(14,9),Vector2(28,12)),false,Color("#656071"))
+		draw_texture_rect(ARCHER if bastion != null else (DEVOURER if den != null else (HAULER if cable != null else SENTINEL)),Rect2(enemy-Vector2(14,9),Vector2(28,12)),false,Color("#656071"))
 	if route.foe_state == Route.Sentry.WINDUP:
 		if gallery:
 			draw_gallery_telegraph(enemy)
@@ -217,8 +231,27 @@ func _draw() -> void:
 			draw_court_telegraph(court,enemy)
 		elif cable != null:
 			draw_cable_warning(cable,enemy)
+		elif bastion != null:
+			draw_archer_lane(bastion,enemy)
+	if bastion != null:
+		if bastion.bolt_ticks > 0:
+			var tip := bastion.bolt.round()
+			draw_line((tip-bastion.bolt_heading*13.0).round(),tip,Color("#b79a75"),2,false)
+			draw_rect(Rect2(tip,Vector2(2,2)),Color("#f4d6a3"))
+		if bastion.block_ticks > 0:
+			for i in range(3):
+				var bit := bastion.blocked_at+Vector2(i*4-4,-i*2)
+				draw_rect(Rect2(bit.round(),Vector2(2,2)),Color("#e8ae79"))
 	draw_impact(enemy)
 	hud()
+
+func draw_archer_lane(archer: Bastion, at: Vector2) -> void:
+	for i in range(2,28):
+		var near := at+archer.foe_direction*float(i*7)
+		var far := near+archer.foe_direction*3.0
+		if not archer.clear_line(at,far):
+			break
+		draw_line(near.round(),far.round(),Color("#dbc388"),1.0,false)
 
 func draw_den_warning(den: Den) -> void:
 	var r := den.radius()
@@ -410,8 +443,8 @@ func draw_foe(p: Vector2) -> void:
 		var boss_tone := Color("#b98d78") if shade == Color.WHITE else shade
 		draw_texture_rect(SENTINEL,Rect2(p-Vector2(64,105),Vector2(128,128)),false,boss_tone)
 		return
-	draw_texture_rect(HAULER if route is Cable else SENTINEL,Rect2(p-Vector2(32,49),Vector2(64,64)),false,shade)
-	var max_hp := Cable.MAX_HP if route is Cable else (Gallery.WATCH_HP if expedition.in_gallery else 65)
+	draw_texture_rect(ARCHER if route is Bastion else (HAULER if route is Cable else SENTINEL),Rect2(p-Vector2(32,49),Vector2(64,64)),false,shade)
+	var max_hp := Bastion.MAX_HP if route is Bastion else (Cable.MAX_HP if route is Cable else (Gallery.WATCH_HP if expedition.in_gallery else 65))
 	if route.foe_state == Route.Sentry.STAGGER or route.foe_hp < max_hp:
 		draw_rect(Rect2(p-Vector2(16,48),Vector2(32,3)),Color("#25171a"))
 		draw_rect(Rect2(p-Vector2(16,48),Vector2(roundi(32.0*route.foe_hp/float(max_hp)),3)),Color("#c16557"))
@@ -460,8 +493,8 @@ func hud() -> void:
 	# 320px playfield + 40px HUD, with a restrained objective header above the wall.
 	draw_rect(Rect2(0,0,640,26),Color("#17181e"))
 	draw_rect(Rect2(0,25,640,1),Color("#665350"))
-	var room_title := "DEVOURER DEN" if route is Den else ("LOWER CANAL" if route is Canal else ("CABLE GALLERY" if route is Cable else ("PUMPWORKS" if route is Mine else ("GATE COURT" if route is Court else ("LIFT LANDING" if expedition.in_landing else ("SIGNAL GALLERY" if expedition.in_gallery else "COURIER BARRACKS"))))))
-	draw_string(font,Vector2(14,19),("HOLLOW MINES  /  " if route is Mine or route is Cable or route is Canal or route is Den else "FALLEN GATE  /  ")+room_title,HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("#e4c8a3"))
+	var room_title := "BASTION" if route is Bastion else ("DEVOURER DEN" if route is Den else ("LOWER CANAL" if route is Canal else ("CABLE GALLERY" if route is Cable else ("PUMPWORKS" if route is Mine else ("GATE COURT" if route is Court else ("LIFT LANDING" if expedition.in_landing else ("SIGNAL GALLERY" if expedition.in_gallery else "COURIER BARRACKS")))))))
+	draw_string(font,Vector2(14,19),("CASTLE BLACKSTONE  /  " if route is Bastion else ("HOLLOW MINES  /  " if route is Mine or route is Cable or route is Canal or route is Den else "FALLEN GATE  /  "))+room_title,HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("#e4c8a3"))
 	if (route is Court or route is Den) and route.foe_hp > 0:
 		draw_string(font,Vector2(308,13),"THE DEVOURER" if route is Den else "THE GATEKEEPER",HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color("#d9a686"))
 		draw_rect(Rect2(308,16,101,4),Color("#372826"))
@@ -479,4 +512,4 @@ func hud() -> void:
 		draw_rect(Rect2(145,126,350,97),Color(0.10,0.10,0.14,0.96))
 		draw_rect(Rect2(145,126,350,97),Color("#977e60"),false,1)
 		draw_string(font,Vector2(163,164),"Courier’s cache recovered" if route.returned else ("Borin fell in the mines" if route is Mine or route is Cable or route is Den else "Borin fell at the gate"),HORIZONTAL_ALIGNMENT_LEFT,-1,25,Color("#e4c8a3"))
-		draw_string(font,Vector2(165,197),"Q / START to return to the canal" if route is Den else ("Q / START to return to Pumpworks" if route is Cable else ("Q / START to return to Gate Court" if route is Mine else ("Q / START to return to the lift" if route is Court else ("Q / START to return to Ironhold" if expedition.in_gallery else "Q / START to retry or return to the forge")))),HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("#c9b394"))
+		draw_string(font,Vector2(165,197),"Q / START to return to the road" if route is Bastion else ("Q / START to return to the canal" if route is Den else ("Q / START to return to Pumpworks" if route is Cable else ("Q / START to return to Gate Court" if route is Mine else ("Q / START to return to the lift" if route is Court else ("Q / START to return to Ironhold" if expedition.in_gallery else "Q / START to retry or return to the forge"))))),HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("#c9b394"))

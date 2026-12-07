@@ -29,6 +29,7 @@ var bait_used := false
 var baited_strike := false
 var awaiting_slam := false
 var dust := 0
+var bastion_requested := false
 
 func _init() -> void:
 	player = ENTRY
@@ -120,7 +121,7 @@ func hint() -> String:
 			return "Sounding plate: %s" % ("armed" if bait_ready else "spent")
 		return "E / B: Ring the sounding plate" if clue else "A plate worn by feeding"
 	if player.distance_to(OUTLET) < 37.0:
-		return "E / B: Inspect the Blackstone road" if shortcut_open else "The beast blocks the east road"
+		return "E / B: Take the Blackstone road" if shortcut_open else "The beast blocks the east road"
 	return ""
 
 func interact() -> void:
@@ -135,4 +136,4 @@ func interact() -> void:
 		elif not clue:
 			status = "What makes it feed here? The canal sounding rail may tell you."
 	elif player.distance_to(OUTLET) < 37.0 and shortcut_open:
-		status = "The Blackstone road leads upward. This build ends at the road gate."
+		bastion_requested = true

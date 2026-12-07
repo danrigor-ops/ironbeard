@@ -34,13 +34,8 @@ func tap(code: Key) -> void:
 	await physics_frame
 
 func run() -> void:
-	var v5 := fixture()
-	v5.erase("fitting")
-	v5.erase("crew_rescued")
-	v5.erase("crew_isolated")
-	v5.erase("canal_bridge")
-	v5.erase("devourer")
-	v5.version = 5
+	var v5 := old_save(5)
+	for flag in ["sentinel","cache","returned","signal","gatekeeper","pump_bled","blacksteel"]: v5[flag] = true
 	write(v5)
 	var ex := Expedition.new(path)
 	check(ex.at_forge and ex.ledger.data.fitting == Fittings.NONE and ex.ledger.blacksteel_stock() == 1,"v5 save migrates with salvage still unspent")

@@ -26,10 +26,7 @@ func _initialize() -> void:
 	shut.player = Cable.CANAL_DOOR
 	shut.interact()
 	check(not shut.canal_requested and shut.status.contains("crew"),"access actually depends on crew rescue")
-	var v7 := Ledger.DEFAULTS.duplicate()
-	v7.erase("canal_bridge")
-	v7.erase("devourer")
-	v7.version = 7
+	var v7 := old_save(7)
 	for key in ["sentinel","cache","returned","signal","shift_log","gatekeeper","pump_bled","crew_rescued","crew_isolated"]:
 		v7[key] = true
 	var out := FileAccess.open(path,FileAccess.WRITE)

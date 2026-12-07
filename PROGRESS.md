@@ -28,4 +28,6 @@
 - **Tested:** All twelve suites passed (282 automated checks; 20 new). Reviewed three native 640×360 graphical fixture frames.
 - **Devourer Den:** The far bank leads to the first burrowing boss. Read the floor ripple, evade the wider slam and strike during recovery. The sounding-rail clue unlocks a one-use lure with a longer opening, but neither it nor forged gear is required. Checkpoint v9 saves victory and the open Blackstone road. The Castle is not yet connected.
 - **Tested:** All thirteen suites passed (305 automated checks; 23 new). Reviewed three native 640×360 fixture frames.
-- **Next:** Connect the first Blackstone room and begin differentiating its ruined-castle palette and encounter rhythm. Both bosses still need final sprites and fuller animations.
+- **Castle Blackstone Bastion:** The opened Blackstone road now leads to a moss-grown courtyard. Get behind the pillars or time a guard to deal with the archer's traveling bolts. The quartermaster's levy record opens the granary gate and changes the return conversation. Checkpoint v10 saves guard defeat and discovery as separate facts.
+- **Tested:** All fourteen suites passed (324 automated assertions; 19 new). Reviewed three 640×360 graphics fixtures. Castle Blackstone is one playable room, not a finished chapter.
+- **Next:** Build the granary interior and show the cost of the levy decision through exploration. The Hollow Knight, final art, audio, and first-time playtesting are still ahead.

@@ -10,9 +10,7 @@ const Fittings = preload("res://combat/shield_fitting.gd")
 var root_path := "user://cable-test-%s" % OS.get_process_id()
 
 func save_v6(path: String) -> void:
-	var data := Ledger.DEFAULTS.duplicate()
-	data.version = 6
-	for key in ["crew_rescued","crew_isolated","canal_bridge","devourer"]: data.erase(key)
+	var data := old_save(6)
 	for key in ["sentinel","cache","returned","signal","shift_log","gatekeeper","pump_bled","blacksteel"]: data[key] = true
 	var file := FileAccess.open(path,FileAccess.WRITE)
 	file.store_string(JSON.stringify(data))

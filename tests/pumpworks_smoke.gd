@@ -34,15 +34,7 @@ func _initialize() -> void:
 	quick.player = Vector2(239,144)
 	for i in range(64): quick.step(Vector2.RIGHT)
 	check(quick.player.x >= 352.0 and quick.fighter.hp == 100,"timed low route is physically crossable during quiet stretch")
-	var v4 := Ledger.DEFAULTS.duplicate()
-	v4.erase("pump_bled")
-	v4.erase("blacksteel")
-	v4.erase("fitting")
-	v4.erase("crew_rescued")
-	v4.erase("crew_isolated")
-	v4.erase("canal_bridge")
-	v4.erase("devourer")
-	v4.version = 4
+	var v4 := old_save(4)
 	v4.sentinel = true
 	v4.cache = true
 	v4.returned = true

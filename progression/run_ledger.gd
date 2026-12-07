@@ -4,13 +4,13 @@ const Fittings = preload("res://combat/shield_fitting.gd")
 const Profile = preload("res://combat/weapon_profile.gd")
 const STOCK = preload("res://combat/vanguard.tres")
 const SIDEGRADE = preload("res://combat/gatewright.tres")
-const VERSION := 9
-const FLAGS := ["shortcut","sentinel","cache","returned","forged","signal","shift_log","gatekeeper","pump_bled","blacksteel","crew_rescued","crew_isolated","canal_bridge","devourer"]
-const DEFAULTS := {"version":VERSION,"shortcut":false,"sentinel":false,"cache":false,"returned":false,"forged":false,"signal":false,"shift_log":false,"gatekeeper":false,"pump_bled":false,"blacksteel":false,"equipped":"vanguard","fitting":Fittings.NONE,"crew_rescued":false,"crew_isolated":false,"canal_bridge":false,"devourer":false}
+const VERSION := 10
+const FLAGS := ["shortcut","sentinel","cache","returned","forged","signal","shift_log","gatekeeper","pump_bled","blacksteel","crew_rescued","crew_isolated","canal_bridge","devourer","blackstone_watch","blackstone_record"]
+const DEFAULTS := {"version":VERSION,"shortcut":false,"sentinel":false,"cache":false,"returned":false,"forged":false,"signal":false,"shift_log":false,"gatekeeper":false,"pump_bled":false,"blacksteel":false,"equipped":"vanguard","fitting":Fittings.NONE,"crew_rescued":false,"crew_isolated":false,"canal_bridge":false,"devourer":false,"blackstone_watch":false,"blackstone_record":false}
 
 # Added fields in each transition from the original schema. Each old payload has
 # exactly the keys available in its own version; later flags must never be accepted early.
-const ADDITIONS := {2:["signal"],3:["shift_log"],4:["gatekeeper"],5:["pump_bled","blacksteel"],6:["fitting"],7:["crew_rescued","crew_isolated"],8:["canal_bridge"],9:["devourer"]}
+const ADDITIONS := {2:["signal"],3:["shift_log"],4:["gatekeeper"],5:["pump_bled","blacksteel"],6:["fitting"],7:["crew_rescued","crew_isolated"],8:["canal_bridge"],9:["devourer"],10:["blackstone_watch","blackstone_record"]}
 
 var data := DEFAULTS.duplicate()
 
@@ -27,7 +27,7 @@ static func valid(value: Variant) -> bool:
 		return false
 	if typeof(value.get("fitting")) != TYPE_STRING or (value.fitting != Fittings.NONE and (not value.blacksteel or value.fitting not in Fittings.IDS)):
 		return false
-	return (not value.cache or value.sentinel) and (not value.returned or value.cache) and (not value.forged or value.returned) and (value.equipped != "gatewright" or value.forged) and (not value.signal or value.returned) and (not value.shift_log or value.signal) and (not value.gatekeeper or value.signal) and (not value.pump_bled or value.gatekeeper) and (not value.blacksteel or value.pump_bled) and (not value.crew_rescued or value.pump_bled) and (not value.crew_isolated or value.crew_rescued) and (not value.canal_bridge or value.crew_rescued) and (not value.devourer or value.crew_rescued)
+	return (not value.cache or value.sentinel) and (not value.returned or value.cache) and (not value.forged or value.returned) and (value.equipped != "gatewright" or value.forged) and (not value.signal or value.returned) and (not value.shift_log or value.signal) and (not value.gatekeeper or value.signal) and (not value.pump_bled or value.gatekeeper) and (not value.blacksteel or value.pump_bled) and (not value.crew_rescued or value.pump_bled) and (not value.crew_isolated or value.crew_rescued) and (not value.canal_bridge or value.crew_rescued) and (not value.devourer or value.crew_rescued) and (not value.blackstone_watch or value.devourer) and (not value.blackstone_record or value.blackstone_watch)
 
 static func normalize(value: Variant) -> Dictionary:
 	if not value is Dictionary:
@@ -151,4 +151,14 @@ func capture_devourer() -> bool:
 	if not data.crew_rescued or data.devourer:
 		return false
 	data.devourer = true
+	return true
+
+
+func capture_blackstone(watch: bool, record: bool) -> bool:
+	var next := snapshot()
+	next.blackstone_watch = next.blackstone_watch or watch
+	next.blackstone_record = next.blackstone_record or record
+	if next == data or not valid(next):
+		return false
+	data = next
 	return true

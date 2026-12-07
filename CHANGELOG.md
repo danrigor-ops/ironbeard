@@ -15,3 +15,4 @@
 - Connected Cable Gallery to the Pumpworks. The moving hauler charges along a locked lane and collides with masonry. Rescue the crew by fighting it or isolating its power, with distinct saved outcomes and an Ironhold callback.
 - Connected the rescued crew to Lower Canal access. Added a two-way moving ferry, an optional persistent return bridge, and the first environmental clue toward the Devourer.
 - Connected and implemented the Devourer Den. A ground-targeted eruption and wide jaw slam create distinct openings; an optional sounding-rail discovery activates a one-use lure with a longer opening. Victory persists and opens the Blackstone road.
+- Connected Castle Blackstone's first room. Bastion archer bolts travel through space and stop on masonry or a timed guard. Recover the levy record to release the granary gate.

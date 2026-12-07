@@ -19,16 +19,7 @@ func _initialize() -> void:
 	fixture.enemy = Vector2(272,70)
 	fixture.foe_direction = Vector2.DOWN
 	check(not fixture.attack_threatens(Vector2(304,118)),"wall blocks chain damage as well as movement")
-	var v3 := Ledger.DEFAULTS.duplicate()
-	v3.erase("gatekeeper")
-	v3.erase("pump_bled")
-	v3.erase("blacksteel")
-	v3.erase("fitting")
-	v3.erase("crew_rescued")
-	v3.erase("crew_isolated")
-	v3.erase("canal_bridge")
-	v3.erase("devourer")
-	v3.version = 3
+	var v3 := old_save(3)
 	v3.sentinel = true
 	v3.cache = true
 	v3.returned = true

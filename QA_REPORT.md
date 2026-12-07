@@ -53,3 +53,7 @@ All seven Godot 4.7.2 headless suites passed: 176 assertions total. No first-tim
 ## Hollow Mines Devourer Den
 
 23 focused checks cover the optional lure and its finite use, actual burst damage and exposure, linked room transitions, death/retry, both patterns during an uninterrupted stock-axe clear without bait, walkable victory gate, replay protection and save migration. All thirteen Godot 4.7.2 headless suites passed (305 assertions). Reviewed three 640×360 graphical fixtures for ground warning, emergence and the open road. Devourer uses a documented 32 px CC0 sprite at 4× for now; no final boss animation, player timing or Castle Blackstone gameplay is verified.
+
+## Castle Blackstone Bastion
+
+19 focused checks cover the archer's committed aim, travel, cover occlusion, real perfect block and damage, a stock-kit clear, authentic story/gate progression and disk reload. The Devourer route test now checks a live transition into Blackstone. All fourteen Godot 4.7.2 headless suites passed (324 assertions). Reviewed three native 640×360 frames of the archer's aim, flight, and discovered record. The granary, Hollow Knight, first-time human playtime and release exports remain unfinished or unverified.
