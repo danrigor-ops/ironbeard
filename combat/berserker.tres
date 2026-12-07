@@ -1,0 +1,12 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://combat/weapon_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+label = "Breaker Hammer"
+light = Vector4i(13,4,18,23)
+heavy = Vector4i(29,5,29,47)
+stamina_cost = Vector2i(18,34)
+reach_px = Vector2i(53,74)
+arc_cosine = Vector2(0.47,0.60)

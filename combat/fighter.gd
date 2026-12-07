@@ -1,0 +1,122 @@
+extends RefCounted
+const Profile = preload("res://combat/weapon_profile.gd")
+enum Phase { IDLE, WINDUP, ACTIVE, RECOVERY, GUARD, DODGE }
+const MAX_STAMINA := 100
+const PARRY_TICKS := 7
+const DODGE_TICKS := 18
+const DODGE_COST := 24
+
+var profile: Profile
+var phase := Phase.IDLE
+var tick := 0
+var stamina := MAX_STAMINA
+var guard_age := 0
+var hp := 100
+var facing := Vector2.DOWN
+var power := 0
+var current := Vector4i.ZERO
+var swing_hits: Dictionary = {}
+var buffered := -1
+var regen_clock := 0
+var dodge_age := 0
+
+func _init(weapon: Profile) -> void:
+	profile = weapon
+
+func aim(direction: Vector2) -> void:
+	if phase == Phase.IDLE and direction.length_squared() > 0.0:
+		facing = direction.normalized()
+
+func attack(strength: int) -> bool:
+	if strength not in [0, 1] or hp <= 0:
+		return false
+	if phase == Phase.RECOVERY and tick >= current.z - 6:
+		buffered = strength
+		return false
+	if phase != Phase.IDLE or stamina < profile.stamina_cost[strength]:
+		return false
+	power = strength
+	current = profile.timings(strength)
+	stamina -= profile.stamina_cost[strength]
+	swing_hits.clear()
+	phase = Phase.WINDUP
+	tick = 0
+	return true
+
+func guard(held: bool) -> void:
+	if held and phase == Phase.IDLE and hp > 0 and stamina > 0:
+		guard_age = 0
+		phase = Phase.GUARD
+	elif not held and phase == Phase.GUARD:
+		phase = Phase.IDLE
+
+func dodge(direction: Vector2) -> bool:
+	if phase not in [Phase.IDLE, Phase.GUARD] or stamina < DODGE_COST or hp <= 0:
+		return false
+	if direction.length_squared() > 0.0:
+		facing = direction.normalized()
+	phase = Phase.DODGE
+	dodge_age = 0
+	stamina -= DODGE_COST
+	return true
+
+func move_scale() -> float:
+	match phase:
+		Phase.WINDUP: return 0.35
+		Phase.ACTIVE: return 0.45
+		Phase.RECOVERY: return 0.65
+		Phase.GUARD: return 0.44
+		Phase.DODGE: return 2.25 if dodge_age < 11 else 0.38
+		_: return 1.0
+
+func step() -> void:
+	match phase:
+		Phase.IDLE:
+			regen_clock = (regen_clock + 1) % 3
+			if regen_clock == 0:
+				stamina = mini(stamina + 1, MAX_STAMINA)
+		Phase.GUARD:
+			guard_age += 1
+		Phase.DODGE:
+			dodge_age += 1
+			if dodge_age >= DODGE_TICKS:
+				phase = Phase.IDLE
+		_:
+			tick += 1
+			var length := current[phase - Phase.WINDUP]
+			if tick >= length:
+				tick = 0
+				if phase == Phase.RECOVERY:
+					phase = Phase.IDLE
+					var next := buffered
+					buffered = -1
+					if next >= 0:
+						attack(next)
+				else:
+					phase = (phase + 1) as Phase
+
+func strike(relative: Vector2, target: int) -> int:
+	if phase != Phase.ACTIVE or swing_hits.has(target) or relative.length_squared() > pow(profile.reach_px[power], 2):
+		return 0
+	if relative.length_squared() > 0.0 and relative.normalized().dot(facing) < profile.arc_cosine[power]:
+		return 0
+	swing_hits[target] = true
+	return current.w
+
+func take_damage(amount: int, source: Vector2) -> String:
+	if amount <= 0 or hp <= 0:
+		return "ignored"
+	if phase == Phase.DODGE and dodge_age >= 2 and dodge_age < 10:
+		return "evaded"
+	if phase == Phase.GUARD and source.normalized().dot(facing) >= 0.35:
+		if guard_age < PARRY_TICKS:
+			return "perfect"
+		var cost := maxi(4, ceili(amount * 0.5))
+		if stamina >= cost:
+			stamina -= cost
+			hp = maxi(0, hp - floori(amount * 0.2))
+			return "blocked"
+		stamina = 0
+		phase = Phase.IDLE
+	hp = maxi(0, hp - amount)
+	return "hit"

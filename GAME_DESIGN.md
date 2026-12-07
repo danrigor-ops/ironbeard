@@ -1,0 +1,45 @@
+# Game design: IRONBEARD
+
+## Principles
+
+1. **Weight is a decision, not input lag.** Start motion instantly, sell mass with clear anticipation, an active window, recovery and staged feedback. A slow hammer loses to a missed read, not to a dropped input. Use stable 60 Hz combat ticks and short late-recovery buffering.
+2. **Come back different.** Each expedition changes a build, reveals a location or restores an Ironhold service. Show tradeoffs early: a quicker axe can beat a higher-level hammer on a fast target. No repeat farming required to access the next chapter.
+3. **The mountain is legible.** Dungeons have landmarks, shortcuts and destinations visible from another floor. Machinery is an authored traversal problem, not a permanent trail of keys.
+4. **The catastrophe was a decision.** Emberstone preserves work and intention. The crown made it preserve a whole kingdom without permission; the collapse scattered the royal order into people, machines and stone. The expedition begins as a reclamation but must decide what not to rebuild. Working kingdom name: Khar-Dum; canonical setting and names get an originality pass before release.
+
+## Three playable dwarves
+
+- **Borin Ironbeard**, Vanguard: tower shield and broadaxe; counter, bracing and cleave paths. Reads the opponent and stays in its face. Modest pursuit speed.
+- **Durgan Stonebreaker**, Berserker: near body-height two-handed hammer, broad orange beard and squat silhouette. Rage, stagger and heavy commitment paths. Long recovery, highest single-hit potential.
+- **Thrain Emberforge**, Guardian: squared rune maul and bronze mantle. Rune geometries, elemental pressure and damage-control paths. Best when he shapes a fight before it reaches him.
+
+Design target: three branches and ≥20 nodes per hero; meaningful cross-path combinations and accessible respec. Shared campaign with different interactions and progression. Classes can earn overlapping weapon categories without erasing their defensive identities.
+
+## Combat and rewards
+
+Use three independent layers: fixed-step action/defense state, collision and hurt interfaces, then juice (sound, sprites, hit stop, shake, effect). Keep VFX separate from active hit geometry. Guard angle matters; perfect block is an opening, dodge invulnerability doesn't cover startup and recovery. Attack profiles specify anticipation, active/recovery time, stamina, reach, angle and damage. Add explicit breakable posture, enemy flanking/formation and readable telegraphs before filling content.
+
+Use stable resource IDs for weapons, armour and loot rolls. A saved item holds base ID, instance ID, rarity, upgrade, affixes and runes; rolls are seeded, not rerolled on load. Effective gear changes the moves, counters or resistances you can lean on, not merely your item level. Keep best route equipment obtainable without grind. Lock +1 to +10 progression behind material tiers and recipes; give enough baseline materials through the route. Validate forge and loot operations so prices, materials or save/load cannot duplicate items. Real versioned slots, atomic writes and migrations must precede full content production.
+
+## Campaign spine
+
+| Chapter | Authored reason to explore | Boss |
+| --- | --- | --- |
+| Fallen Gate | Follow the royal forge signal through a shuttered fortress; choose a rampart shortcut or a portcullis counterweight path. A cache grants the first meaningful gear choice. | Gatekeeper |
+| Hollow Mines | Reconnect a dewatered lift canal, choose a route under the old ore carts and rescue the forge team. | Devourer |
+| Castle Blackstone | Bolt holes, counterweight gates and patrols connect ramparts to a hidden granary route. Recover a record that contradicts the royal account. | Hollow Knight |
+| Sunken Halls | Drain a flooded boulevard while preserving a safe pressure pocket; uncover the evacuation route the crown closed. | Drowned King |
+| Emberforge | Regulate a live furnace across three workstations; pick a forge upgrade that supports a real build. | Iron Colossus |
+| Citadel of Ash | Cut off the siege engines instead of fighting every patrol; choose which citadel wing can still be salvaged. | Ash General |
+| Forgotten Kingdom | Decode how the first builders used Emberstone without the crown’s binding; turn its old safety measures into playable tools. | Ancient Warden |
+| Throne Beneath | Break the binding in stages, decide what to preserve, then return to see the consequences in Ironhold. | Hollow King |
+
+Design budget: roughly 60–90 min per chapter on average, weighted toward the later dungeons, including hub returns and bosses. Avoid enforced combat detours or oversized arenas to hit the target. Count observed first-time player time separately from estimates. Endgame expeditions, higher behavior-based difficulties and NG+ are after the credits, not counted in the campaign target.
+
+## Art direction (mandatory)
+
+Highly detailed SNES-inspired 16-bit dark fantasy across environments, menus and actors. 640×360 native, 32×32 world tiles, 48–64 px dwarf bodies, 64–96 px large enemies, 128+ px bosses and 32 px gear icons; weapon arcs can extend beyond the body cell. Use padded aligned animation frames with a consistent feet anchor. Directional upper-left key, cool stone shadow, warm metal edges, selective forge amber and rune teal, and intentional material contrast. Keep native hard edges, nearest-neighbor draw, pixel snapping and integer scaling. Make a torchlit walkway and forge legible without flattening them into vector shapes or over-darkening hazards.
+
+Main silhouettes are nearly as wide as tall: stout silhouettes with short legs, heavy boots, engraved plates and oversized replica-fantasy armaments. Use distinct attack shapes, not a common programmed swing pasted on every weapon. Character animation contract: eight authored/derived facings after four-direction baseline is stable; idle, walk, run, light chains, heavy wind-up / impact / recovery, guard, roll, skill, hurt, death and victory. No frame shrinkage or blurred resampling.
+
+Select compatible free SpriteCook packs first, then verified open alternatives. Authored procedural lighting, sparks/dust, fire and rune effects can fill gaps. Blood particles and shake/flashing need separate reduced/off settings. No non-dwarf paid image generation; no paid credits without authorisation; no geometric actors in release. Dark panel borders frame parchment/tooltips, with equipment color reinforced by rarity text.
