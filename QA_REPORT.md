@@ -17,3 +17,9 @@ Unverified: physical controller, graphical 60 FPS, Windows and Web exports, all 
 ## Borin state-driven animation
 
 52/52 new assertions check the 28 populated foot-aligned atlas cells, silhouette differences, absence of green key spill, four facing selections, movement collision, guard pose, exact wind-up/contact/recovery boundaries and sidegrade arc/timing. All five headless suites passed (130 assertions). Rendered nine 640×360 Linux software-GL frames, including the two forge states and walking, guard, wind-up and contact poses; no target-hardware animation, human balance or performance claims.
+
+## Fallen Gate Signal Gallery
+
+The new focused suite covers the live 9-tick whiff opening (Gatewright lands; Vanguard is deflected at the same reaction point), the inverse 48 px range tradeoff, a no-damage Vanguard clear using real guard timing and movement, a physically blocked shutter, lever and shortened return, scene keyboard input, checkpoint v1 migration and persistent safe re-entry without spending or duplicating forge iron. This is assisted coverage, not a human balance or duration test.
+
+21/21 new checks passed, with 151 assertions total across six Godot 4.7.2 headless suites. Three native 640×360 Linux software-GL screen captures cover entering, the floor-aligned warning and raising the latch. No production export or physical controller test.

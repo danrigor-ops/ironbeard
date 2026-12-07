@@ -7,4 +7,4 @@
 - [ ] Endgame and polish: expeditions, hunts, rematches, difficulty, NG+, UI/controller, environment animation, soundtrack, accessibility.
 - [ ] QA and release: complete runs, all classes, economy and saves, measure campaign time, Windows and web exports, release package, documentation and approval for playable public release.
 
-Next: add a second connected Fallen Gate room that makes both axe profiles useful without requiring the crafted one. Use the real wind-up/contact/recovery and equipment hooks already tested. Extend Borin’s atlas to own distinct light/heavy, dodge and hurt art after verifying encounter readability.
+Next: use the now-working relay to unlock an authored lift landing beyond the Signal Gallery. Establish the chapter's first connected discovery and reward beyond a shortcut, then extend Borin’s atlas with distinct light/heavy, dodge and hurt art.

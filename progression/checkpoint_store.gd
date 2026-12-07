@@ -18,7 +18,7 @@ func _payload(path: String) -> Variant:
 
 func _read(path: String) -> Dictionary:
 	var value: Variant = _payload(path)
-	return value if Ledger.valid(value) else {}
+	return Ledger.normalize(value)
 
 func _future_version(path: String) -> bool:
 	var payload: Variant = _payload(path)

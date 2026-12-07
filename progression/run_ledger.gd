@@ -3,9 +3,9 @@ extends RefCounted
 const Profile = preload("res://combat/weapon_profile.gd")
 const STOCK = preload("res://combat/vanguard.tres")
 const SIDEGRADE = preload("res://combat/gatewright.tres")
-const VERSION := 1
-const FLAGS := ["shortcut","sentinel","cache","returned","forged"]
-const DEFAULTS := {"version":VERSION,"shortcut":false,"sentinel":false,"cache":false,"returned":false,"forged":false,"equipped":"vanguard"}
+const VERSION := 2
+const FLAGS := ["shortcut","sentinel","cache","returned","forged","signal"]
+const DEFAULTS := {"version":VERSION,"shortcut":false,"sentinel":false,"cache":false,"returned":false,"forged":false,"signal":false,"equipped":"vanguard"}
 
 var data := DEFAULTS.duplicate()
 
@@ -20,13 +20,25 @@ static func valid(value: Variant) -> bool:
 			return false
 	if typeof(value.get("equipped")) != TYPE_STRING or value.equipped not in ["vanguard","gatewright"]:
 		return false
-	return (not value.cache or value.sentinel) and (not value.returned or value.cache) and (not value.forged or value.returned) and (value.equipped != "gatewright" or value.forged)
+	return (not value.cache or value.sentinel) and (not value.returned or value.cache) and (not value.forged or value.returned) and (value.equipped != "gatewright" or value.forged) and (not value.signal or value.returned)
+
+static func normalize(value: Variant) -> Dictionary:
+	if not value is Dictionary:
+		return {}
+	var next: Dictionary = value.duplicate()
+	if typeof(next.get("version")) in [TYPE_INT,TYPE_FLOAT] and next.version == 1 and not next.has("signal"):
+		next.version = VERSION
+		next.signal = false
+	if not valid(next):
+		return {}
+	next.version = VERSION
+	return next
 
 func restore(checkpoint: Dictionary) -> bool:
-	if not valid(checkpoint):
+	var next := normalize(checkpoint)
+	if next.is_empty():
 		return false
-	data = checkpoint.duplicate()
-	data.version = VERSION
+	data = next
 	return true
 
 func snapshot() -> Dictionary:
@@ -62,4 +74,11 @@ func capture_route(shortcut: bool, defeated: bool, claimed: bool, returned: bool
 	if not valid(next) or next == data:
 		return false
 	data = next
+	return true
+
+
+func capture_signal() -> bool:
+	if not data.returned or data.signal:
+		return false
+	data.signal = true
 	return true

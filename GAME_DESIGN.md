@@ -23,6 +23,8 @@ Use stable resource IDs for weapons, armour and loot rolls. A saved item holds b
 
 The first sidegrade proves this before randomized loot. Gatewright costs the unique barracks ingot and favors quicker narrow openings instead of groups within Vanguard's wider swing. It is not an upgrade to all stats. Forge/toggle at a safe checkpoint; replay the sentinel without replenishing the cache. Later forge recipes should add choices, not a mandatory sequence of stat purchases.
 
+The Signal Gallery is the first authored counterexample to a strict upgrade ladder. A narrow nine-tick opening rewards a quick axe from just outside the guard’s attack, while a perfect block creates time for either axe and a wider swing can reach at ranges the quicker axe can't. Lighting the relay raises a visible physical shutter and opens a shorter way back instead of awarding another identical ingot.
+
 ## Campaign spine
 
 | Chapter | Authored reason to explore | Boss |

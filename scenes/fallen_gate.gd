@@ -1,5 +1,6 @@
 extends Node2D
 const Route = preload("res://world/fallen_route.gd")
+const Gallery = preload("res://world/signal_gallery.gd")
 const Expedition = preload("res://progression/expedition.gd")
 const Ledger = preload("res://progression/run_ledger.gd")
 const Motion = preload("res://art/borin_motion.gd")
@@ -52,6 +53,9 @@ func _physics_process(_dt: float) -> void:
 	queue_redraw()
 
 func forge_input() -> void:
+	if Input.is_action_just_pressed("enter_gallery") and expedition.enter_gallery():
+		route = expedition.route
+		return
 	if Input.is_action_just_pressed("move_left"):
 		forge_selected = 0
 	elif Input.is_action_just_pressed("move_right"):
@@ -70,33 +74,39 @@ func _draw() -> void:
 		draw_forge()
 		return
 	draw_rect(Rect2(0,0,640,360),Color("#101219"))
-	for y in Route.TILES.size():
-		for x in Route.TILES[y].length():
+	var gallery: bool = expedition.in_gallery
+	var map: Array = Gallery.MAP if gallery else Route.TILES
+	for y in map.size():
+		for x in map[y].length():
 			var p := Vector2(x*32,y*32)
-			var t: String = Route.TILES[y][x]
+			var t := route.tile(Vector2i(x,y))
 			if t == "#":
 				draw_texture(WALL,p,Color(0.65,0.61,0.60) if (x+y)%6 < 1 else Color(0.49,0.47,0.49))
 			else:
-				draw_texture(FLOOR if y in [1,5,8] and (x+y)%3 != 2 else FLOOR_PLAIN,p,Color(0.70,0.66,0.71))
+				draw_texture(FLOOR if y in [1,5,8] and (x+y)%3 != 2 else FLOOR_PLAIN,p,Color("#8f9d9b") if gallery else Color(0.70,0.66,0.71))
 			if t == "D":
 				if route.shortcut_open:
 					draw_rect(Rect2(p+Vector2(2,5),Vector2(28,3)),Color("#82716a"))
 				else:
 					draw_texture(RAIL,p)
 			if t == "G":
-				draw_texture(GRATE,p,Color(0.76,0.70,0.68))
+				draw_texture(GRATE,p,Color("#a19c8b") if gallery else Color(0.76,0.70,0.68))
 			if t == "E":
 				draw_texture(STEP_EXIT,p)
-	for p in TORCH_SPOTS:
+	for p in ([Vector2(256,96),Vector2(431,56),Vector2(529,209),Vector2(592,132)] if gallery else TORCH_SPOTS):
 		torch_at(p)
-	draw_rect(Rect2(Route.WINCH+Vector2(-10,5),Vector2(20,4)),Color("#222025"))
-	draw_rect(Rect2(Route.WINCH+Vector2(-9,-7),Vector2(18,13)),Color("#51464a"))
-	draw_line(Route.WINCH+Vector2(-5,3),Route.WINCH+Vector2(4,-13),Color("#b59a6c"),3)
-	draw_texture(OPEN_COFFER if route.claimed else COFFER,Route.CHEST-Vector2(16,19))
+	if gallery:
+		var latched: bool = (route as Gallery).rail_lit
+		draw_signal_latch(Gallery.LATCH,latched)
+	else:
+		draw_rect(Rect2(Route.WINCH+Vector2(-10,5),Vector2(20,4)),Color("#222025"))
+		draw_rect(Rect2(Route.WINCH+Vector2(-9,-7),Vector2(18,13)),Color("#51464a"))
+		draw_line(Route.WINCH+Vector2(-5,3),Route.WINCH+Vector2(4,-13),Color("#b59a6c"),3)
+		draw_texture(OPEN_COFFER if route.claimed else COFFER,Route.CHEST-Vector2(16,19))
 	var player: Vector2 = route.player.round()
 	var enemy: Vector2 = route.enemy.round()
-	if route.foe_state == Route.Sentry.WINDUP:
-		var end := enemy + route.foe_direction * 58.0
+	if route.foe_state == Route.Sentry.WINDUP and not gallery:
+		var end := enemy + route.foe_direction * (42.0 if gallery else 58.0)
 		draw_line(enemy,end.round(),Color("#8c4734"),6)
 		draw_line(enemy,end.round(),Color("#ffc778"),2 if clock%12 < 7 else 1)
 	if route.foe_state != Route.Sentry.DEAD and enemy.y < player.y:
@@ -106,8 +116,32 @@ func _draw() -> void:
 		draw_foe(enemy)
 	if route.foe_state == Route.Sentry.DEAD:
 		draw_texture_rect(SENTINEL,Rect2(enemy-Vector2(14,9),Vector2(28,12)),false,Color("#656071"))
+	if gallery and route.foe_state == Route.Sentry.WINDUP:
+		draw_gallery_telegraph(enemy)
 	draw_impact(enemy)
 	hud()
+
+func draw_gallery_telegraph(at: Vector2) -> void:
+	# Floor-aligned warning markings remain visible even where the dwarf and guard overlap.
+	var heading := route.foe_direction
+	var side := heading.orthogonal()*7.0
+	var from := at+heading*13.0+Vector2(0,6)
+	var tip := at+heading*42.0+Vector2(0,6)
+	var tone := Color("#ffc778") if clock % 12 < 7 else Color("#bd7655")
+	for sign in [-1,1]:
+		var edge := side*float(sign)
+		draw_line((from+edge).round(),(tip+edge).round(),Color("#4b2527"),3,false)
+		draw_line((from+edge).round(),(tip+edge).round(),tone,1,false)
+		draw_line((tip+edge).round(),(tip+heading*3.0).round(),tone,1,false)
+
+
+func draw_signal_latch(at: Vector2, lit: bool) -> void:
+	draw_texture(GRATE,at-Vector2(16,16),Color("#8c9e9b"))
+	draw_rect(Rect2(at-Vector2(8,6),Vector2(16,8)),Color("#263637"))
+	draw_line(at-Vector2(0,4),at+Vector2(-4,-13) if lit else at+Vector2(6,-12),Color("#a2aa98"),3)
+	if lit:
+		draw_circle(at-Vector2(0,11),9,Color(0.21,0.70,0.62,0.19))
+		draw_rect(Rect2(at-Vector2(3,15),Vector2(6,4)),Color("#a9ebbf"))
 
 func draw_forge() -> void:
 	draw_rect(Rect2(0,0,640,360),Color("#141218"))
@@ -133,7 +167,7 @@ func draw_forge() -> void:
 	if line.is_empty():
 		line = "The workbench keeps your equipped weapon at each checkpoint."
 	draw_string(font,Vector2(47,280),line,HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("#ddbd96"))
-	draw_string(font,Vector2(36,329),"A / D or stick: choose       E / B: forge or equip       Q / START: sparring drill",HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("#ccaf90"))
+	draw_string(font,Vector2(36,329),"A / D: select     E / B: forge / equip     Q / START: drill     R / RB: Signal Gallery",HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("#ccaf90"))
 
 func draw_weapon_card(index: int, at: Vector2, profile: Ledger.Profile) -> void:
 	var active: bool = expedition.ledger.equipped() == profile
@@ -157,14 +191,15 @@ func torch_at(p: Vector2) -> void:
 	draw_texture(TORCHES[int((clock/8+int(p.x))%2)],p-Vector2(16,16))
 
 func draw_foe(p: Vector2) -> void:
-	var shade := Color.WHITE
+	var shade := Color("#c0e4dc") if expedition.in_gallery else Color.WHITE
 	if route.hit_flash > 0: shade = Color("#ffab81")
 	elif route.block_flash > 0: shade = Color("#afc9d1")
 	elif route.foe_state == Route.Sentry.STAGGER: shade = Color("#c1aaaa")
 	draw_texture_rect(SENTINEL,Rect2(p-Vector2(32,49),Vector2(64,64)),false,shade)
-	if route.foe_state == Route.Sentry.STAGGER or route.foe_hp < 65:
+	var max_hp := Gallery.WATCH_HP if expedition.in_gallery else 65
+	if route.foe_state == Route.Sentry.STAGGER or route.foe_hp < max_hp:
 		draw_rect(Rect2(p-Vector2(16,48),Vector2(32,3)),Color("#25171a"))
-		draw_rect(Rect2(p-Vector2(16,48),Vector2(roundi(32.0*route.foe_hp/65.0),3)),Color("#c16557"))
+		draw_rect(Rect2(p-Vector2(16,48),Vector2(roundi(32.0*route.foe_hp/float(max_hp)),3)),Color("#c16557"))
 
 func draw_impact(enemy: Vector2) -> void:
 	var flash: int = maxi(route.hit_flash,route.block_flash)
@@ -210,7 +245,7 @@ func hud() -> void:
 	# 320px playfield + 40px HUD, with a restrained objective header above the wall.
 	draw_rect(Rect2(0,0,640,26),Color("#17181e"))
 	draw_rect(Rect2(0,25,640,1),Color("#665350"))
-	draw_string(font,Vector2(14,19),"FALLEN GATE  /  COURIER BARRACKS",HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("#e4c8a3"))
+	draw_string(font,Vector2(14,19),"FALLEN GATE  /  SIGNAL GALLERY" if expedition.in_gallery else "FALLEN GATE  /  COURIER BARRACKS",HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("#e4c8a3"))
 	var advice: String = route.hint()
 	draw_string(font,Vector2(624-font.get_string_size(advice,HORIZONTAL_ALIGNMENT_LEFT,-1,13).x,18),advice,HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("#d0ae7c"))
 	draw_rect(Rect2(0,320,640,40),Color("#17181e"))
@@ -224,4 +259,4 @@ func hud() -> void:
 		draw_rect(Rect2(145,126,350,97),Color(0.10,0.10,0.14,0.96))
 		draw_rect(Rect2(145,126,350,97),Color("#977e60"),false,1)
 		draw_string(font,Vector2(163,164),"Courier’s cache recovered" if route.returned else "Borin fell at the gate",HORIZONTAL_ALIGNMENT_LEFT,-1,25,Color("#e4c8a3"))
-		draw_string(font,Vector2(165,197),"Q / START to retry or return to the forge",HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("#c9b394"))
+		draw_string(font,Vector2(165,197),"Q / START to return to Ironhold" if expedition.in_gallery else "Q / START to retry or return to the forge",HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("#c9b394"))

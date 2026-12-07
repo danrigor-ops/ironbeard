@@ -1,6 +1,6 @@
 extends RefCounted
-const KEYS := {"move_left": KEY_A,"move_right": KEY_D,"move_up": KEY_W,"move_down": KEY_S,"light":KEY_J,"heavy":KEY_K,"guard":KEY_L,"dodge":KEY_SPACE,"switch_profile":KEY_Q,"interact":KEY_E}
-const BUTTONS := {"light":JOY_BUTTON_X,"heavy":JOY_BUTTON_Y,"guard":JOY_BUTTON_LEFT_SHOULDER,"dodge":JOY_BUTTON_A,"switch_profile":JOY_BUTTON_START,"interact":JOY_BUTTON_B}
+const KEYS := {"move_left": KEY_A,"move_right": KEY_D,"move_up": KEY_W,"move_down": KEY_S,"light":KEY_J,"heavy":KEY_K,"guard":KEY_L,"dodge":KEY_SPACE,"switch_profile":KEY_Q,"interact":KEY_E,"enter_gallery":KEY_R}
+const BUTTONS := {"light":JOY_BUTTON_X,"heavy":JOY_BUTTON_Y,"guard":JOY_BUTTON_LEFT_SHOULDER,"dodge":JOY_BUTTON_A,"switch_profile":JOY_BUTTON_START,"interact":JOY_BUTTON_B,"enter_gallery":JOY_BUTTON_RIGHT_SHOULDER}
 
 static func install() -> void:
 	for action: String in KEYS:
