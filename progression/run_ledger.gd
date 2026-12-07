@@ -1,15 +1,16 @@
 extends RefCounted
 ## The material balance is derived from two permanent facts, never credited a second time.
+const Fittings = preload("res://combat/shield_fitting.gd")
 const Profile = preload("res://combat/weapon_profile.gd")
 const STOCK = preload("res://combat/vanguard.tres")
 const SIDEGRADE = preload("res://combat/gatewright.tres")
-const VERSION := 5
+const VERSION := 6
 const FLAGS := ["shortcut","sentinel","cache","returned","forged","signal","shift_log","gatekeeper","pump_bled","blacksteel"]
-const DEFAULTS := {"version":VERSION,"shortcut":false,"sentinel":false,"cache":false,"returned":false,"forged":false,"signal":false,"shift_log":false,"gatekeeper":false,"pump_bled":false,"blacksteel":false,"equipped":"vanguard"}
+const DEFAULTS := {"version":VERSION,"shortcut":false,"sentinel":false,"cache":false,"returned":false,"forged":false,"signal":false,"shift_log":false,"gatekeeper":false,"pump_bled":false,"blacksteel":false,"equipped":"vanguard","fitting":Fittings.NONE}
 
 # Added fields in each transition from the original schema. Each old payload has
 # exactly the keys available in its own version; later flags must never be accepted early.
-const ADDITIONS := {2:["signal"],3:["shift_log"],4:["gatekeeper"],5:["pump_bled","blacksteel"]}
+const ADDITIONS := {2:["signal"],3:["shift_log"],4:["gatekeeper"],5:["pump_bled","blacksteel"],6:["fitting"]}
 
 var data := DEFAULTS.duplicate()
 
@@ -23,6 +24,8 @@ static func valid(value: Variant) -> bool:
 		if typeof(value.get(key)) != TYPE_BOOL:
 			return false
 	if typeof(value.get("equipped")) != TYPE_STRING or value.equipped not in ["vanguard","gatewright"]:
+		return false
+	if typeof(value.get("fitting")) != TYPE_STRING or (value.fitting != Fittings.NONE and (not value.blacksteel or value.fitting not in Fittings.IDS)):
 		return false
 	return (not value.cache or value.sentinel) and (not value.returned or value.cache) and (not value.forged or value.returned) and (value.equipped != "gatewright" or value.forged) and (not value.signal or value.returned) and (not value.shift_log or value.signal) and (not value.gatekeeper or value.signal) and (not value.pump_bled or value.gatekeeper) and (not value.blacksteel or value.pump_bled)
 
@@ -39,7 +42,7 @@ static func normalize(value: Variant) -> Dictionary:
 		for key in ADDITIONS[version]:
 			if next.has(key):
 				return {}
-			next[key] = false
+			next[key] = DEFAULTS[key]
 	next.version = VERSION
 	if not valid(next):
 		return {}
@@ -116,4 +119,14 @@ func capture_pump(pressure_safe: bool, recovered: bool) -> bool:
 	if next == data or not valid(next):
 		return false
 	data = next
+	return true
+
+
+func blacksteel_stock() -> int:
+	return int(data.blacksteel and data.fitting == Fittings.NONE)
+
+func fit_blacksteel(id: String) -> bool:
+	if not data.blacksteel or id not in Fittings.IDS or data.fitting == id:
+		return false
+	data.fitting = id
 	return true

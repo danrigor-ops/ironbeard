@@ -4,6 +4,7 @@ const Mine = preload("res://world/mine_pumpworks.gd")
 const Court = preload("res://world/gatekeeper_court.gd")
 const Landing = preload("res://world/lift_landing.gd")
 const Gallery = preload("res://world/signal_gallery.gd")
+const Fittings = preload("res://combat/shield_fitting.gd")
 const Fighter = preload("res://combat/fighter.gd")
 const Ledger = preload("res://progression/run_ledger.gd")
 const Store = preload("res://progression/checkpoint_store.gd")
@@ -28,6 +29,9 @@ func _init(path := "user://ironbeard_checkpoint.json") -> void:
 	at_forge = ledger.data.returned
 	_enter_barracks(false)
 
+func _make_fighter() -> Fighter:
+	return Fighter.new(ledger.equipped(),ledger.data.fitting)
+
 func _enter_barracks(practice: bool) -> void:
 	drill = practice
 	in_gallery = false
@@ -36,7 +40,7 @@ func _enter_barracks(practice: bool) -> void:
 	landing_return = null
 	court_return = null
 	route = Route.new()
-	route.fighter = Fighter.new(ledger.equipped())
+	route.fighter = _make_fighter()
 	route.shortcut_open = ledger.data.shortcut
 	route.claimed = ledger.data.cache
 	if ledger.data.sentinel and not drill:
@@ -50,7 +54,7 @@ func enter_gallery() -> bool:
 	if not at_forge or not ledger.data.returned:
 		return false
 	var gallery := Gallery.new()
-	gallery.fighter = Fighter.new(ledger.equipped())
+	gallery.fighter = _make_fighter()
 	if ledger.data.signal:
 		gallery.restore_signal()
 	in_gallery = true
@@ -104,7 +108,7 @@ func _leave_court(retry := false) -> void:
 	in_landing = true
 	route.player = Landing.CREW_DOOR if court.crew else Landing.COURT_DOOR
 	if retry and court.fighter.hp <= 0:
-		route.fighter = Fighter.new(ledger.equipped())
+		route.fighter = _make_fighter()
 		gallery_return.fighter = route.fighter
 	if ledger.data.gatekeeper:
 		route.status = "The Gatekeeper is down. The lower stairs are open."
@@ -124,7 +128,7 @@ func _leave_mine(retry := false) -> void:
 	court_return = null
 	route.player = Court.STAIRS
 	if retry and mine.fighter.hp <= 0:
-		var ready := Fighter.new(ledger.equipped())
+		var ready := _make_fighter()
 		route.fighter = ready
 		# All connected rooms use the same actor, including after an environmental KO.
 		landing_return.fighter = ready
@@ -180,7 +184,7 @@ func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 			at_forge = true
 			if not dirty:
 				if ledger.data.blacksteel:
-					note = "The smith: Blacksteel? Keep that. The lower mines will want it."
+					note = "The smith: Blacksteel. I can fit it for guard work or give your roll more room." if ledger.blacksteel_stock() == 1 else "The smith can refit your blacksteel without spending more."
 				elif ledger.data.shift_log:
 					note = "The smith: Sealed at third bell? Then this wasn't an accident."
 				else:
@@ -257,4 +261,19 @@ func equip(id: String) -> bool:
 		return false
 	dirty = false
 	note = ledger.equipped().label + " equipped."
+	return true
+
+
+func fit_blacksteel(id: String) -> bool:
+	if not at_forge:
+		return false
+	var prior := ledger.snapshot()
+	if not ledger.fit_blacksteel(id):
+		return false
+	if not store.save_checkpoint(ledger.snapshot()):
+		ledger.restore(prior)
+		note = store.issue
+		return false
+	dirty = false
+	note = Fittings.label(id) + " fitted. Refit at the forge any time."
 	return true

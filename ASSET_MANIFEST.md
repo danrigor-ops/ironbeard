@@ -35,3 +35,5 @@ Borin strip: original project character artwork created with ChatGPT image gener
 
 ## Borin movement and combat upgrade
 Original character-only ChatGPT image generation used Borin’s approved reference; no other cast, UI or environment art was generated. Locomotion source SHA256: `2955a04a2d393c44c4c05be00370042af1631f595b5f9cf99ee21a8d34ab7c3a`; attack source SHA256: `ef07e185cbb5b69925a785dd3b5cd00028e071d9b6ef3c9864d058a11e1af24e`. The runtime `art/fallen/borin_motion.png` is 288×504, SHA256 `053fa80625a6f5bcc6c3df1661d4f1e0144aabc5ecd86c94c414d89ba644885e`. A checked-in script removes the chroma background/spill, finds the three facings without chopping protruding weapons, aligns every pose to the foot line and uses a shared 80-color undithered palette. East is rendered from mirrored west; the south guard was mirrored during bake to preserve its shield side. Runtime swing trails and contact sparks are authored procedurally, not imported.
+
+The blacksteel tabs reuse the documented SpriteCook armour icon. The two tints are rendered in-engine; neither creates a new externally sourced asset.

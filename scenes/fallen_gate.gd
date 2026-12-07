@@ -7,6 +7,7 @@ const Gallery = preload("res://world/signal_gallery.gd")
 const Expedition = preload("res://progression/expedition.gd")
 const Ledger = preload("res://progression/run_ledger.gd")
 const Motion = preload("res://art/borin_motion.gd")
+const Fittings = preload("res://combat/shield_fitting.gd")
 const Fighter = preload("res://combat/fighter.gd")
 const Inputs = preload("res://scenes/player_inputs.gd")
 const art := "res://art/fallen/"
@@ -20,6 +21,7 @@ const COFFER = preload(art + "chest.png")
 const OPEN_COFFER = preload(art + "chest_open.png")
 const TORCHES := [preload(art + "torch0.png"), preload(art + "torch1.png")]
 const SENTINEL = preload(art + "sentinel.png")
+const ARMOUR_ICON = preload("res://art/vendor/spritecook/armour.png")
 const BORIN = preload(art + "borin_motion.png")
 const TORCH_SPOTS := [Vector2(112,96),Vector2(271,40),Vector2(431,128),Vector2(592,96),Vector2(624,176),Vector2(160,209),Vector2(387,209)]
 
@@ -27,6 +29,8 @@ var expedition: Expedition
 var route: Route
 var save_path := "user://ironbeard_checkpoint.json"
 var forge_selected := 0
+var fitting_selected := 0
+var fitting_tab := false
 var font := ThemeDB.fallback_font
 var clock := 0
 
@@ -35,6 +39,7 @@ func _ready() -> void:
 	expedition = Expedition.new(save_path)
 	route = expedition.route
 	forge_selected = int(expedition.ledger.data.equipped == "gatewright")
+	fitting_selected = int(expedition.ledger.data.fitting == Fittings.FLEET)
 
 func _physics_process(_dt: float) -> void:
 	if Input.is_action_just_pressed("switch_profile"):
@@ -57,8 +62,19 @@ func _physics_process(_dt: float) -> void:
 	queue_redraw()
 
 func forge_input() -> void:
+	if Input.is_action_just_pressed("heavy"):
+		fitting_tab = not fitting_tab
+		return
 	if Input.is_action_just_pressed("enter_gallery") and expedition.enter_gallery():
 		route = expedition.route
+		return
+	if fitting_tab:
+		if Input.is_action_just_pressed("move_left"):
+			fitting_selected = 0
+		elif Input.is_action_just_pressed("move_right"):
+			fitting_selected = 1
+		if Input.is_action_just_pressed("interact"):
+			expedition.fit_blacksteel(Fittings.IDS[fitting_selected])
 		return
 	if Input.is_action_just_pressed("move_left"):
 		forge_selected = 0
@@ -235,15 +251,36 @@ func draw_forge() -> void:
 	draw_rect(Rect2(27,89,586,209),Color("#846759"),false,1)
 	draw_rect(Rect2(32,94,576,199),Color("#463631"),false,1)
 	draw_string(font,Vector2(36,41),"IRONHOLD  /  THE FIRST FORGE",HORIZONTAL_ALIGNMENT_LEFT,-1,24,Color("#f4d9a6"))
-	draw_string(font,Vector2(36,66),"The smith: Good iron. You want a wider swing, or a quicker axe?",HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("#ddbd96"))
-	draw_string(font,Vector2(47,116),"ROYAL FORGE IRON  %s" % expedition.ledger.iron(),HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("#deb780"))
-	draw_weapon_card(0,Vector2(48,133),Ledger.STOCK)
-	draw_weapon_card(1,Vector2(327,133),Ledger.SIDEGRADE)
+	draw_string(font,Vector2(36,66),"The smith: Brace for the blow, or roll clear?" if fitting_tab else "The smith: Good iron. You want a wider swing, or a quicker axe?",HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("#ddbd96"))
+	if fitting_tab:
+		draw_string(font,Vector2(47,116),"BLACKSTEEL STOCK  %s   /   ONE FITTING SLOT" % expedition.ledger.blacksteel_stock(),HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("#deb780"))
+		draw_fitting_card(0,Vector2(48,133))
+		draw_fitting_card(1,Vector2(327,133))
+	else:
+		draw_string(font,Vector2(47,116),"ROYAL FORGE IRON  %s" % expedition.ledger.iron(),HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("#deb780"))
+		draw_weapon_card(0,Vector2(48,133),Ledger.STOCK)
+		draw_weapon_card(1,Vector2(327,133),Ledger.SIDEGRADE)
 	var line := expedition.note
 	if line.is_empty():
-		line = "The workbench keeps your equipped weapon at each checkpoint."
-	draw_string(font,Vector2(47,280),line,HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("#ddbd96"))
-	draw_string(font,Vector2(36,329),"A / D: select     E / B: forge / equip     Q / START: drill     R / RB: Signal Gallery",HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("#ccaf90"))
+		line = "One piece makes either fitting. Refits are free." if fitting_tab else "The workbench keeps your equipped weapon at each checkpoint."
+	if fitting_tab and not expedition.ledger.data.blacksteel and not expedition.dirty:
+		line = "Recover blacksteel from the Hollow Mines Pumpworks to begin."
+	draw_string(font,Vector2(47,280),line,HORIZONTAL_ALIGNMENT_LEFT,547,14,Color("#ddbd96"))
+	draw_string(font,Vector2(36,322),"K / Y: %s     A / D: select     E / B: forge / fit / equip" % ("axes" if fitting_tab else "blacksteel"),HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("#ccaf90"))
+	draw_string(font,Vector2(36,342),"Q / START: sparring drill     R / RB: Signal Gallery",HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("#ccaf90"))
+
+func draw_fitting_card(index: int, at: Vector2) -> void:
+	var id: String = Fittings.IDS[index]
+	var saved: String = expedition.ledger.data.fitting
+	var selected := fitting_selected == index
+	draw_rect(Rect2(at,Vector2(263,119)),Color("#423038") if selected else Color("#2a242e"))
+	draw_rect(Rect2(at,Vector2(263,119)),Color("#e2ad71") if selected else Color("#665254"),false,1)
+	draw_texture(ARMOUR_ICON,at+Vector2(222,11),Color("#d0b28b") if index == 0 else Color("#98bbb6"))
+	draw_string(font,at+Vector2(12,25),Fittings.label(id),HORIZONTAL_ALIGNMENT_LEFT,-1,18,Color("#f4d9a6"))
+	var perk := "Perfect block restores 12 stamina" if index == 0 else "Dodge: 18 stamina (was 24)"
+	draw_string(font,at+Vector2(12,53),perk,HORIZONTAL_ALIGNMENT_LEFT,239,14,Color("#ddbd96"))
+	var choice := "FITTED" if id == saved else ("REFIT FREE" if saved != Fittings.NONE else ("FIT: 1 BLACKSTEEL" if expedition.ledger.data.blacksteel else "SALVAGE NEEDED"))
+	draw_string(font,at+Vector2(12,99),choice,HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("#edbf81") if id == saved else Color("#b99c90"))
 
 func draw_weapon_card(index: int, at: Vector2, profile: Ledger.Profile) -> void:
 	var active: bool = expedition.ledger.equipped() == profile

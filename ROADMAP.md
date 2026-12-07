@@ -7,4 +7,4 @@
 - [ ] Endgame and polish: expeditions, hunts, rematches, difficulty, NG+, UI/controller, environment animation, soundtrack, accessibility.
 - [ ] QA and release: complete runs, all classes, economy and saves, measure campaign time, Windows and web exports, release package, documentation and approval for playable public release.
 
-Next: give the Pumpworks salvage a tangible forge use and build the mine rescue route. Gatekeeper presentation, character animation and first-time playtesting still need work.
+Next: build the mine rescue route and test both blacksteel fittings against meaningful dodge and perfect-block options. Gatekeeper presentation, character animation and first-time playtesting still need work.

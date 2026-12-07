@@ -20,4 +20,6 @@
 - **Tested:** 201 automated assertions across eight suites, including a continuous assisted Gatekeeper clear and old-save migration. Reviewed three native 640×360 frames.
 - **Hollow Mines Pumpworks:** The Gate Court stair now leads to a playable mine room. Time the amber-warning steam corridor or take a safe catwalk. The pump relief shuts down vents and opens the lower sluice; the recovery chest holds one piece of blacksteel salvage. Checkpoint v5 migrates older saves and separately persists the relief valve and chest.
 - **Tested:** All nine headless suites passed (224 assertions; 23 new), and three actual 640×360 fixture frames were reviewed. This is one mine room, not a finished chapter.
-- **Next:** Give blacksteel a meaningful forge choice and connect the first rescue route beyond the pumpworks. Gatekeeper sprite polish and distinct Borin combat poses remain open.
+- **Blacksteel fittings:** At the forge, K / Y opens the blacksteel tab. Oath Brace returns 12 stamina on a perfect block; Fleet Hinge reduces dodge cost from 24 to 18. One salvage fills one shield slot; swapping at the forge is free. Checkpoint v6 preserves both fitting and weapon, and refits roll back if the write fails.
+- **Tested:** 243 automated checks across ten suites, including 19 new fitting assertions. Reviewed three native 640×360 forge frames.
+- **Next:** Connect the first mine rescue route beyond the Pumpworks with encounter spacing that gives the two fittings reasons to exist. Gatekeeper sprite polish and distinct Borin combat poses remain open.

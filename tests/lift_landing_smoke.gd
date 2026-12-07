@@ -16,6 +16,7 @@ func run() -> void:
 	version_two.erase("gatekeeper")
 	version_two.erase("pump_bled")
 	version_two.erase("blacksteel")
+	version_two.erase("fitting")
 	version_two.version = 2.0
 	version_two.sentinel = true
 	version_two.cache = true

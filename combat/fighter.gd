@@ -1,4 +1,5 @@
 extends RefCounted
+const Fittings = preload("res://combat/shield_fitting.gd")
 const Profile = preload("res://combat/weapon_profile.gd")
 enum Phase { IDLE, WINDUP, ACTIVE, RECOVERY, GUARD, DODGE }
 const MAX_STAMINA := 100
@@ -7,6 +8,7 @@ const DODGE_TICKS := 18
 const DODGE_COST := 24
 
 var profile: Profile
+var fitting := Fittings.NONE
 var phase := Phase.IDLE
 var tick := 0
 var stamina := MAX_STAMINA
@@ -20,8 +22,13 @@ var buffered := -1
 var regen_clock := 0
 var dodge_age := 0
 
-func _init(weapon: Profile) -> void:
+func _init(weapon: Profile, fitting_id := Fittings.NONE) -> void:
 	profile = weapon
+	if fitting_id in Fittings.IDS:
+		fitting = fitting_id
+
+func dodge_cost() -> int:
+	return DODGE_COST-Fittings.FLEET_DODGE_DISCOUNT if fitting == Fittings.FLEET else DODGE_COST
 
 func aim(direction: Vector2) -> void:
 	if phase == Phase.IDLE and direction.length_squared() > 0.0:
@@ -51,13 +58,13 @@ func guard(held: bool) -> void:
 		phase = Phase.IDLE
 
 func dodge(direction: Vector2) -> bool:
-	if phase not in [Phase.IDLE, Phase.GUARD] or stamina < DODGE_COST or hp <= 0:
+	if phase not in [Phase.IDLE, Phase.GUARD] or stamina < dodge_cost() or hp <= 0:
 		return false
 	if direction.length_squared() > 0.0:
 		facing = direction.normalized()
 	phase = Phase.DODGE
 	dodge_age = 0
-	stamina -= DODGE_COST
+	stamina -= dodge_cost()
 	return true
 
 func move_scale() -> float:
@@ -110,6 +117,8 @@ func take_damage(amount: int, source: Vector2) -> String:
 		return "evaded"
 	if phase == Phase.GUARD and source.normalized().dot(facing) >= 0.35:
 		if guard_age < PARRY_TICKS:
+			if fitting == Fittings.BRACE:
+				stamina = mini(stamina+Fittings.BRACE_REFUND,MAX_STAMINA)
 			return "perfect"
 		var cost := maxi(4, ceili(amount * 0.5))
 		if stamina >= cost:
