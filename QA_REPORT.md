@@ -75,3 +75,8 @@ All seven Godot 4.7.2 headless suites passed: 176 assertions total. No first-tim
 ## Flooded Boulevard
 
 23 focused checks verify v13 migration, a real two-way room transition, the correct crossing collision in both modes, surge timing and shove, bracing, an undamaged assisted stock-fighter pressure crossing, the drained approach without a prior bridge, durable bridge and optional names on cold re-entry, and safe return. All eighteen Godot 4.7.2 headless suites passed (407 assertions). Three native Linux software-GL fixtures cover the surge, refuge and return bridge. No human balance test, campaign duration or public playable release was verified.
+
+
+## Drowned King at the Empty Memorial
+
+18 focused assertions cover v14 migration, physical entry, two attack types, flood commitment and both shelter options, the shield/flood distinction, KO rollback to the correct room, an undamaged assisted stock-axe clear without the refuge notes, and safe cold restoration of the open stair. All nineteen Godot 4.7.2 headless suites passed (425 assertions). Three native Linux software-GL fixtures show the memorial, tide warning and crest. The king uses a verified CC0 32 px sprite at 4× until the final boss visual pass. Emberforge, first-time balance, human duration and production builds remain unverified.

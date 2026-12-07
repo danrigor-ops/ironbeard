@@ -4,13 +4,13 @@ const Fittings = preload("res://combat/shield_fitting.gd")
 const Profile = preload("res://combat/weapon_profile.gd")
 const STOCK = preload("res://combat/vanguard.tres")
 const SIDEGRADE = preload("res://combat/gatewright.tres")
-const VERSION := 14
-const FLAGS := ["shortcut","sentinel","cache","returned","forged","signal","shift_log","gatekeeper","pump_bled","blacksteel","crew_rescued","crew_isolated","canal_bridge","devourer","blackstone_watch","blackstone_record","granary_scale","granary_marks","hollow_knight","evacuation_register","boulevard_bridge","refuge_names"]
-const DEFAULTS := {"version":VERSION,"shortcut":false,"sentinel":false,"cache":false,"returned":false,"forged":false,"signal":false,"shift_log":false,"gatekeeper":false,"pump_bled":false,"blacksteel":false,"equipped":"vanguard","fitting":Fittings.NONE,"crew_rescued":false,"crew_isolated":false,"canal_bridge":false,"devourer":false,"blackstone_watch":false,"blackstone_record":false,"granary_scale":false,"granary_marks":false,"hollow_knight":false,"sluice_mode":"pressure","evacuation_register":false,"boulevard_bridge":false,"refuge_names":false}
+const VERSION := 15
+const FLAGS := ["shortcut","sentinel","cache","returned","forged","signal","shift_log","gatekeeper","pump_bled","blacksteel","crew_rescued","crew_isolated","canal_bridge","devourer","blackstone_watch","blackstone_record","granary_scale","granary_marks","hollow_knight","evacuation_register","boulevard_bridge","refuge_names","drowned_king"]
+const DEFAULTS := {"version":VERSION,"shortcut":false,"sentinel":false,"cache":false,"returned":false,"forged":false,"signal":false,"shift_log":false,"gatekeeper":false,"pump_bled":false,"blacksteel":false,"equipped":"vanguard","fitting":Fittings.NONE,"crew_rescued":false,"crew_isolated":false,"canal_bridge":false,"devourer":false,"blackstone_watch":false,"blackstone_record":false,"granary_scale":false,"granary_marks":false,"hollow_knight":false,"sluice_mode":"pressure","evacuation_register":false,"boulevard_bridge":false,"refuge_names":false,"drowned_king":false}
 
 # Added fields in each transition from the original schema. Each old payload has
 # exactly the keys available in its own version; later flags must never be accepted early.
-const ADDITIONS := {2:["signal"],3:["shift_log"],4:["gatekeeper"],5:["pump_bled","blacksteel"],6:["fitting"],7:["crew_rescued","crew_isolated"],8:["canal_bridge"],9:["devourer"],10:["blackstone_watch","blackstone_record"],11:["granary_scale","granary_marks"],12:["hollow_knight"],13:["sluice_mode","evacuation_register"],14:["boulevard_bridge","refuge_names"]}
+const ADDITIONS := {2:["signal"],3:["shift_log"],4:["gatekeeper"],5:["pump_bled","blacksteel"],6:["fitting"],7:["crew_rescued","crew_isolated"],8:["canal_bridge"],9:["devourer"],10:["blackstone_watch","blackstone_record"],11:["granary_scale","granary_marks"],12:["hollow_knight"],13:["sluice_mode","evacuation_register"],14:["boulevard_bridge","refuge_names"],15:["drowned_king"]}
 
 var data := DEFAULTS.duplicate()
 
@@ -29,7 +29,7 @@ static func valid(value: Variant) -> bool:
 		return false
 	if typeof(value.get("sluice_mode")) != TYPE_STRING or value.sluice_mode not in ["pressure","drained"]:
 		return false
-	if (value.sluice_mode == "drained" or value.evacuation_register or value.boulevard_bridge or value.refuge_names) and not value.hollow_knight:
+	if (value.sluice_mode == "drained" or value.evacuation_register or value.boulevard_bridge or value.refuge_names or value.drowned_king) and not value.hollow_knight:
 		return false
 	return (not value.cache or value.sentinel) and (not value.returned or value.cache) and (not value.forged or value.returned) and (value.equipped != "gatewright" or value.forged) and (not value.signal or value.returned) and (not value.shift_log or value.signal) and (not value.gatekeeper or value.signal) and (not value.pump_bled or value.gatekeeper) and (not value.blacksteel or value.pump_bled) and (not value.crew_rescued or value.pump_bled) and (not value.crew_isolated or value.crew_rescued) and (not value.canal_bridge or value.crew_rescued) and (not value.devourer or value.crew_rescued) and (not value.blackstone_watch or value.devourer) and (not value.blackstone_record or value.blackstone_watch) and (not value.granary_scale or value.blackstone_record) and (not value.granary_marks or value.blackstone_record) and (not value.hollow_knight or value.granary_scale)
 
@@ -202,4 +202,11 @@ func capture_boulevard(bridge: bool, names: bool) -> bool:
 	if next == data or not valid(next):
 		return false
 	data = next
+	return true
+
+
+func capture_drowned_king() -> bool:
+	if not data.hollow_knight or data.drowned_king:
+		return false
+	data.drowned_king = true
 	return true

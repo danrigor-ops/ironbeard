@@ -7,4 +7,4 @@
 - [ ] Endgame and polish: expeditions, hunts, rematches, difficulty, NG+, UI/controller, environment animation, soundtrack, accessibility.
 - [ ] QA and release: complete runs, all classes, economy and saves, measure campaign time, Windows and web exports, release package, documentation and approval for playable public release.
 
-Next: open the sealed memorial stair, using the refuge names as an optional consequence at the Drowned King. Final boss and character sprites, game audio and first-time playtesting still need work.
+Next: connect the Emberforge and a live furnace control that pays off in a gear choice. Final boss and character sprites, game audio and first-time playtesting still need work.

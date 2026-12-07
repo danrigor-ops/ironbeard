@@ -26,6 +26,7 @@ const CURRENT := Rect2(224,64,192,32)
 var mode := Sluice.PRESSURE
 var tide_tick := 0
 var refuge_read := false
+var memorial_requested := false
 
 func _init() -> void:
 	player = ENTRY
@@ -44,7 +45,7 @@ func tile(c: Vector2i) -> String:
 	if c.y < 0 or c.y >= MAP.size() or c.x < 0 or c.x >= MAP[c.y].length():
 		return "#"
 	var t: String = MAP[c.y][c.x]
-	if t in ["~","X"] or (t == "C" and mode == Sluice.DRAINED) or (t in ["B","P"] and mode == Sluice.PRESSURE):
+	if t == "~" or (t == "C" and mode == Sluice.DRAINED) or (t in ["B","P"] and mode == Sluice.PRESSURE):
 		return "#"
 	return t
 
@@ -73,7 +74,7 @@ func hint() -> String:
 	if mode == Sluice.DRAINED and player.distance_to(REFUGE) < 29.0:
 		return "E / B: Read the refuge wall"
 	if player.distance_to(OUTLET) < 35.0:
-		return "E / B: Inspect the memorial stair"
+		return "E / B: Enter the memorial stair"
 	if mode == Sluice.PRESSURE and player.y < 106 and player.x > 187 and player.x < 450:
 		return "SURGE  /  Guard to brace" if surging() or warning() else "Slack water  /  Cross now"
 	return ""
@@ -90,4 +91,4 @@ func interact() -> void:
 		refuge_read = true
 		status = "Someone scratched 41 names here. Not one appears on the royal memorial."
 	elif player.distance_to(OUTLET) < 35.0:
-		status = "The memorial stair is sealed from the other side."
+		memorial_requested = true

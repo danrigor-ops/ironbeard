@@ -20,7 +20,7 @@ func _initialize() -> void:
 	f.store_string(JSON.stringify(version))
 	f.close()
 	var ex := Expedition.new(path)
-	check(ex.ledger.data.version == 14 and not ex.ledger.data.boulevard_bridge and not ex.ledger.data.refuge_names,"v13 migration leaves the bridge and names undiscovered")
+	check(ex.ledger.data.version == Ledger.VERSION and not ex.ledger.data.boulevard_bridge and not ex.ledger.data.refuge_names,"v13 migration leaves the bridge and names undiscovered")
 	var street := enter_boulevard(ex)
 	if street == null:
 		printerr("FAIL: no Boulevard from opened upper deck")
@@ -65,7 +65,7 @@ func _initialize() -> void:
 	var alternate := Boulevard.new()
 	alternate.configure(Sluice.DRAINED,false,false)
 	check(walk_to(alternate,SOUTH_SPAN) and walk_to(alternate,Boulevard.OUTLET-Vector2(32,0)),"new drained approach can reach the memorial without a prior bridge or gear")
-	check(not alternate.surging() and not alternate.walkable(Boulevard.OUTLET),"drained route has no current and stops at the sealed stair")
+	check(not alternate.surging() and alternate.walkable(Boulevard.OUTLET),"drained route has no current and reaches the memorial stair")
 	var cold := Expedition.new(path)
 	street = enter_boulevard(cold)
 	check(street.mode == Sluice.DRAINED and street.refuge_read and street.shortcut_open and street.tide_tick == 0,"cold return restores only safe persistent facts")

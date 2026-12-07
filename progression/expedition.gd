@@ -1,5 +1,6 @@
 extends RefCounted
 const Route = preload("res://world/fallen_route.gd")
+const Memorial = preload("res://world/sunken_memorial.gd")
 const Boulevard = preload("res://world/sunken_boulevard.gd")
 const Sluice = preload("res://world/sunken_sluice.gd")
 const Hall = preload("res://world/blackstone_oath_hall.gd")
@@ -35,6 +36,7 @@ var bastion_return: Bastion
 var granary_return: Granary
 var hall_return: Hall
 var sluice_return: Sluice
+var boulevard_return: Boulevard
 var note := ""
 var dirty := false
 
@@ -63,6 +65,7 @@ func _enter_barracks(practice: bool) -> void:
 	granary_return = null
 	hall_return = null
 	sluice_return = null
+	boulevard_return = null
 	route = Route.new()
 	route.fighter = _make_fighter()
 	route.shortcut_open = ledger.data.shortcut
@@ -94,6 +97,7 @@ func enter_gallery() -> bool:
 	granary_return = null
 	hall_return = null
 	sluice_return = null
+	boulevard_return = null
 	drill = false
 	at_forge = false
 	route = gallery
@@ -329,15 +333,45 @@ func _leave_boulevard() -> void:
 	elif ledger.data.boulevard_bridge:
 		route.status = "The boulevard return bridge is down."
 
+func _enter_memorial(boulevard: Boulevard) -> void:
+	boulevard.memorial_requested = false
+	boulevard_return = boulevard
+	var memorial := Memorial.new()
+	memorial.fighter = boulevard.fighter
+	memorial.has_names = ledger.data.refuge_names
+	if ledger.data.drowned_king:
+		memorial.restore_victory()
+	route = memorial
+
+func _leave_memorial(retry := false) -> void:
+	var memorial := route as Memorial
+	route = boulevard_return
+	boulevard_return = null
+	route.player = Boulevard.OUTLET
+	if retry and memorial.fighter.hp <= 0:
+		var ready := _make_fighter()
+		for room: Route in [route,sluice_return,hall_return,granary_return,bastion_return,den_return,canal_return,cable_return,mine_return,court_return,landing_return,gallery_return]:
+			room.fighter = ready
+
 func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 	if at_forge:
 		return
 	route.step(heading,action,guard)
+	if route is Memorial:
+		if route.foe_state == Route.Sentry.DEAD and ledger.capture_drowned_king():
+			dirty = true
+			save_pending()
+		if route.returned:
+			_leave_memorial()
+		return
 	if route is Boulevard:
 		var boulevard := route as Boulevard
 		if ledger.capture_boulevard(boulevard.shortcut_open,boulevard.refuge_read):
 			dirty = true
 			save_pending()
+		if boulevard.memorial_requested and ledger.data.hollow_knight:
+			_enter_memorial(boulevard)
+			return
 		if route.returned:
 			_leave_boulevard()
 		return
@@ -503,6 +537,9 @@ func reset_or_drill() -> void:
 		if not dirty:
 			note = ""
 		_enter_barracks(true)
+	elif route is Memorial:
+		save_pending()
+		_leave_memorial(true)
 	elif route is Boulevard:
 		save_pending()
 		_leave_boulevard()
