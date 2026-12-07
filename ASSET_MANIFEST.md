@@ -12,3 +12,23 @@ Do not copy an asset merely because a thumbnail is public. Record creator, sourc
 
 ## Imported file
 - `art/vendor/spritecook/armour.png` — SpriteCook, [pinned source](https://github.com/SpriteCook/spritecook-free-game-assets/blob/cd0db67d6f849c8d84e406a436aac76b733a7dba/examples/inventory-icons/armour.png), CC0 1.0. Upstream legal text at `art/vendor/spritecook/LICENSE.txt`. SHA256 `e186914dae29ecc6626b6732f3ebd6f63f9fe551eded2d97777a260649a6c1ed`. Unmodified 21×19 PNG centered in a 32 px lab cell with no artwork resampling. This checks the import path, not approval of a complete UI or equipment set.
+
+## Fallen Gate small-scale evaluation set
+
+[Dun­geon Crawl Stone Soup tile artists; uploaded by Chris Hamons](https://opengameart.org/content/dungeon-crawl-32x32-tiles). The exact linked full archive includes the [CC0 1.0 license](https://creativecommons.org/publicdomain/zero/1.0/) copied into `art/fallen/LICENSE_CRAWL.txt`. The entries below are unmodified copies; the scene tints some layers and displays the 32 px sentinel at integer 2× during art evaluation. Do not assume that licensing of other versions or packs is identical.
+
+| Local file in `art/fallen/` | Archive member inside root folder | SHA256 |
+| --- | --- | --- |
+| `floor.png` | `dungeon/floor/crypt_domino_1b.png` | `9972709b90719e02036fe796c489c29b4d1c9fbd8cda2e72a2afd7beea5ee6b4` |
+| `floor_plain.png` | `dungeon/floor/crypt_10.png` | `bf76781a0faab42b7003e0789436fe0621ae0ac34e0ca144f423c8297ed459d4` |
+| `wall.png` | `dungeon/wall/stone_brick_1.png` | `b961824fe656bcf6362aea25e485cef33343e3e31fbdf5b4675717210a9ba8a0` |
+| `gate.png` | `dungeon/doors/gate_closed_middle.png` | `f652820ee20df9ecd5fbb4544950670f8960842a36ab190549bf2d9a7e9ed86d` |
+| `chest.png` | `dungeon/chest_2_closed.png` | `c5b2e643ae7b74cc518afbd16ca5b937e7239b8d72179737f9e6f644681a04f9` |
+| `chest_open.png` | `dungeon/chest_2_open.png` | `a8d83466f11ea2b5c9b805bcdc31a30419ed7a8d806deb12d03ea5150d87633a` |
+| `sentinel.png` | `monster/nonliving/iron_golem.png` | `6527899baff552ae87ff2fd5c504e676455c05415ad85dd9e5722c7aa2409ee8` |
+| `torch0.png` | `dungeon/wall/torches/torch_0.png` | `4a84f6fa2fb5cc26d585128ffd9745d02d657e687f73614b19d1ea32a398d7c8` |
+| `torch1.png` | `dungeon/wall/torches/torch_1.png` | `d61e6f49f19e885dc7483fe319255d229c711ae49bc061a58d5fe73eaceb7303` |
+| `exit.png` | `dungeon/gateways/return.png` | `ae0dffd87e8db1bc20dc8f24fa7de9bd9b245faedf15fa401c56abb1ad5cca6b` |
+| `grate.png` | `dungeon/floor/cage_0.png` | `09f9974ad9612868e409a5fe83e486accb6f639563ec23b4e4d2e2fb3d8154a3` |
+
+Borin strip: original project character artwork created with ChatGPT image generation using the established Borin design, no external SpriteCook generation credits. The source 2×2 PNG has SHA256 `53078fac640ee623a4b8198be5a45af591df51ed5f8fe8b644096d920fad4ab0`. `tools/bake_borin.py` keys the temporary background, nearest-samples and aligns feet, then mirrors west to derive east. Runtime 360×72 strip contains south, west, north, south wind-up, east.

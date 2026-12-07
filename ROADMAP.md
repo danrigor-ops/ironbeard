@@ -7,4 +7,4 @@
 - [ ] Endgame and polish: expeditions, hunts, rematches, difficulty, NG+, UI/controller, environment animation, soundtrack, accessibility.
 - [ ] QA and release: complete runs, all classes, economy and saves, measure campaign time, Windows and web exports, release package, documentation and approval for playable public release.
 
-Next: prove pixels and readability in a real Fallen Gate room. Build a 32 px layered stone tileset workflow and a first playable warrior in production scale. Replace the diagnostic range marker with matching hit reactions; author a shield-sentinel enemy pattern and one treasure/return loop before scaling scope.
+Next: make the first recovered forge iron useful outside the room. Add a versioned checkpoint, a persistent fixed drop and an equippable weapon sidegrade, without grind. Expand Borin’s stances into directional animation pipeline before filling the region. The first authored room and shield sentinel are already playable internally.

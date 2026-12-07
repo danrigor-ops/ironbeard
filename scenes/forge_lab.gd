@@ -3,8 +3,7 @@ extends Node2D
 const ARMOUR_ICON = preload("res://art/vendor/spritecook/armour.png")
 const Fighter = preload("res://combat/fighter.gd")
 const WEAPONS := [preload("res://combat/vanguard.tres"), preload("res://combat/berserker.tres"), preload("res://combat/guardian.tres")]
-const KEYS := {"move_left": KEY_A,"move_right": KEY_D,"move_up": KEY_W,"move_down": KEY_S,"light":KEY_J,"heavy":KEY_K,"guard":KEY_L,"dodge":KEY_SPACE,"switch_profile":KEY_Q}
-const BUTTONS := {"light":JOY_BUTTON_X,"heavy":JOY_BUTTON_Y,"guard":JOY_BUTTON_LEFT_SHOULDER,"dodge":JOY_BUTTON_A,"switch_profile":JOY_BUTTON_START}
+const Inputs = preload("res://scenes/player_inputs.gd")
 
 var fighter := Fighter.new(WEAPONS[0])
 var selected := 0
@@ -16,22 +15,7 @@ var status := "Move into reach. A sparring arm strikes when you stand near."
 var font := ThemeDB.fallback_font
 
 func _ready() -> void:
-	for action: String in KEYS:
-		InputMap.add_action(action)
-		var key := InputEventKey.new()
-		key.physical_keycode = KEYS[action]
-		InputMap.action_add_event(action,key)
-	for action: String in BUTTONS:
-		var event := InputEventJoypadButton.new()
-		event.button_index = BUTTONS[action]
-		InputMap.action_add_event(action,event)
-	var axis := [JOY_AXIS_LEFT_X,JOY_AXIS_LEFT_X,JOY_AXIS_LEFT_Y,JOY_AXIS_LEFT_Y]
-	var dirs := ["move_left","move_right","move_up","move_down"]
-	for i in range(4):
-		var motion := InputEventJoypadMotion.new()
-		motion.axis = axis[i]
-		motion.axis_value = -1.0 if i % 2 == 0 else 1.0
-		InputMap.action_add_event(dirs[i],motion)
+	Inputs.install()
 
 func _physics_process(dt: float) -> void:
 	if Input.is_action_just_pressed("switch_profile"):

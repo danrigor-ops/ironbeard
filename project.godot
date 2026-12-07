@@ -2,7 +2,7 @@ config_version=5
 
 [application]
 config/name="IRONBEARD: Kingdom Beneath"
-run/main_scene="res://scenes/forge_lab.tscn"
+run/main_scene="res://scenes/fallen_gate.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
 
 [display]
