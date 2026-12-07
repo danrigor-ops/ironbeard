@@ -39,6 +39,7 @@ func run() -> void:
 	v5.erase("crew_rescued")
 	v5.erase("crew_isolated")
 	v5.erase("canal_bridge")
+	v5.erase("devourer")
 	v5.version = 5
 	write(v5)
 	var ex := Expedition.new(path)

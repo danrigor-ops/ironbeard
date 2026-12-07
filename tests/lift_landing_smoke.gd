@@ -20,6 +20,7 @@ func run() -> void:
 	version_two.erase("crew_rescued")
 	version_two.erase("crew_isolated")
 	version_two.erase("canal_bridge")
+	version_two.erase("devourer")
 	version_two.version = 2.0
 	version_two.sentinel = true
 	version_two.cache = true

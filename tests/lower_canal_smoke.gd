@@ -28,6 +28,7 @@ func _initialize() -> void:
 	check(not shut.canal_requested and shut.status.contains("crew"),"access actually depends on crew rescue")
 	var v7 := Ledger.DEFAULTS.duplicate()
 	v7.erase("canal_bridge")
+	v7.erase("devourer")
 	v7.version = 7
 	for key in ["sentinel","cache","returned","signal","shift_log","gatekeeper","pump_bled","crew_rescued","crew_isolated"]:
 		v7[key] = true
@@ -50,7 +51,7 @@ func _initialize() -> void:
 	check(canal.travel == Canal.Travel.AT_DOCK and canal.player == Canal.EAST and canal.walkable(canal.player),"arrive and resume on a safe shore")
 	check(walk_to(canal,Canal.SOUNDING),"soundings are reachable from the far bank")
 	ex.field_tick(Vector2.ZERO,"interact",false)
-	check(canal.seen_sounding and canal.status.contains("upstream"),"sounding rail gives next encounter clue")
+	check(canal.seen_sounding and canal.status.contains("feeding plate"),"sounding rail gives next encounter clue")
 	check(walk_to(canal,Canal.RETURN_CRANK),"reach the return bridge crank from east")
 	ex.field_tick(Vector2.ZERO,"interact",false)
 	check(ex.ledger.data.canal_bridge and canal.walkable(Vector2(304,240)),"pulling crank physically opens and saves the walkable span")

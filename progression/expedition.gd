@@ -1,5 +1,6 @@
 extends RefCounted
 const Route = preload("res://world/fallen_route.gd")
+const Den = preload("res://world/mine_devourer_den.gd")
 const Canal = preload("res://world/mine_lower_canal.gd")
 const Cable = preload("res://world/mine_cable_gallery.gd")
 const Mine = preload("res://world/mine_pumpworks.gd")
@@ -23,6 +24,7 @@ var landing_return: Landing
 var court_return: Court
 var mine_return: Mine
 var cable_return: Cable
+var canal_return: Canal
 var note := ""
 var dirty := false
 
@@ -45,6 +47,7 @@ func _enter_barracks(practice: bool) -> void:
 	court_return = null
 	mine_return = null
 	cable_return = null
+	canal_return = null
 	route = Route.new()
 	route.fighter = _make_fighter()
 	route.shortcut_open = ledger.data.shortcut
@@ -70,6 +73,7 @@ func enter_gallery() -> bool:
 	court_return = null
 	mine_return = null
 	cable_return = null
+	canal_return = null
 	drill = false
 	at_forge = false
 	route = gallery
@@ -186,14 +190,47 @@ func _leave_canal() -> void:
 	if ledger.data.canal_bridge:
 		route.status = "The lower return bridge is down."
 
+func _enter_den(canal: Canal) -> void:
+	canal.den_requested = false
+	canal_return = canal
+	var den := Den.new()
+	den.clue = canal.seen_sounding
+	den.fighter = canal.fighter
+	if ledger.data.devourer:
+		den.restore_victory()
+	route = den
+
+func _leave_den(retry := false) -> void:
+	var den := route as Den
+	route = canal_return
+	canal_return = null
+	route.player = Canal.DEN_DOOR
+	if retry and den.fighter.hp <= 0:
+		var ready := _make_fighter()
+		for room: Route in [route,cable_return,mine_return,court_return,landing_return,gallery_return]:
+			room.fighter = ready
+	if ledger.data.devourer:
+		route.status = "The east road is open. Blackstone lies beyond the mine."
+
 func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 	if at_forge:
 		return
 	route.step(heading,action,guard)
+	if route is Den:
+		if route.foe_state == Route.Sentry.DEAD and ledger.capture_devourer():
+			dirty = true
+			save_pending()
+		if route.returned:
+			_leave_den()
+		return
 	if route is Canal:
 		if route.shortcut_open and ledger.capture_canal_bridge():
 			dirty = true
 			save_pending()
+		var canal := route as Canal
+		if canal.den_requested and ledger.data.crew_rescued:
+			_enter_den(canal)
+			return
 		if route.returned:
 			_leave_canal()
 		return
@@ -286,6 +323,9 @@ func reset_or_drill() -> void:
 		if not dirty:
 			note = ""
 		_enter_barracks(true)
+	elif route is Den:
+		save_pending()
+		_leave_den(true)
 	elif route is Canal:
 		save_pending()
 		_leave_canal()

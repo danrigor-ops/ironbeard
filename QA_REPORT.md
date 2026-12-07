@@ -49,3 +49,7 @@ All seven Godot 4.7.2 headless suites passed: 176 assertions total. No first-tim
 ## Hollow Mines Lower Canal
 
 20 focused checks cover authentic crew gating, v7 save migration, both rescue-method callbacks with equal ferry access, true moving-platform carriage, move/interact spam over water, dock arrival and independent ferry calls, far-bank clue, shortcut collision, return and reload. All twelve Godot 4.7.2 headless suites passed (282 assertions). Reviewed three native 640×360 fixture frames showing docked ferry, crossing and the extended return bridge. This is a traversal checkpoint; no Devourer encounter or release build was tested.
+
+## Hollow Mines Devourer Den
+
+23 focused checks cover the optional lure and its finite use, actual burst damage and exposure, linked room transitions, death/retry, both patterns during an uninterrupted stock-axe clear without bait, walkable victory gate, replay protection and save migration. All thirteen Godot 4.7.2 headless suites passed (305 assertions). Reviewed three 640×360 graphical fixtures for ground warning, emergence and the open road. Devourer uses a documented 32 px CC0 sprite at 4× for now; no final boss animation, player timing or Castle Blackstone gameplay is verified.

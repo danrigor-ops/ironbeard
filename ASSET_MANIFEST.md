@@ -27,6 +27,7 @@ Do not copy an asset merely because a thumbnail is public. Record creator, sourc
 | `chest_open.png` | `dungeon/chest_2_open.png` | `a8d83466f11ea2b5c9b805bcdc31a30419ed7a8d806deb12d03ea5150d87633a` |
 | `sentinel.png` | `monster/nonliving/iron_golem.png` | `6527899baff552ae87ff2fd5c504e676455c05415ad85dd9e5722c7aa2409ee8` |
 | `hauler.png` | `monster/nonliving/guardian_golem.png` | `6ed5c241b2515c92c945a41a95d0d114b39eeff009bda09817f7556cd61e1f51` |
+| `devourer.png` | `monster/animals/spiny_worm.png` | `6575961f0e23c506162b2a1a4ee6f4f6311e2744ce60d1b693336f8ec8ee27d1` |
 | `torch0.png` | `dungeon/wall/torches/torch_0.png` | `4a84f6fa2fb5cc26d585128ffd9745d02d657e687f73614b19d1ea32a398d7c8` |
 | `torch1.png` | `dungeon/wall/torches/torch_1.png` | `d61e6f49f19e885dc7483fe319255d229c711ae49bc061a58d5fe73eaceb7303` |
 | `exit.png` | `dungeon/gateways/return.png` | `ae0dffd87e8db1bc20dc8f24fa7de9bd9b245faedf15fa401c56abb1ad5cca6b` |

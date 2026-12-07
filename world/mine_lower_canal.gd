@@ -3,15 +3,16 @@ extends "res://world/fallen_route.gd"
 const MAP := [
 	"####################",
 	"#......~~~~~.......#",
-	"#..##..~~~~~..##...#",
+	"#..##..~~~~~..##..E#",
 	"#......~~~~~.....C.#",
 	"#.....J~~~~~J......#",
-	"#..##..~~~~~..##...#",
+	"#..##..~~~~~..##..E#",
 	"#......~~~~~.......#",
 	"#......DDDDD.....L.#",
 	"#.E....~~~~~.......#",
 	"####################",
 ]
+const DEN_DOOR := Vector2(592,80)
 const ENTRY := Vector2(80,272)
 const WEST := Vector2(208,144)
 const EAST := Vector2(400,144)
@@ -24,6 +25,7 @@ var ferry := WEST
 var destination := WEST
 var travel := Travel.AT_DOCK
 var seen_sounding := false
+var den_requested := false
 var preserved_hauler := false
 
 func _init() -> void:
@@ -80,6 +82,8 @@ func hint() -> String:
 		return "E / B: Back to Cable Gallery"
 	if player.distance_to(RETURN_CRANK) < 34.0:
 		return "Bridge: latched" if shortcut_open else "E / B: Lower the return bridge"
+	if player.distance_to(DEN_DOOR) < 28.0:
+		return "E / B: Enter the Devourer den"
 	if player.distance_to(SOUNDING) < 36.0:
 		return "E / B: Inspect the sounding rail"
 	var dock := _available_dock()
@@ -98,9 +102,11 @@ func interact() -> void:
 		if not shortcut_open:
 			restore_canal()
 			status = "The return bridge is down. You can cross the lower span on foot."
+	elif player.distance_to(DEN_DOOR) < 28.0:
+		den_requested = true
 	elif player.distance_to(SOUNDING) < 36.0:
 		seen_sounding = true
-		status = "Fresh scrape marks face upstream. Something is feeding below the rails."
+		status = "Fresh scrape marks. The feeding plate echoes the sounding rail."
 	elif travel == Travel.AT_DOCK:
 		var dock := _available_dock()
 		if dock == Vector2.ZERO:

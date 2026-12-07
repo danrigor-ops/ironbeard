@@ -26,4 +26,6 @@
 - **Tested:** All eleven suites passed (262 automated assertions, 19 new). Both rescue routes and actual fitting effects against the moving charge passed. Three 640×360 graphical frames reviewed.
 - **Lower Canal:** The rescued crew opens the lower lift and puts either the preserved hauler or a spare winch to work. Call or ride the ferry from either bank, find the sounding rail, and crank down a walkable return bridge. Checkpoint v8 saves the bridge without saving a hazardous mid-crossing pose.
 - **Tested:** All twelve suites passed (282 automated checks; 20 new). Reviewed three native 640×360 graphical fixture frames.
-- **Next:** Connect the Devourer approach and let the sounding-rail clue pay off mechanically in the encounter. Gatekeeper sprite polish and distinct Borin combat poses remain open.
+- **Devourer Den:** The far bank leads to the first burrowing boss. Read the floor ripple, evade the wider slam and strike during recovery. The sounding-rail clue unlocks a one-use lure with a longer opening, but neither it nor forged gear is required. Checkpoint v9 saves victory and the open Blackstone road. The Castle is not yet connected.
+- **Tested:** All thirteen suites passed (305 automated checks; 23 new). Reviewed three native 640×360 fixture frames.
+- **Next:** Connect the first Blackstone room and begin differentiating its ruined-castle palette and encounter rhythm. Both bosses still need final sprites and fuller animations.

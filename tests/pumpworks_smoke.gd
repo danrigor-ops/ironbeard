@@ -41,6 +41,7 @@ func _initialize() -> void:
 	v4.erase("crew_rescued")
 	v4.erase("crew_isolated")
 	v4.erase("canal_bridge")
+	v4.erase("devourer")
 	v4.version = 4
 	v4.sentinel = true
 	v4.cache = true
