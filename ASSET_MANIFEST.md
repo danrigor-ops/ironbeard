@@ -97,3 +97,5 @@ The Field Pack and armour rack reuse the existing free CC0 SpriteCook axe, shiel
 Mara’s locker uses the existing licensed coffer and an in-engine tint of the existing free SpriteCook armour icon. No additional assets or spending.
 
 The Training tab reuses the already documented free SpriteCook shield, armour and axe icons. No additional asset spend.
+
+The internal combat lab reuses Borin’s existing atlas, the licensed CC0 sentinel and the same SpriteCook armour icon. The other two heroes use explicit debug markers until their own atlases are authored.

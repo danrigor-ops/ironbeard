@@ -162,3 +162,7 @@ All 32 headless suites passed (820 assertions, including 142 in this route).
 ## Earned experience and training
 
 20 targeted checks cover initial and max level boundaries, distinct XP facts without duplicate rewards, late-block and late-roll timing windows, actual stamina spent on heavy swings, v29 migration, invalid saves, write rollback, Training tab actions, restrictions on training outside the forge and cold reload. All 37 headless suites passed (916 checks), including the untrained stock route through credits. Three native 640×360 fixtures show available training, a selected option and a learned technique. This is Borin's initial training, not the complete class trees or 50 levels of campaign content.
+
+## Durgan and Thrain class mechanics (lab only)
+
+20 targeted checks verify first contact versus whiff, one charge or spend per swing, unblocked blows versus hazards, the actual powered heavy and one-hit ward, guard interactions, and switching all three class kits with mapped scene actions. All 38 headless suites passed (936 assertions), including the untrained Borin route through credits. Three native 640×360 frames show the internal lab status. These are not campaign, final art or three-class balance tests.

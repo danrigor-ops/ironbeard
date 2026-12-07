@@ -2,6 +2,7 @@ extends RefCounted
 const Fittings = preload("res://combat/shield_fitting.gd")
 const Gear = preload("res://progression/field_gear.gd")
 const Discipline = preload("res://progression/discipline.gd")
+const HeroKit = preload("res://combat/hero_kit.gd")
 const Profile = preload("res://combat/weapon_profile.gd")
 enum Phase { IDLE, WINDUP, ACTIVE, RECOVERY, GUARD, DODGE }
 const MAX_STAMINA := 100
@@ -13,6 +14,7 @@ var profile: Profile
 var fitting := Fittings.NONE
 var body_armour := Gear.NONE
 var discipline_mask := 0
+var kit: HeroKit
 var phase := Phase.IDLE
 var tick := 0
 var stamina := MAX_STAMINA
@@ -26,8 +28,9 @@ var buffered := -1
 var regen_clock := 0
 var dodge_age := 0
 
-func _init(weapon: Profile, fitting_id := Fittings.NONE, armour_id := Gear.NONE, techniques := 0) -> void:
+func _init(weapon: Profile, fitting_id := Fittings.NONE, armour_id := Gear.NONE, techniques := 0, hero := HeroKit.BORIN) -> void:
 	profile = weapon
+	kit = HeroKit.new(hero)
 	discipline_mask = techniques & Discipline.ALL
 	body_armour = armour_id if Gear.BODY.has(armour_id) else Gear.NONE
 	if fitting_id in Fittings.IDS:
@@ -117,8 +120,9 @@ func strike(relative: Vector2, target: int) -> int:
 		return 0
 	if relative.length_squared() > 0.0 and relative.normalized().dot(facing) < profile.arc_cosine[power]:
 		return 0
+	var first_contact := swing_hits.is_empty()
 	swing_hits[target] = true
-	return current.w
+	return kit.contact(power,current.w) if first_contact else current.w
 
 func take_damage(amount: int, source: Vector2) -> String:
 	if amount <= 0 or hp <= 0:
@@ -138,5 +142,5 @@ func take_damage(amount: int, source: Vector2) -> String:
 			return "blocked"
 		stamina = 0
 		phase = Phase.IDLE
-	hp = maxi(0, hp - amount)
+	hp = maxi(0,hp-kit.unblocked_damage(amount,source))
 	return "hit"
