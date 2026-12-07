@@ -2,6 +2,7 @@ extends Node2D
 const Route = preload("res://world/fallen_route.gd")
 const Expedition = preload("res://progression/expedition.gd")
 const Ledger = preload("res://progression/run_ledger.gd")
+const Motion = preload("res://art/borin_motion.gd")
 const Fighter = preload("res://combat/fighter.gd")
 const Inputs = preload("res://scenes/player_inputs.gd")
 const art := "res://art/fallen/"
@@ -15,7 +16,7 @@ const COFFER = preload(art + "chest.png")
 const OPEN_COFFER = preload(art + "chest_open.png")
 const TORCHES := [preload(art + "torch0.png"), preload(art + "torch1.png")]
 const SENTINEL = preload(art + "sentinel.png")
-const BORIN = preload(art + "borin.png")
+const BORIN = preload(art + "borin_motion.png")
 const TORCH_SPOTS := [Vector2(112,96),Vector2(271,40),Vector2(431,128),Vector2(592,96),Vector2(624,176),Vector2(160,209),Vector2(387,209)]
 
 var expedition: Expedition
@@ -105,6 +106,7 @@ func _draw() -> void:
 		draw_foe(enemy)
 	if route.foe_state == Route.Sentry.DEAD:
 		draw_texture_rect(SENTINEL,Rect2(enemy-Vector2(14,9),Vector2(28,12)),false,Color("#656071"))
+	draw_impact(enemy)
 	hud()
 
 func draw_forge() -> void:
@@ -164,24 +166,45 @@ func draw_foe(p: Vector2) -> void:
 		draw_rect(Rect2(p-Vector2(16,48),Vector2(32,3)),Color("#25171a"))
 		draw_rect(Rect2(p-Vector2(16,48),Vector2(roundi(32.0*route.foe_hp/65.0),3)),Color("#c16557"))
 
+func draw_impact(enemy: Vector2) -> void:
+	var flash: int = maxi(route.hit_flash,route.block_flash)
+	if flash <= 0:
+		return
+	var blocked: bool = route.block_flash > 0 and route.hit_flash <= 0
+	var tone := Color("#d2e9e9") if blocked else Color("#f5ab6b")
+	var age := (11 if blocked else 7)-flash
+	var toward: Vector2 = (route.player-enemy).normalized()
+	var point: Vector2 = enemy+Vector2(0,-17)+toward*16
+	var outward := toward.orthogonal()
+	for s in [-1,0,1]:
+		var ray: Vector2 = toward+outward*float(s)*0.7
+		var spark: Vector2 = (point+ray*float(2+age*2)).round()
+		draw_rect(Rect2(spark,Vector2(2,2)),tone)
+		if age < 4:
+			draw_line(spark,(spark+ray*3.0).round(),tone,1.0,false)
+
 func draw_borin(p: Vector2) -> void:
-	var d: Vector2 = route.fighter.facing
-	var frame := 0
-	if absf(d.x) > absf(d.y):
-		frame = 4 if d.x > 0.0 else 1
-	elif d.y < 0.0:
-		frame = 2
-	if route.fighter.phase in [Fighter.Phase.WINDUP,Fighter.Phase.ACTIVE] and d.y > 0.35:
-		frame = 3
-	var bob := 1 if (route.walk_ticks%12 < 5) else 0
-	var at := p-Vector2(36,65+bob)
-	var dst := Rect2(at,Vector2(72,72))
-	draw_texture_rect_region(BORIN,dst,Rect2(Vector2(frame*72,0),Vector2(72,72)))
-	if route.fighter.phase == Fighter.Phase.ACTIVE:
-		var theta := d.angle()
-		draw_arc(p,route.fighter.profile.reach_px[route.fighter.power],theta-0.54,theta+0.54,14,Color("#f6bf83"),2,false)
-	if route.fighter.phase == Fighter.Phase.GUARD:
-		draw_line(p+d*21+d.orthogonal()*12,p+d*21-d.orthogonal()*11,Color("#afc6cc"),2)
+	var fighter: Fighter = route.fighter
+	var d := fighter.facing
+	var at := p-Vector2(36,65)
+	var dst := Rect2(at,Vector2(Motion.CELL,Motion.CELL))
+	draw_rect(Rect2(p+Vector2(-16,-3),Vector2(32,3)),Color(0.10,0.08,0.11,0.45))
+	draw_texture_rect_region(BORIN,dst,Motion.frame(fighter,route.moving,route.walk_ticks))
+	if fighter.phase == Fighter.Phase.ACTIVE:
+		draw_swing(p,fighter)
+	if fighter.phase == Fighter.Phase.GUARD and fighter.guard_age < Fighter.PARRY_TICKS:
+		var edge := (p+d*17).round()
+		var tangent := d.orthogonal()
+		draw_line((edge+tangent*9).round(),(edge-tangent*9).round(),Color("#9db7ba"),1,false)
+
+func draw_swing(p: Vector2, fighter: Fighter) -> void:
+	var bounds := Motion.arc_endpoints(fighter)
+	var reach := float(fighter.profile.reach_px[fighter.power])
+	var wind := float(fighter.tick)/float(fighter.current.y)
+	var head := lerpf(bounds.x,bounds.y,clampf(wind+0.45,0.0,1.0))
+	draw_arc(p,reach-4,bounds.x,head,16,Color("#ac6751"),2,false)
+	draw_arc(p,reach,bounds.x,head,16,Color("#edb77c"),2 if fighter.power == 0 else 4,false)
+	draw_arc(p,reach+2,maxf(bounds.x,head-0.45),head,8,Color("#f9e1af"),1,false)
 
 func hud() -> void:
 	# 320px playfield + 40px HUD, with a restrained objective header above the wall.

@@ -36,6 +36,7 @@ var shortcut_open := false
 var claimed := false
 var returned := false
 var walk_ticks := 0
+var moving := false
 var status := "Royal signal: cross the barracks and find the courier's cache."
 
 func tile(c: Vector2i) -> String:
@@ -69,6 +70,7 @@ func _slide(from: Vector2, delta: Vector2) -> Vector2:
 	return result
 
 func step(heading: Vector2, action := "", guard := false) -> void:
+	moving = false
 	if fighter.hp <= 0 or returned:
 		return
 	fighter.aim(heading)
@@ -82,7 +84,8 @@ func step(heading: Vector2, action := "", guard := false) -> void:
 	var goal := _slide(player,direction*1.85*fighter.move_scale())
 	if foe_state != Sentry.DEAD and goal.distance_to(enemy) < 22.0 and goal.distance_to(enemy) < player.distance_to(enemy):
 		goal = player
-	if not player.is_equal_approx(goal):
+	moving = not player.is_equal_approx(goal)
+	if moving:
 		walk_ticks += 1
 	player = goal
 	block_flash = maxi(0,block_flash-1)

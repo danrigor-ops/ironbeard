@@ -12,7 +12,7 @@ func capture() -> void:
 	root.add_child(game)
 	game.set_physics_process(false)
 	var path := OS.get_cmdline_user_args()[0]
-	for i in range(5):
+	for i in range(9):
 		if i == 1:
 			game.route.player = Vector2(443,176)
 			game.route.fighter.facing = Vector2.RIGHT
@@ -30,6 +30,24 @@ func capture() -> void:
 		if i == 4:
 			game.expedition.use_forge()
 			game.expedition.equip("gatewright")
+		if i == 5:
+			game.expedition.reset_or_drill()
+			game.route = game.expedition.route
+			game.route.player = Vector2(442,176)
+			game.route.enemy = Vector2(494,176)
+			game.route.fighter.facing = Vector2.RIGHT
+			game.route.moving = true
+			game.route.walk_ticks = 10
+		if i == 6:
+			game.route.moving = false
+			game.route.fighter.guard(true)
+		if i == 7:
+			game.route.fighter.guard(false)
+			game.route.fighter.attack(1)
+		if i == 8:
+			for tick in range(game.route.fighter.current.x+2):
+				game.route.fighter.step()
+			game.route.hit_flash = 6
 		game.queue_redraw()
 		await process_frame
 		await RenderingServer.frame_post_draw
@@ -40,5 +58,5 @@ func capture() -> void:
 			return
 	for suffix in ["",".previous"]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(game.save_path+suffix))
-	print("Fallen Gate: captured 5 native gameplay frames (640x360).")
+	print("Fallen Gate: captured 9 native gameplay frames (640x360).")
 	quit()
