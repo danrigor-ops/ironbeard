@@ -51,6 +51,7 @@ Do not copy an asset merely because a thumbnail is public. Record creator, sourc
 | `iron_colossus.png` | `monster/nonliving/stone_golem.png` | `a28389f555424713caa2d5423926742fab3e112571fbebd3d1e534c6881c8894` |
 | `ash_cracked_wall.png` | `dungeon/wall/metal_wall_cracked.png` | `61d58b3cf02ccbb9c5eeb7cba0cf41e65d3c5d7a14cb90a645cf8de493a6ab0e` |
 | `ash_eye.png` | `monster/nonliving/orb_of_fire_new.png` | `63b3672186890841b0dc2a929feec9dedaf39ec204831f796017e9ed93435a50` |
+| `ash_general.png` | `monster/hell_knight_new.png` | `8e0fb8f6a69f70a4d7e523b8e4ff0f09d24ca1301846617c31744fa83866e188` |
 | `torch0.png` | `dungeon/wall/torches/torch_0.png` | `4a84f6fa2fb5cc26d585128ffd9745d02d657e687f73614b19d1ea32a398d7c8` |
 | `torch1.png` | `dungeon/wall/torches/torch_1.png` | `d61e6f49f19e885dc7483fe319255d229c711ae49bc061a58d5fe73eaceb7303` |
 | `exit.png` | `dungeon/gateways/return.png` | `ae0dffd87e8db1bc20dc8f24fa7de9bd9b245faedf15fa401c56abb1ad5cca6b` |
@@ -70,3 +71,5 @@ The Emberforge animates the three imported native 32 px lava frames and uses the
 The Iron Colossus displays the documented CC0 stone golem at integer 4× during encounter testing. The exposed core, purge radius and sparks are in-engine layers; the boss visual is not final.
 
 The Citadel uses the CC0 cracked wall and orb listed above, with integer 2× orb scale. Ash, the fixed floor warning and the brief eruption are composited in Godot.
+
+The Ash General uses the documented 32 px CC0 hell knight at integer 4× as a temporary encounter sprite. The solid/dashed rank and pulse effects are drawn in-engine using the actual attack rows. The field coffer reuses the verified SpriteCook CC0 cube as an interim supplies marker. No credits used.

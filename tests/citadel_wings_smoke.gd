@@ -45,7 +45,7 @@ func _initialize() -> void:
 	ex.field_tick(Vector2.ZERO,"interact",false)
 	check(r.selected == Wings.RECORDS and r.walkable(Wings.NORTH) and not r.walkable(Wings.SOUTH),"confirmation restores only the north span")
 	check(walk_to(r,Wings.NORTH) and walk_to(r,Wings.OUTLET-Vector2(32,0)),"north span leads on foot to the inner gate")
-	check(not r.walkable(Wings.OUTLET),"inner gate remains sealed beyond this slice")
+	check(r.walkable(Wings.OUTLET),"north span unlocks the command hall door")
 	check(choose(ex,r,Wings.INFIRMARY) and ex.ledger.data.citadel_salvage == Wings.RECORDS,"a second load cannot overwrite the decision")
 	var reload := Expedition.new(path)
 	var t := enter_terrace(reload)

@@ -105,3 +105,8 @@ All seven Godot 4.7.2 headless suites passed: 176 assertions total. No first-tim
 ## Citadel Salvage Wings
 
 22 focused assertions verify v19 migration without an invented choice, distinct entry and exit points, preview and confirmation, cancellation by walking, rollback on a failed checkpoint, mutually exclusive actual collision, both approaches to the inner gate, and cold re-entry. All twenty-four Godot 4.7.2 headless suites passed (535 assertions). Three native Linux software-GL fixtures show the choice and each lowered span. The final player balance test, the next boss and release exports were not verified.
+
+
+## Citadel Command Hall
+
+22 focused checks cover v20 migration, actual entry and gate collision, one-step fixed lane damage, late and early warning, stock-axe assisted no-damage victory on both routes, safe KO return, full-health protection, save rollback, one-time dressing spend, cold restores and inconsistent save rejection. All twenty-five Godot 4.7.2 headless suites passed (557 assertions). Three 640×360 native Linux software-GL fixtures show the previewed ranks, first pulse and unsealed tunnel. Final boss art, real player duration and release exports remain unverified.

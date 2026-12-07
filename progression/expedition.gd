@@ -1,5 +1,6 @@
 extends RefCounted
 const Route = preload("res://world/fallen_route.gd")
+const Command = preload("res://world/citadel_command_hall.gd")
 const Wings = preload("res://world/citadel_salvage_wings.gd")
 const Terrace = preload("res://world/citadel_ash_terrace.gd")
 const Casting = preload("res://world/emberforge_casting.gd")
@@ -47,6 +48,7 @@ var furnace_return: Furnace
 var patterns_return: Patterns
 var casting_return: Casting
 var terrace_return: Terrace
+var wings_return: Wings
 var note := ""
 var dirty := false
 
@@ -81,6 +83,7 @@ func _enter_barracks(practice: bool) -> void:
 	patterns_return = null
 	casting_return = null
 	terrace_return = null
+	wings_return = null
 	route = Route.new()
 	route.fighter = _make_fighter()
 	route.shortcut_open = ledger.data.shortcut
@@ -118,6 +121,7 @@ func enter_gallery() -> bool:
 	patterns_return = null
 	casting_return = null
 	terrace_return = null
+	wings_return = null
 	drill = false
 	at_forge = false
 	route = gallery
@@ -488,16 +492,68 @@ func _capture_wing_choice(wings: Wings, id: String) -> void:
 	dirty = false
 	note = ""
 
+func _enter_command(wings: Wings) -> void:
+	wings.hall_requested = false
+	wings_return = wings
+	var command := Command.new()
+	command.fighter = wings.fighter
+	command.load_id = ledger.data.citadel_salvage
+	command.medicine_used = ledger.data.field_dressing_used
+	if ledger.data.ash_general:
+		command.restore_victory()
+	elif command.load_id == Wings.SUPPLIES and not command.medicine_used:
+		command.status = "Field dressing at the west coffer. It can be used once."
+	route = command
+
+func _leave_command() -> void:
+	var command := route as Command
+	route = wings_return
+	wings_return = null
+	route.player = Wings.OUTLET
+	if command.fighter.hp <= 0:
+		var ready := _make_fighter()
+		for room: Route in [route,terrace_return,casting_return,patterns_return,furnace_return,memorial_return,boulevard_return,sluice_return,hall_return,granary_return,bastion_return,den_return,canal_return,cable_return,mine_return,court_return,landing_return,gallery_return]:
+			room.fighter = ready
+		route.status = "Back at the command hall door. The salvage choice still stands."
+
+func _apply_dressing(command: Command) -> void:
+	var prior := ledger.snapshot()
+	if command.fighter.hp <= 0 or command.fighter.hp >= 100 or not ledger.spend_dressing():
+		return
+	if not store.save_checkpoint(ledger.snapshot()):
+		ledger.restore(prior)
+		note = store.issue
+		return
+	dirty = false
+	note = ""
+	command.medicine_used = true
+	command.fighter.hp = mini(100,command.fighter.hp+40)
+	command.status = "Field dressing restores up to 40 health. The coffer is now empty."
+
 func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 	if at_forge:
 		return
 	route.step(heading,action,guard)
+	if route is Command:
+		var command := route as Command
+		if command.medicine_requested:
+			command.medicine_requested = false
+			_apply_dressing(command)
+		if command.foe_state == Route.Sentry.DEAD and ledger.capture_ash_general():
+			dirty = true
+			save_pending()
+		if command.returned:
+			_leave_command()
+		return
 	if route is Wings:
 		var wings := route as Wings
 		if wings.pending != Wings.NONE:
 			var id := wings.pending
 			wings.pending = Wings.NONE
 			_capture_wing_choice(wings,id)
+		if wings.hall_requested and ledger.data.citadel_salvage != Wings.NONE:
+			_enter_command(wings)
+			return
 		if route.returned:
 			_leave_wings()
 		return
@@ -729,6 +785,9 @@ func reset_or_drill() -> void:
 		if not dirty:
 			note = ""
 		_enter_barracks(true)
+	elif route is Command:
+		save_pending()
+		_leave_command()
 	elif route is Wings:
 		save_pending()
 		_leave_wings()

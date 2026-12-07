@@ -26,3 +26,4 @@
 - Opened the Casting Chamber and added the Iron Colossus. Its brief piston recovery favors Quick Edge, and its vented core can be reached from outside the purge with Long Arc. Victory persists in v18 and opens the Citadel stair.
 - Connected the Citadel of Ash Siege Terrace. Leave the fixed ash marks or unbind the ward from a covered alcove to open the permanent lower service cut-through. Checkpoint v19 persists the shutdown.
 - Opened the Citadel Salvage Wings via the front postern or the unbound Eye’s service entrance. Commit one visible salvage trade, choose the corresponding bridge and retain the decision in checkpoint v20.
+- Opened the Citadel Command Hall. The Ash General calls fixed rows in sequence. The orders forecast the second rank early; field supplies provide a single dressing. Victory opens the Forgotten Kingdom threshold, saved in v21.

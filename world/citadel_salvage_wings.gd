@@ -28,6 +28,7 @@ var available_choice := NONE
 var selected := NONE
 var pending := NONE
 var return_service := false
+var hall_requested := false
 
 func _init() -> void:
 	player = ENTRY
@@ -39,7 +40,7 @@ func tile(c: Vector2i) -> String:
 	if c.y < 0 or c.y >= MAP.size() or c.x < 0 or c.x >= MAP[c.y].length():
 		return "#"
 	var t: String = MAP[c.y][c.x]
-	if t == "X" or (t == "N" and selected != RECORDS) or (t == "G" and selected != SUPPLIES):
+	if (t == "X" and selected == NONE) or (t == "N" and selected != RECORDS) or (t == "G" and selected != SUPPLIES):
 		return "#"
 	return t
 
@@ -74,7 +75,7 @@ func hint() -> String:
 			return "E / B again: Save this load"
 		return "E / B: Inspect the sealed orders" if at == RECORDS else "E / B: Inspect the field supplies"
 	if player.distance_to(OUTLET) < 35.0:
-		return "E / B: Inspect the inner gate"
+		return "E / B: Enter the command hall" if selected != NONE else "E / B: Inspect the inner gate"
 	return ""
 
 func interact() -> void:
@@ -96,4 +97,7 @@ func interact() -> void:
 			available_choice = at
 			status = "Save sealed orders / open north. Field supplies will be lost." if at == RECORDS else "Save field supplies / open south. Sealed orders will be lost."
 	elif player.distance_to(OUTLET) < 35.0:
-		status = "The inner gate bears the Ash General's seal."
+		if selected != NONE:
+			hall_requested = true
+		else:
+			status = "The inner gate bears the Ash General's seal."
