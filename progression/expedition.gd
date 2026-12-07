@@ -1,5 +1,6 @@
 extends RefCounted
 const Route = preload("res://world/fallen_route.gd")
+const Furnace = preload("res://world/emberforge_furnace.gd")
 const Memorial = preload("res://world/sunken_memorial.gd")
 const Boulevard = preload("res://world/sunken_boulevard.gd")
 const Sluice = preload("res://world/sunken_sluice.gd")
@@ -37,6 +38,7 @@ var granary_return: Granary
 var hall_return: Hall
 var sluice_return: Sluice
 var boulevard_return: Boulevard
+var memorial_return: Memorial
 var note := ""
 var dirty := false
 
@@ -66,6 +68,7 @@ func _enter_barracks(practice: bool) -> void:
 	hall_return = null
 	sluice_return = null
 	boulevard_return = null
+	memorial_return = null
 	route = Route.new()
 	route.fighter = _make_fighter()
 	route.shortcut_open = ledger.data.shortcut
@@ -98,6 +101,7 @@ func enter_gallery() -> bool:
 	hall_return = null
 	sluice_return = null
 	boulevard_return = null
+	memorial_return = null
 	drill = false
 	at_forge = false
 	route = gallery
@@ -353,14 +357,43 @@ func _leave_memorial(retry := false) -> void:
 		for room: Route in [route,sluice_return,hall_return,granary_return,bastion_return,den_return,canal_return,cable_return,mine_return,court_return,landing_return,gallery_return]:
 			room.fighter = ready
 
+func _enter_furnace(memorial: Memorial) -> void:
+	memorial.furnace_requested = false
+	memorial_return = memorial
+	var furnace := Furnace.new()
+	furnace.fighter = memorial.fighter
+	if ledger.data.tempered_blank:
+		furnace.restore_blank()
+	route = furnace
+
+func _leave_furnace(retry := false) -> void:
+	var furnace := route as Furnace
+	route = memorial_return
+	memorial_return = null
+	route.player = Memorial.GATE
+	if retry and furnace.fighter.hp <= 0:
+		var ready := _make_fighter()
+		for room: Route in [route,boulevard_return,sluice_return,hall_return,granary_return,bastion_return,den_return,canal_return,cable_return,mine_return,court_return,landing_return,gallery_return]:
+			room.fighter = ready
+
 func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 	if at_forge:
 		return
 	route.step(heading,action,guard)
+	if route is Furnace:
+		if route.claimed and ledger.capture_tempered_blank():
+			dirty = true
+			save_pending()
+		if route.returned:
+			_leave_furnace()
+		return
 	if route is Memorial:
 		if route.foe_state == Route.Sentry.DEAD and ledger.capture_drowned_king():
 			dirty = true
 			save_pending()
+		if (route as Memorial).furnace_requested and ledger.data.drowned_king:
+			_enter_furnace(route as Memorial)
+			return
 		if route.returned:
 			_leave_memorial()
 		return
@@ -496,7 +529,9 @@ func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 			save_pending()
 			at_forge = true
 			if not dirty:
-				if ledger.data.refuge_names:
+				if ledger.data.tempered_blank:
+					note = "The smith: That blank will take a new temper. Look for the old patterns."
+				elif ledger.data.refuge_names:
 					note = "The smith: Bring me the names. We can cut deeper than their decree."
 				elif ledger.data.evacuation_register:
 					note = "The smith: Forty-one at a closed door. We can put their names back on it."
@@ -537,6 +572,9 @@ func reset_or_drill() -> void:
 		if not dirty:
 			note = ""
 		_enter_barracks(true)
+	elif route is Furnace:
+		save_pending()
+		_leave_furnace(true)
 	elif route is Memorial:
 		save_pending()
 		_leave_memorial(true)

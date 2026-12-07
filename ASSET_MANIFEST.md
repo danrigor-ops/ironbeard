@@ -35,6 +35,9 @@ Do not copy an asset merely because a thumbnail is public. Record creator, sourc
 | `granary_crate.png` | `dungeon/large_box.png` | `0be908d2f539ba94a027b1b6e9cc82cad40846547246f5c79e2c5d2f981c40af` |
 | `oath_knight.png` | `monster/death_knight.png` | `da1ddd4500b411966e39d84a2d8fe75d510736bebe3ba100ed9622215cb06800` |
 | `drowned_king.png` | `monster/undead/wight_king.png` | `0bdf960f4ff6447c289bb9e65f30a621d869fc0053d1b33ab4b6adb8d84be282` |
+| `ember_lava_0.png` | `dungeon/floor/lava_0.png` | `e886424c6ec09e9cb1c7983fb4286707844cf083e78b322540a0b70fbe792e04` |
+| `ember_lava_1.png` | `dungeon/floor/lava_1.png` | `7f34c21a43b341d50d21a5b1fefaf8e526f21f946d0b7469006700ac30775ff6` |
+| `ember_lava_2.png` | `dungeon/floor/lava_2.png` | `9ed5cdee742138b00e34a5e49eafd1dcdf0ff78f4206516495f2a55a27588521` |
 | `torch0.png` | `dungeon/wall/torches/torch_0.png` | `4a84f6fa2fb5cc26d585128ffd9745d02d657e687f73614b19d1ea32a398d7c8` |
 | `torch1.png` | `dungeon/wall/torches/torch_1.png` | `d61e6f49f19e885dc7483fe319255d229c711ae49bc061a58d5fe73eaceb7303` |
 | `exit.png` | `dungeon/gateways/return.png` | `ae0dffd87e8db1bc20dc8f24fa7de9bd9b245faedf15fa401c56abb1ad5cca6b` |
@@ -48,3 +51,5 @@ Original character-only ChatGPT image generation used Borin’s approved referen
 The blacksteel tabs reuse the documented SpriteCook armour icon. The two tints are rendered in-engine; neither creates a new externally sourced asset.
 
 The Drowned King uses the documented CC0 wight sprite as an internal 128 px stand-in. Rising-channel foam and the visible flood crest are engine-drawn effects. No additional generation credits were used.
+
+The Emberforge animates the three imported native 32 px lava frames and uses the previously documented walls and grates. The color modulation, heat indicator and embers are rendered in Godot.

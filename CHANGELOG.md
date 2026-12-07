@@ -21,3 +21,4 @@
 - Opened the first Sunken Halls room. Its two linked regulators swap the walkable routes and expose an optional evacuation record. Checkpoint v13 tracks valve state and discovered evidence.
 - Connected the Flooded Boulevard. The saved valve state selects the guardable surge or drained refuge path. Both can lower a persistent return bridge; the refuge names are separately saved in checkpoint v14.
 - Opened the Empty Memorial and added the Drowned King’s fixed-channel flood and front cleave. Refuge evidence raises an extra platform; victory saves in v15 and unseals the Emberforge stairs.
+- Connected the Emberforge Furnace Floor. Feed, draft and working temperature determine whether the press can release the one-time Tempered Ember Blank. Cold re-entry keeps the upper gate open.

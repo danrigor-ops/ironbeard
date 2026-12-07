@@ -80,3 +80,8 @@ All seven Godot 4.7.2 headless suites passed: 176 assertions total. No first-tim
 ## Drowned King at the Empty Memorial
 
 18 focused assertions cover v14 migration, physical entry, two attack types, flood commitment and both shelter options, the shield/flood distinction, KO rollback to the correct room, an undamaged assisted stock-axe clear without the refuge notes, and safe cold restoration of the open stair. All nineteen Godot 4.7.2 headless suites passed (425 assertions). Three native Linux software-GL fixtures show the memorial, tide warning and crest. The king uses a verified CC0 32 px sprite at 4× until the final boss visual pass. Emberforge, first-time balance, human duration and production builds remain unverified.
+
+
+## Emberforge Furnace Floor
+
+25 focused checks verify v15 migration, actual transition from the memorial, separately controlled heat targets, too-hot and too-cold feedback, unrestricted lower catwalk, burn timing on the heated runner, a continuous assisted solve with real movement, no duplicate material, permanent gate collision, safe cold replay, and KO recovery at the correct return doorway. All twenty Godot 4.7.2 headless suites passed (450 assertions). Three native Linux software-GL fixtures cover the heated runner, working-band indicator and opened press. No equipment temper effect, human balance, campaign duration or platform release was verified.

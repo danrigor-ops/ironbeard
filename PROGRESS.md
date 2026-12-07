@@ -1,6 +1,6 @@
 # Development tracker
 
-**Phase:** Internal campaign route through the Sunken Halls. Downloadable campaign builds: none. Measured human playtime: none.
+**Phase:** Internal campaign route into the Emberforge. Downloadable campaign builds: none. Measured human playtime: none.
 
 - **Designed:** 8-chapter campaign spine, Ironhold progression, three different dwarven combat roles, distinct 16-bit silhouette rules and pixel dimensions. Scope targets are not implemented content.
 - **Implemented:** Godot 4 project at 640×360 using nearest filtering and integer scaling. Internal lab with checked keyboard/controller bindings, three authored attack profiles, deterministic weight/stamina windows, frontal guard, perfect block, dodge windows and once-per-swing blocking of duplicate hits.
@@ -40,4 +40,6 @@
 - **Tested:** All eighteen Godot headless suites passed (407 automated assertions; 23 new). Reviewed three native 640×360 graphical fixtures. The route currently ends at the sealed memorial stair.
 - **Empty Memorial:** Beyond the Flooded Boulevard, the Drowned King alternates a front cleave with an announced, fixed-channel flood. Change channels or take high stone, then attack while he recovers. Reading the refuge names adds a second safe platform without affecting the king’s health or skipping the fight. Checkpoint v15 saves victory and the opened Emberforge stairs.
 - **Tested:** All nineteen Godot headless suites passed (425 automated assertions; 18 new). Reviewed three native 640×360 graphical fixtures. The king uses a temporary CC0 sprite; the current route ends at the Emberforge stairs.
-- **Next:** Open the first Emberforge room around a live furnace control that leads to a meaningful gear decision. Final character/boss animation, runtime audio, standalone exports and first-time playtesting remain outstanding.
+- **Emberforge Furnace Floor:** Enter the old forge below the Empty Memorial. Feed and draft move a live heat gauge between cold, a steady working band and overheating. An overheated runner burns; a lower catwalk remains safe. Working heat releases one Tempered Ember Blank and unseals the upper gate. Checkpoint v16 preserves both without restarting a hazardous furnace.
+- **Tested:** All twenty Godot headless suites passed (450 automated assertions; 25 new). Reviewed three native 640×360 graphical fixtures. The blank has no equipment effect yet and the route ends at the upper gate.
+- **Next:** Open the patternworks and let the recovered blank create two genuine weapon temper tradeoffs. Final character/boss animation, runtime audio, standalone exports and first-time playtesting remain outstanding.

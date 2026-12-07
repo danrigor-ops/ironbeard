@@ -24,6 +24,7 @@ const MAX_HP := 150
 
 enum Attack { CLEAVE, TIDE }
 
+var furnace_requested := false
 var has_names := false
 var side_stone := false
 var attack := Attack.CLEAVE
@@ -124,7 +125,7 @@ func hint() -> String:
 			return "Evacuation refuge raised"
 		return "E / B: Read the names aloud" if has_names else "E / B: Inspect the memorial"
 	if player.distance_to(GATE) < 34.0:
-		return "E / B: Inspect the Emberforge stairs" if shortcut_open else "Emberforge stairs: sealed"
+		return "E / B: Enter the Emberforge" if shortcut_open else "Emberforge stairs: sealed"
 	return ""
 
 func interact() -> void:
@@ -139,4 +140,4 @@ func interact() -> void:
 		else:
 			status = "The Crown left the stone blank. Someone scratched names in a refuge."
 	elif player.distance_to(GATE) < 34.0 and shortcut_open:
-		status = "Hot air rises out of the old Emberforge stairs."
+		furnace_requested = true

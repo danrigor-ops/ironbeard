@@ -7,4 +7,4 @@
 - [ ] Endgame and polish: expeditions, hunts, rematches, difficulty, NG+, UI/controller, environment animation, soundtrack, accessibility.
 - [ ] QA and release: complete runs, all classes, economy and saves, measure campaign time, Windows and web exports, release package, documentation and approval for playable public release.
 
-Next: connect the Emberforge and a live furnace control that pays off in a gear choice. Final boss and character sprites, game audio and first-time playtesting still need work.
+Next: connect the patternworks and turn the blank into a persisted gear decision with two real tradeoffs. Final boss and character sprites, game audio and first-time playtesting still need work.

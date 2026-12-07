@@ -1,4 +1,5 @@
 extends "res://tests/sunken_boulevard_smoke.gd"
+const Furnace = preload("res://world/emberforge_furnace.gd")
 const Memorial = preload("res://world/sunken_memorial.gd")
 
 func enter_memorial(ex: Expedition) -> Memorial:
@@ -83,7 +84,7 @@ func _initialize() -> void:
 	check(bool(saw[Memorial.Attack.CLEAVE]) and bool(saw[Memorial.Attack.TIDE]) and r.foe_hp == 0 and r.fighter.hp == 100,"assisted stock-axe victory against both attacks without names or damage")
 	check(ex.ledger.data.drowned_king and not ex.dirty and walk_to(r,Memorial.GATE),"victory saves and the stairs can be reached on foot")
 	ex.field_tick(Vector2.ZERO,"interact",false)
-	check(r.status.contains("Hot air") and ex.route == r,"Emberforge is foreshadowed but not yet playable")
+	check(ex.route is Furnace,"victory stair leads into the Emberforge furnace")
 	var cold := Expedition.new(path)
 	r = enter_memorial(cold)
 	check(r.foe_state == Route.Sentry.DEAD and r.walkable(Memorial.GATE) and r.wash == 0,"cold re-entry preserves victory but no active tide")

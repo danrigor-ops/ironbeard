@@ -1,5 +1,6 @@
 extends Node2D
 const Route = preload("res://world/fallen_route.gd")
+const Furnace = preload("res://world/emberforge_furnace.gd")
 const Memorial = preload("res://world/sunken_memorial.gd")
 const Boulevard = preload("res://world/sunken_boulevard.gd")
 const Sluice = preload("res://world/sunken_sluice.gd")
@@ -29,6 +30,7 @@ const RAIL = preload(art + "gate.png")
 const COFFER = preload(art + "chest.png")
 const OPEN_COFFER = preload(art + "chest_open.png")
 const TORCHES := [preload(art + "torch0.png"), preload(art + "torch1.png")]
+const LAVA := [preload("res://art/fallen/ember_lava_0.png"),preload("res://art/fallen/ember_lava_1.png"),preload("res://art/fallen/ember_lava_2.png")]
 const DROWNED = preload("res://art/fallen/drowned_king.png")
 const KNIGHT = preload(art + "oath_knight.png")
 const CRATE = preload(art + "granary_crate.png")
@@ -125,6 +127,7 @@ func _draw() -> void:
 	var sluice := route as Sluice
 	var boulevard := route as Boulevard
 	var memorial := route as Memorial
+	var furnace := route as Furnace
 	var map: Array = Hall.MAP if hall != null else (Granary.MAP if granary != null else (Bastion.MAP if bastion != null else (Den.MAP if den != null else (Canal.MAP if canal != null else (Cable.MAP if cable != null else (Mine.MAP if mine != null else (Court.MAP if court != null else (Landing.MAP if landing else (Gallery.MAP if gallery else Route.TILES)))))))))
 	if sluice != null:
 		map = Sluice.MAP
@@ -132,10 +135,15 @@ func _draw() -> void:
 		map = Boulevard.MAP
 	if memorial != null:
 		map = Memorial.MAP
+	if furnace != null:
+		map = Furnace.MAP
 	for y in map.size():
 		for x in map[y].length():
 			var p := Vector2(x*32,y*32)
 			var t: String = map[y][x]
+			if furnace != null:
+				draw_furnace_tile(furnace,t,p,x,y)
+				continue
 			if memorial != null:
 				draw_memorial_tile(memorial,t,p,x,y)
 				continue
@@ -192,7 +200,9 @@ func _draw() -> void:
 			if (court != null or den != null or bastion != null or granary != null or hall != null) and t == "D" and route.shortcut_open:
 				draw_texture(STEP_EXIT,p,Color("#cab895"))
 	var lamps := [Vector2(144,80),Vector2(144,224),Vector2(300,144),Vector2(396,144),Vector2(529,129)] if landing else ([Vector2(256,96),Vector2(431,56),Vector2(529,209),Vector2(592,132)] if gallery else TORCH_SPOTS)
-	if memorial != null:
+	if furnace != null:
+		lamps = [Vector2(107,95),Vector2(182,174),Vector2(457,113),Vector2(559,109),Vector2(560,199)]
+	elif memorial != null:
 		lamps = [Vector2(126,111),Vector2(186,141),Vector2(308,98),Vector2(379,237),Vector2(545,108),Vector2(590,210)]
 	elif boulevard != null:
 		lamps = [Vector2(116,108),Vector2(194,169),Vector2(434,130),Vector2(547,98),Vector2(578,219)]
@@ -216,7 +226,13 @@ func _draw() -> void:
 		lamps = [Vector2(112,144),Vector2(304,144),Vector2(528,87),Vector2(592,207)]
 	for p in lamps:
 		torch_at(p)
-	if memorial != null:
+	if furnace != null:
+		draw_signal_latch(Furnace.FEED,furnace.fed)
+		draw_signal_latch(Furnace.DAMPER,furnace.damper)
+		draw_texture(OPEN_COFFER if furnace.claimed else COFFER,Furnace.PRESS-Vector2(16,16),Color("#e0ac7c"))
+		if furnace.sparks > 0:
+			draw_furnace_sparks(furnace)
+	elif memorial != null:
 		draw_memorial_tide(memorial)
 	elif boulevard != null:
 		draw_signal_latch(Boulevard.BRIDGE_WINCH,boulevard.shortcut_open)
@@ -266,14 +282,14 @@ func _draw() -> void:
 	elif gallery:
 		var latched: bool = (route as Gallery).rail_lit
 		draw_signal_latch(Gallery.LATCH,latched)
-	elif court == null and mine == null and canal == null and den == null and bastion == null and granary == null and hall == null and sluice == null and boulevard == null and memorial == null:
+	elif court == null and mine == null and canal == null and den == null and bastion == null and granary == null and hall == null and sluice == null and boulevard == null and memorial == null and furnace == null:
 		draw_rect(Rect2(Route.WINCH+Vector2(-10,5),Vector2(20,4)),Color("#222025"))
 		draw_rect(Rect2(Route.WINCH+Vector2(-9,-7),Vector2(18,13)),Color("#51464a"))
 		draw_line(Route.WINCH+Vector2(-5,3),Route.WINCH+Vector2(4,-13),Color("#b59a6c"),3)
 		draw_texture(OPEN_COFFER if route.claimed else COFFER,Route.CHEST-Vector2(16,19))
 	var player: Vector2 = route.player.round()
 	var enemy: Vector2 = route.enemy.round()
-	if route.foe_state == Route.Sentry.WINDUP and not gallery and court == null and cable == null and den == null and bastion == null and hall == null and memorial == null:
+	if route.foe_state == Route.Sentry.WINDUP and not gallery and court == null and cable == null and den == null and bastion == null and hall == null and memorial == null and furnace == null:
 		var end := enemy + route.foe_direction * 58.0
 		draw_line(enemy,end.round(),Color("#8c4734"),6)
 		draw_line(enemy,end.round(),Color("#ffc778"),2 if clock%12 < 7 else 1)
@@ -290,7 +306,7 @@ func _draw() -> void:
 		for i in range(8):
 			var jerk := Vector2.from_angle(float(i)*TAU/8.0)*float(29-den.dust)
 			draw_rect(Rect2((enemy+jerk).round(),Vector2(4,3)),Color("#caa587"))
-	if route.foe_state == Route.Sentry.DEAD and not landing and mine == null and canal == null and granary == null and sluice == null and boulevard == null and memorial == null:
+	if route.foe_state == Route.Sentry.DEAD and not landing and mine == null and canal == null and granary == null and sluice == null and boulevard == null and memorial == null and furnace == null:
 		draw_texture_rect(KNIGHT if hall != null else (ARCHER if bastion != null else (DEVOURER if den != null else (HAULER if cable != null else SENTINEL))),Rect2(enemy-Vector2(14,9),Vector2(28,12)),false,Color("#656071"))
 	if memorial != null and memorial.foe_state == Route.Sentry.DEAD:
 		draw_texture_rect(DROWNED,Rect2(enemy-Vector2(16,10),Vector2(32,14)),false,Color("#6c7f87"))
@@ -352,6 +368,50 @@ func draw_sluice_tile(sluice: Sluice, t: String, p: Vector2, x: int, y: int) -> 
 			draw_texture(STEP_EXIT,p,Color("#8fb5ae"))
 		"J":
 			draw_texture(COFFER if sluice.mode == Sluice.PRESSURE else OPEN_COFFER,p,Color("#727f71") if sluice.mode == Sluice.PRESSURE else Color("#ac9470"))
+
+func draw_furnace_tile(furnace: Furnace, t: String, p: Vector2, x: int, y: int) -> void:
+	if t == "~":
+		var tile_frame := posmod(int(clock/15)+x*2+y, LAVA.size())
+		draw_texture(LAVA[tile_frame],p,Color("#ab745a"))
+		if x in [7,12]:
+			var lip := Vector2(1 if x == 7 else 29,0)
+			draw_rect(Rect2(p+lip,Vector2(2,32)),Color("#704a3e"))
+		if (x+y)%3 == 0:
+			var rise := Vector2(posmod(x*7+y*11+clock/3,28),posmod(y*8-clock/2,28))
+			draw_rect(Rect2(p+rise,Vector2(2,1)),Color("#d7a26f"))
+		return
+	if t == "#":
+		draw_texture(WALL,p,Color("#9c8072"))
+		return
+	draw_texture(FLOOR if (x+y)%3 == 1 else FLOOR_PLAIN,p,Color("#b19075"))
+	match t:
+		"H":
+			var lit := Color("#ec9262") if furnace.heat >= Furnace.RUNNER_HOT else (Color("#c4a05b") if furnace.heat >= Furnace.RUNNER_WARN else Color("#a08067"))
+			draw_texture(GRATE,p,lit)
+			draw_rect(Rect2(p+Vector2(0,1),Vector2(32,2)),lit)
+			draw_rect(Rect2(p+Vector2(0,29),Vector2(32,2)),lit.darkened(0.31))
+			if furnace.heat >= Furnace.RUNNER_WARN:
+				draw_rect(Rect2(p+Vector2(4,6),Vector2(24,20)),Color(0.74,0.30,0.08,0.22))
+				var q := p+Vector2(posmod(int(clock/3)+x*8,27),8+posmod(-int(clock/4)+x*5,13))
+				draw_rect(Rect2(q,Vector2(2,2)),Color("#f4bd80"))
+		"C":
+			draw_texture(WALL,p,Color("#a79a83"))
+			draw_rect(Rect2(p,Vector2(32,2)),Color("#887564"))
+			draw_rect(Rect2(p+Vector2(0,29),Vector2(32,2)),Color("#594a40"))
+		"P":
+			draw_texture(GRATE,p,Color("#b08d76"))
+			draw_rect(Rect2(p+Vector2(4,4),Vector2(24,24)),Color("#776357"),false,1)
+		"D":
+			draw_texture(STEP_EXIT if furnace.shortcut_open else RAIL,p,Color("#c19a79"))
+		"E":
+			draw_texture(STEP_EXIT,p,Color("#bb9a7c"))
+
+func draw_furnace_sparks(furnace: Furnace) -> void:
+	var at := Furnace.PRESS if furnace.claimed else furnace.player
+	var age := 24-furnace.sparks
+	for i in range(7):
+		var q := (at+Vector2(float(i-3)*age/3.0,-4.0-float((i%3)+1)*age/2.0)).round()
+		draw_rect(Rect2(q,Vector2(2,2)),Color("#f0b56f"))
 
 func draw_memorial_tile(memorial: Memorial, t: String, p: Vector2, x: int, y: int) -> void:
 	if t == "#":
@@ -712,11 +772,20 @@ func hud() -> void:
 		room_title = "FLOODED BOULEVARD"
 	elif route is Memorial:
 		room_title = "EMPTY MEMORIAL"
-	draw_string(font,Vector2(14,19),("SUNKEN HALLS  /  " if route is Sluice or route is Boulevard or route is Memorial else "CASTLE BLACKSTONE  /  " if route is Bastion or route is Granary or route is Hall else ("HOLLOW MINES  /  " if route is Mine or route is Cable or route is Canal or route is Den else "FALLEN GATE  /  "))+room_title,HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("#e4c8a3"))
+	elif route is Furnace:
+		room_title = "FURNACE FLOOR"
+	draw_string(font,Vector2(14,19),("EMBERFORGE  /  " if route is Furnace else "SUNKEN HALLS  /  " if route is Sluice or route is Boulevard or route is Memorial else "CASTLE BLACKSTONE  /  " if route is Bastion or route is Granary or route is Hall else ("HOLLOW MINES  /  " if route is Mine or route is Cable or route is Canal or route is Den else "FALLEN GATE  /  "))+room_title,HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("#e4c8a3"))
 	if (route is Court or route is Den or route is Hall or route is Memorial) and route.foe_hp > 0:
 		draw_string(font,Vector2(308,13),"DROWNED KING" if route is Memorial else ("HOLLOW KNIGHT" if route is Hall else ("THE DEVOURER" if route is Den else "THE GATEKEEPER")),HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color("#d9a686"))
 		draw_rect(Rect2(308,16,101,4),Color("#372826"))
 		draw_rect(Rect2(309,17,roundi(99.0*route.foe_hp/(Memorial.MAX_HP if route is Memorial else (Hall.MAX_HP if route is Hall else (Den.MAX_HP if route is Den else Court.MAX_HP)))),2),Color("#cc765d"))
+	if route is Furnace:
+		var furnace := route as Furnace
+		var tone := Color("#d4b07c") if furnace.temperable() else Color("#cd795c")
+		draw_string(font,Vector2(287,13),"HEAT %d" % roundi(furnace.heat),HORIZONTAL_ALIGNMENT_LEFT,-1,11,tone)
+		draw_rect(Rect2(287,17,84,3),Color("#4c3c32"))
+		draw_rect(Rect2(331,16,16,5),Color("#5e6352"))
+		draw_rect(Rect2(287,17,roundi(furnace.heat*0.84),2),tone)
 	var advice: String = route.hint()
 	draw_string(font,Vector2(624-font.get_string_size(advice,HORIZONTAL_ALIGNMENT_LEFT,-1,13).x,18),advice,HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("#d0ae7c"))
 	draw_rect(Rect2(0,320,640,40),Color("#17181e"))
@@ -730,4 +799,4 @@ func hud() -> void:
 		draw_rect(Rect2(145,126,350,97),Color(0.10,0.10,0.14,0.96))
 		draw_rect(Rect2(145,126,350,97),Color("#977e60"),false,1)
 		draw_string(font,Vector2(163,164),"Courier’s cache recovered" if route.returned else ("Borin fell in the mines" if route is Mine or route is Cable or route is Den else "Borin fell at the gate"),HORIZONTAL_ALIGNMENT_LEFT,-1,25,Color("#e4c8a3"))
-		draw_string(font,Vector2(165,197),"Q / START to return to the boulevard" if route is Memorial else ("Q / START to return to the granary" if route is Hall else ("Q / START to return to the road" if route is Bastion else ("Q / START to return to the canal" if route is Den else ("Q / START to return to Pumpworks" if route is Cable else ("Q / START to return to Gate Court" if route is Mine else ("Q / START to return to the lift" if route is Court else ("Q / START to return to Ironhold" if expedition.in_gallery else "Q / START to retry or return to the forge"))))))),HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("#c9b394"))
+		draw_string(font,Vector2(165,197),"Q / START to return to the memorial" if route is Furnace else ("Q / START to return to the boulevard" if route is Memorial else ("Q / START to return to the granary" if route is Hall else ("Q / START to return to the road" if route is Bastion else ("Q / START to return to the canal" if route is Den else ("Q / START to return to Pumpworks" if route is Cable else ("Q / START to return to Gate Court" if route is Mine else ("Q / START to return to the lift" if route is Court else ("Q / START to return to Ironhold" if expedition.in_gallery else "Q / START to retry or return to the forge")))))))),HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("#c9b394"))
