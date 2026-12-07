@@ -71,7 +71,7 @@ func _init(path := "user://ironbeard_checkpoint.json") -> void:
 	_enter_barracks(false)
 
 func _make_fighter() -> Fighter:
-	return Fighter.new(ledger.equipped(),ledger.data.fitting,ledger.data.body_armour)
+	return Fighter.new(ledger.equipped(),ledger.data.fitting,ledger.data.body_armour,ledger.data.discipline_mask)
 
 func _enter_barracks(practice: bool) -> void:
 	drill = practice
@@ -1170,4 +1170,20 @@ func _take_freehaul(canal: Canal) -> bool:
 	note = ""
 	canal.locker_empty = true
 	canal.status = "Mara left you a Freehaul Jack. Lighter on the roll, weaker behind a shield."
+	return true
+
+
+func learn_discipline(id: int) -> bool:
+	if not at_forge:
+		return false
+	var prior := ledger.snapshot()
+	if not ledger.learn(id):
+		return false
+	if not store.save_checkpoint(ledger.snapshot()):
+		ledger.restore(prior)
+		note = store.issue
+		return false
+	dirty = false
+	note = ""
+	route.fighter.discipline_mask = ledger.data.discipline_mask
 	return true

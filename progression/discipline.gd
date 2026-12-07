@@ -1,0 +1,45 @@
+extends RefCounted
+## One-time earned experience derives from persistent expedition facts.
+const CAP := 50
+const XP := {
+	"sentinel":30,"cache":35,"returned":35,"signal":30,"shift_log":20,"gatekeeper":90,
+	"pump_bled":25,"crew_rescued":50,"canal_bridge":20,"freehaul_loot":10,"devourer":100,
+	"blackstone_record":30,"granary_marks":15,"hollow_knight":110,"evacuation_register":20,
+	"refuge_names":25,"drowned_king":120,"tempered_blank":35,"iron_colossus":135,
+	"ash_eye_unbound":25,"ash_general":150,"first_works_rubbing":20,"workshop_seal":35,
+	"ancient_warden":160,"royal_confession":45,"hollow_king":200
+}
+const BRACE := 1
+const STEP := 2
+const HEW := 4
+const IDS := [BRACE, STEP, HEW]
+const ALL := BRACE | STEP | HEW
+const DATA := {
+	BRACE: ["Shield Timing","Perfect guard stays open 2 frames longer."],
+	STEP: ["Late Step","Roll immunity lasts 2 more frames."],
+	HEW: ["Economy of Iron","Heavy swings cost 4 less stamina; light is unchanged."]
+}
+
+static func cost_to_level(level: int) -> int:
+	var n := clampi(level,1,CAP)-1
+	return 100*n+15*n*(n-1)
+
+static func experience(snapshot: Dictionary) -> int:
+	var total := 0
+	for key: String in XP:
+		if snapshot.get(key,false) == true:
+			total += int(XP[key])
+	return total
+
+static func level_for(xp: int) -> int:
+	var level := 1
+	while level < CAP and xp >= cost_to_level(level+1):
+		level += 1
+	return level
+
+static func invested(mask: int) -> int:
+	var n := 0
+	for skill: int in IDS:
+		if mask & skill:
+			n += 1
+	return n

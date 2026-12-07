@@ -158,3 +158,7 @@ All 32 headless suites passed (820 assertions, including 142 in this route).
 ## Canal armour choice
 
 19 focused checks cover v28 migration, real west-bank navigation and ferry ride, changed collision at the return bridge, safe changes only on shore, locker transaction rollback, no duplicate or automatic equip, either body option persisted, roll cost with Fleet Hinge, block damage, perfect guarding and cold return. All 36 headless suites passed (896 checks), including the stock-axe campaign. Three native 640×360 graphical fixtures show the locker and both body choices. This is an early equipment loop, not the planned loot economy or full item catalogue.
+
+## Earned experience and training
+
+20 targeted checks cover initial and max level boundaries, distinct XP facts without duplicate rewards, late-block and late-roll timing windows, actual stamina spent on heavy swings, v29 migration, invalid saves, write rollback, Training tab actions, restrictions on training outside the forge and cold reload. All 37 headless suites passed (916 checks), including the untrained stock route through credits. Three native 640×360 fixtures show available training, a selected option and a learned technique. This is Borin's initial training, not the complete class trees or 50 levels of campaign content.

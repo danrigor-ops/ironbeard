@@ -428,7 +428,7 @@ func run() -> bool:
 	mark("Devourer Den")
 	if not (blackstone() and sunken_halls() and emberforge() and citadel() and forgotten() and throne_and_return()):
 		return false
-	return require(expedition.route.fighter.profile == Ledger.STOCK and expedition.ledger.iron() == 1 and expedition.ledger.data.weapon_temper == Ledger.Temper.NONE and not expedition.dirty, "stock loadout, intact cache and no pending writes")
+	return require(expedition.route.fighter.profile == Ledger.STOCK and expedition.ledger.iron() == 1 and expedition.ledger.data.weapon_temper == Ledger.Temper.NONE and expedition.ledger.data.discipline_mask == 0 and not expedition.dirty, "stock loadout, no training, intact cache and no pending writes")
 
 func _initialize() -> void:
 	var path := "user://campaign-route-%s-%s.json" % [OS.get_process_id(),Time.get_ticks_usec()]

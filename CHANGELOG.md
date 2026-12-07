@@ -43,3 +43,5 @@
 - Added the Field Pack, a one-time Gatewatch Hauberk pickup, a body slot and checkpoint v28.
 
 - Added the Freehaul Jack as an optional reward for reopening the Lower Canal bridge; save v29 records the one-time locker.
+
+- Added XP for first-time achievements, level-based training points, three forge-learned techniques and v30 save support.

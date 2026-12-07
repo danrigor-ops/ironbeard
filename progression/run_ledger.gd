@@ -6,13 +6,14 @@ const Profile = preload("res://combat/weapon_profile.gd")
 const STOCK = preload("res://combat/vanguard.tres")
 const SIDEGRADE = preload("res://combat/gatewright.tres")
 const Gear = preload("res://progression/field_gear.gd")
-const VERSION := 29
+const Discipline = preload("res://progression/discipline.gd")
+const VERSION := 30
 const FLAGS := ["shortcut","sentinel","cache","returned","forged","signal","shift_log","gatekeeper","pump_bled","blacksteel","crew_rescued","crew_isolated","canal_bridge","devourer","blackstone_watch","blackstone_record","granary_scale","granary_marks","hollow_knight","evacuation_register","boulevard_bridge","refuge_names","drowned_king","tempered_blank","iron_colossus","ash_eye_unbound","ash_general","field_dressing_used","first_works_seam","first_works_rubbing","workshop_seal","ancient_warden","north_binding_cut","south_binding_cut","royal_confession","hollow_king","homecoming_seen","gatewatch_loot","freehaul_loot"]
-const DEFAULTS := {"version":VERSION,"shortcut":false,"sentinel":false,"cache":false,"returned":false,"forged":false,"signal":false,"shift_log":false,"gatekeeper":false,"pump_bled":false,"blacksteel":false,"equipped":"vanguard","fitting":Fittings.NONE,"crew_rescued":false,"crew_isolated":false,"canal_bridge":false,"devourer":false,"blackstone_watch":false,"blackstone_record":false,"granary_scale":false,"granary_marks":false,"hollow_knight":false,"sluice_mode":"pressure","evacuation_register":false,"boulevard_bridge":false,"refuge_names":false,"drowned_king":false,"tempered_blank":false,"weapon_temper":Temper.NONE,"iron_colossus":false,"ash_eye_unbound":false,"citadel_salvage":"none","ash_general":false,"field_dressing_used":false,"first_works_seam":false,"first_works_rubbing":false,"workshop_seal":false,"ancient_warden":false,"north_binding_cut":false,"south_binding_cut":false,"royal_confession":false,"hollow_king":false,"homecoming_seen":false,"gatewatch_loot":false,"body_armour":Gear.NONE,"freehaul_loot":false}
+const DEFAULTS := {"version":VERSION,"shortcut":false,"sentinel":false,"cache":false,"returned":false,"forged":false,"signal":false,"shift_log":false,"gatekeeper":false,"pump_bled":false,"blacksteel":false,"equipped":"vanguard","fitting":Fittings.NONE,"crew_rescued":false,"crew_isolated":false,"canal_bridge":false,"devourer":false,"blackstone_watch":false,"blackstone_record":false,"granary_scale":false,"granary_marks":false,"hollow_knight":false,"sluice_mode":"pressure","evacuation_register":false,"boulevard_bridge":false,"refuge_names":false,"drowned_king":false,"tempered_blank":false,"weapon_temper":Temper.NONE,"iron_colossus":false,"ash_eye_unbound":false,"citadel_salvage":"none","ash_general":false,"field_dressing_used":false,"first_works_seam":false,"first_works_rubbing":false,"workshop_seal":false,"ancient_warden":false,"north_binding_cut":false,"south_binding_cut":false,"royal_confession":false,"hollow_king":false,"homecoming_seen":false,"gatewatch_loot":false,"body_armour":Gear.NONE,"freehaul_loot":false,"discipline_mask":0}
 
 # Added fields in each transition from the original schema. Each old payload has
 # exactly the keys available in its own version; later flags must never be accepted early.
-const ADDITIONS := {2:["signal"],3:["shift_log"],4:["gatekeeper"],5:["pump_bled","blacksteel"],6:["fitting"],7:["crew_rescued","crew_isolated"],8:["canal_bridge"],9:["devourer"],10:["blackstone_watch","blackstone_record"],11:["granary_scale","granary_marks"],12:["hollow_knight"],13:["sluice_mode","evacuation_register"],14:["boulevard_bridge","refuge_names"],15:["drowned_king"],16:["tempered_blank"],17:["weapon_temper"],18:["iron_colossus"],19:["ash_eye_unbound"],20:["citadel_salvage"],21:["ash_general","field_dressing_used"],22:["first_works_seam","first_works_rubbing"],23:["workshop_seal"],24:["ancient_warden"],25:["north_binding_cut","south_binding_cut","royal_confession"],26:["hollow_king"],27:["homecoming_seen"],28:["gatewatch_loot","body_armour"],29:["freehaul_loot"]}
+const ADDITIONS := {2:["signal"],3:["shift_log"],4:["gatekeeper"],5:["pump_bled","blacksteel"],6:["fitting"],7:["crew_rescued","crew_isolated"],8:["canal_bridge"],9:["devourer"],10:["blackstone_watch","blackstone_record"],11:["granary_scale","granary_marks"],12:["hollow_knight"],13:["sluice_mode","evacuation_register"],14:["boulevard_bridge","refuge_names"],15:["drowned_king"],16:["tempered_blank"],17:["weapon_temper"],18:["iron_colossus"],19:["ash_eye_unbound"],20:["citadel_salvage"],21:["ash_general","field_dressing_used"],22:["first_works_seam","first_works_rubbing"],23:["workshop_seal"],24:["ancient_warden"],25:["north_binding_cut","south_binding_cut","royal_confession"],26:["hollow_king"],27:["homecoming_seen"],28:["gatewatch_loot","body_armour"],29:["freehaul_loot"],30:["discipline_mask"]}
 
 var data := DEFAULTS.duplicate()
 
@@ -55,6 +56,11 @@ static func valid(value: Variant) -> bool:
 		return false
 	if (value.gatewatch_loot and not value.gatekeeper) or (value.freehaul_loot and not value.canal_bridge):
 		return false
+	var mask: Variant = value.get("discipline_mask")
+	if typeof(mask) not in [TYPE_INT,TYPE_FLOAT] or mask < 0 or mask > Discipline.ALL or mask != floor(mask):
+		return false
+	if Discipline.invested(int(mask)) > Discipline.level_for(Discipline.experience(value))-1:
+		return false
 	if typeof(value.get("body_armour")) != TYPE_STRING:
 		return false
 	if value.body_armour != Gear.NONE and (not Gear.BODY.has(value.body_armour) or not value[Gear.BODY[value.body_armour].owned_flag]):
@@ -82,6 +88,7 @@ static func normalize(value: Variant) -> Dictionary:
 	next.version = VERSION
 	if not valid(next):
 		return {}
+	next.discipline_mask = int(next.discipline_mask)
 	return next
 
 func restore(checkpoint: Dictionary) -> bool:
@@ -372,4 +379,20 @@ func take_freehaul() -> bool:
 	if not data.canal_bridge or data.freehaul_loot:
 		return false
 	data.freehaul_loot = true
+	return true
+
+
+func experience() -> int:
+	return Discipline.experience(data)
+
+func level() -> int:
+	return Discipline.level_for(experience())
+
+func training_points() -> int:
+	return level()-1-Discipline.invested(int(data.discipline_mask))
+
+func learn(id: int) -> bool:
+	if id not in Discipline.IDS or data.discipline_mask & id or training_points() < 1:
+		return false
+	data.discipline_mask |= id
 	return true

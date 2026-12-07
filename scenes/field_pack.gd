@@ -1,6 +1,7 @@
 extends RefCounted
 ## Small pause overlay with one swappable equipment slot and bound progression materials.
 const Gear = preload("res://progression/field_gear.gd")
+const Discipline = preload("res://progression/discipline.gd")
 const Expedition = preload("res://progression/expedition.gd")
 const Fittings = preload("res://combat/shield_fitting.gd")
 const ARMOUR = preload("res://art/vendor/spritecook/armour.png")
@@ -12,12 +13,26 @@ const PALE := Color("#ede0ce")
 const MUTED := Color("#c2aba0")
 var open := false
 var selected := 0
+var training_page := false
+var training_selection := 0
 
 func start(ex: Expedition) -> void:
 	open = true
+	training_page = false
 	selected = maxi(0,ex.ledger.body_armour_ids().find(ex.ledger.data.body_armour))
 
 func input(ex: Expedition) -> void:
+	if Input.is_action_just_pressed("light"):
+		training_page = not training_page
+		return
+	if training_page:
+		if Input.is_action_just_pressed("move_up"):
+			training_selection = posmod(training_selection-1,Discipline.IDS.size())
+		elif Input.is_action_just_pressed("move_down"):
+			training_selection = (training_selection+1)%Discipline.IDS.size()
+		elif Input.is_action_just_pressed("interact"):
+			ex.learn_discipline(Discipline.IDS[training_selection])
+		return
 	var ids := ex.ledger.body_armour_ids()
 	if Input.is_action_just_pressed("move_up") and ids.size() > 1:
 		selected = posmod(selected-1,ids.size())
@@ -38,10 +53,14 @@ func paint(canvas: Node2D,ex: Expedition) -> void:
 	canvas.draw_rect(Rect2(48,34,544,292),Color("#241d22"))
 	canvas.draw_rect(Rect2(48,34,544,292),Color("#8d6e59"),false)
 	canvas.draw_rect(Rect2(52,38,536,284),Color("#4e3d37"),false)
-	line(canvas,67,65,"FIELD PACK",24,GOLD)
-	line(canvas,438,63,"I / R3  Close",14,MUTED)
+	line(canvas,67,65,"TRAINING" if training_page else "FIELD PACK",24,GOLD)
+	line(canvas,326,63,"J / X  %s    ·    I / R3  Close" % ("Pack" if training_page else "Training"),14,MUTED)
 	canvas.draw_rect(Rect2(65,77,510,1),Color("#675349"))
+	if training_page:
+		paint_training(canvas,ex)
+		return
 	line(canvas,67,105,"BODY ARMOUR",13,GOLD)
+	line(canvas,335,102,"BORIN   •   LEVEL %d" % ex.ledger.level(),12,GOLD)
 	for i in range(ids.size()):
 		var y := 113+i*36
 		var worn: bool = ids[i] == ex.ledger.data.body_armour
@@ -71,6 +90,39 @@ func paint(canvas: Node2D,ex: Expedition) -> void:
 		line(canvas,67,249,"Stock protection   •   No extra roll cost",14,GOLD)
 		line(canvas,67,270,"Fit armour at the forge, cleared Gate Court, or canal banks.",13,MUTED)
 	var footer := "W / S or stick: Select   ·   E / B: Equip" if ex.armour_changes_safe() else "Fit armour at the forge, cleared Gate Court, or canal banks."
+	if not ex.note.is_empty() and (ex.note.contains("checkpoint") or ex.note.contains("Checkpoint")):
+		footer = ex.note
+	line(canvas,67,303,footer,13,MUTED)
+
+
+func paint_training(canvas: Node2D,ex: Expedition) -> void:
+	var level := ex.ledger.level()
+	var xp := ex.ledger.experience()
+	var next := Discipline.cost_to_level(level+1)
+	var base := Discipline.cost_to_level(level)
+	var points := ex.ledger.training_points()
+	line(canvas,67,104,"LEVEL %d   •   %d XP" % [level,xp],15,GOLD)
+	line(canvas,365,104,"%d training %s" % [points,"point" if points == 1 else "points"],14,GOLD)
+	canvas.draw_rect(Rect2(67,113,505,5),Color("#493530"))
+	var fill := 505.0 if level >= Discipline.CAP else 505.0*clampf(float(xp-base)/float(next-base),0.0,1.0)
+	canvas.draw_rect(Rect2(67,113,roundi(fill),5),Color("#c28d60"))
+	for i in range(Discipline.IDS.size()):
+		var id: int = Discipline.IDS[i]
+		var y := 132+i*38
+		var learned := (int(ex.ledger.data.discipline_mask) & id) != 0
+		canvas.draw_rect(Rect2(67,y,505,34),Color("#472e28") if i == training_selection else Color("#30252b"))
+		if i == training_selection:
+			canvas.draw_rect(Rect2(67,y,2,34),GOLD)
+		var badge := [SHIELD,ARMOUR,AXE][i] as Texture2D
+		canvas.draw_texture(badge,Vector2(78,y+7))
+		line(canvas,110,y+22,Discipline.DATA[id][0],15)
+		line(canvas,450,y+22,"LEARNED" if learned else "1 POINT",12,GOLD if learned else MUTED)
+	line(canvas,67,271,Discipline.DATA[Discipline.IDS[training_selection]][1],14,PALE)
+	var footer := "W / S or stick: Select   ·   E / B: Learn at the forge" if ex.at_forge else "Train with the smith at Ironhold."
+	if int(ex.ledger.data.discipline_mask) == Discipline.ALL:
+		footer = "All current techniques learned."
+	elif points == 0:
+		footer = "Earn more XP from new victories, discoveries and rescues."
 	if not ex.note.is_empty() and (ex.note.contains("checkpoint") or ex.note.contains("Checkpoint")):
 		footer = ex.note
 	line(canvas,67,303,footer,13,MUTED)

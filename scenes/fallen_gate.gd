@@ -974,6 +974,8 @@ func draw_forge() -> void:
 	draw_rect(Rect2(27,89,586,209),Color("#846759"),false,1)
 	draw_rect(Rect2(32,94,576,199),Color("#463631"),false,1)
 	draw_string(font,Vector2(36,41),"IRONHOLD  /  THE FIRST FORGE",HORIZONTAL_ALIGNMENT_LEFT,-1,24,Color("#f4d9a6"))
+	if expedition.ledger.training_points() > 0 and expedition.ledger.data.discipline_mask != Pack.Discipline.ALL:
+		draw_string(font,Vector2(434,40),"TRAINING   I / R3, THEN J / X",HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color("#deb780"))
 	draw_string(font,Vector2(36,66),"The smith: Brace for the blow, or roll clear?" if fitting_tab else "The smith: Good iron. You want a wider swing, or a quicker axe?",HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("#ddbd96"))
 	if fitting_tab:
 		draw_string(font,Vector2(47,116),"BLACKSTEEL STOCK  %s   /   ONE FITTING SLOT" % expedition.ledger.blacksteel_stock(),HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("#deb780"))

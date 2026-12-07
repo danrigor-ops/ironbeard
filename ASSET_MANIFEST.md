@@ -95,3 +95,5 @@ The title, field manual and opening cards reuse the documented CC0 quarry wall, 
 The Field Pack and armour rack reuse the existing free CC0 SpriteCook axe, shield, cube and armour icons at native size. No new purchases or generation.
 
 Mara’s locker uses the existing licensed coffer and an in-engine tint of the existing free SpriteCook armour icon. No additional assets or spending.
+
+The Training tab reuses the already documented free SpriteCook shield, armour and axe icons. No additional asset spend.

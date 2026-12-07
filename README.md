@@ -15,6 +15,7 @@ Open `project.godot` and press F5. Choose New Expedition to read the three skipp
 | Guard / Dodge | L / Space | LB / A |
 | Interact in Fallen Gate | E | B |
 | Open / close Field Pack | I | Right stick click |
+| Toggle Training tab while Field Pack is open | J | X |
 | Enter Signal Gallery from Ironhold | R | RB |
 | Switch axes / blacksteel tabs at the forge | K | Y |
 | Retry, drill or return from drill, return from gallery / swap profile in lab | Q | Start |

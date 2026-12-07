@@ -1,6 +1,7 @@
 extends RefCounted
 const Fittings = preload("res://combat/shield_fitting.gd")
 const Gear = preload("res://progression/field_gear.gd")
+const Discipline = preload("res://progression/discipline.gd")
 const Profile = preload("res://combat/weapon_profile.gd")
 enum Phase { IDLE, WINDUP, ACTIVE, RECOVERY, GUARD, DODGE }
 const MAX_STAMINA := 100
@@ -11,6 +12,7 @@ const DODGE_COST := 24
 var profile: Profile
 var fitting := Fittings.NONE
 var body_armour := Gear.NONE
+var discipline_mask := 0
 var phase := Phase.IDLE
 var tick := 0
 var stamina := MAX_STAMINA
@@ -24,8 +26,9 @@ var buffered := -1
 var regen_clock := 0
 var dodge_age := 0
 
-func _init(weapon: Profile, fitting_id := Fittings.NONE, armour_id := Gear.NONE) -> void:
+func _init(weapon: Profile, fitting_id := Fittings.NONE, armour_id := Gear.NONE, techniques := 0) -> void:
 	profile = weapon
+	discipline_mask = techniques & Discipline.ALL
 	body_armour = armour_id if Gear.BODY.has(armour_id) else Gear.NONE
 	if fitting_id in Fittings.IDS:
 		fitting = fitting_id
@@ -38,17 +41,20 @@ func aim(direction: Vector2) -> void:
 	if phase == Phase.IDLE and direction.length_squared() > 0.0:
 		facing = direction.normalized()
 
+func attack_cost(strength: int) -> int:
+	return maxi(1,profile.stamina_cost[strength]-(4 if strength == 1 and discipline_mask & Discipline.HEW else 0))
+
 func attack(strength: int) -> bool:
 	if strength not in [0, 1] or hp <= 0:
 		return false
 	if phase == Phase.RECOVERY and tick >= current.z - 6:
 		buffered = strength
 		return false
-	if phase != Phase.IDLE or stamina < profile.stamina_cost[strength]:
+	if phase != Phase.IDLE or stamina < attack_cost(strength):
 		return false
 	power = strength
 	current = profile.timings(strength)
-	stamina -= profile.stamina_cost[strength]
+	stamina -= attack_cost(strength)
 	swing_hits.clear()
 	phase = Phase.WINDUP
 	tick = 0
@@ -117,10 +123,10 @@ func strike(relative: Vector2, target: int) -> int:
 func take_damage(amount: int, source: Vector2) -> String:
 	if amount <= 0 or hp <= 0:
 		return "ignored"
-	if phase == Phase.DODGE and dodge_age >= 2 and dodge_age < 10:
+	if phase == Phase.DODGE and dodge_age >= 2 and dodge_age < (12 if discipline_mask & Discipline.STEP else 10):
 		return "evaded"
 	if phase == Phase.GUARD and source.normalized().dot(facing) >= 0.35:
-		if guard_age < PARRY_TICKS:
+		if guard_age < PARRY_TICKS+(2 if discipline_mask & Discipline.BRACE else 0):
 			if fitting == Fittings.BRACE:
 				stamina = mini(stamina+Fittings.BRACE_REFUND,MAX_STAMINA)
 			return "perfect"
