@@ -7,7 +7,7 @@ const MAP := [
 	"#gg....W...F....ggg#",
 	"#g..............Tgg#",
 	"#.E...........B....#",
-	"#g......C.P.......g#",
+	"#g......C.P.....U.g#",
 	"#ggg...........Oggg#",
 	"#gggg#.......##gggg#",
 	"####################",
@@ -18,6 +18,7 @@ const FORGE := Vector2(368,112)
 const CLINIC := Vector2(272,208)
 const WORKBENCH := Vector2(336,208)
 const OVEN := Vector2(496,240)
+const FREIGHT := Vector2(528,208)
 const SHIFT := Vector2(528,144)
 const BELL := Vector2(464,176)
 const LAST_PAGE := 3
@@ -36,6 +37,8 @@ var bell_ticks := 0
 var finished := false
 var shift_requested := false
 var shift_mastered := false
+var freight_mastered := false
+var freight_requested := false
 
 func _init() -> void:
 	player = ENTRY
@@ -105,6 +108,8 @@ func hint() -> String:
 		return "E / B: Speak with the keeper"
 	if common_oven and player.distance_to(OVEN) < 29.0:
 		return "E / B: Visit the common oven"
+	if player.distance_to(FREIGHT) < 25.0:
+		return "E / B: Counterweight" if shift_mastered else "Clear Second Shift first"
 	if player.distance_to(SHIFT) < 26.0:
 		return "E / B: Second Shift" if finished else "Trial opens after the last bell"
 	if player.distance_to(BELL) < 31.0:
@@ -126,6 +131,8 @@ func interact() -> void:
 		status = "KEEPER: The children are building a model floodgate. No locks on theirs."
 	elif common_oven and player.distance_to(OVEN) < 29.0:
 		status = "The first loaves go to the names on the door. Nobody needs a stamp."
+	elif shift_mastered and player.distance_to(FREIGHT) < 25.0:
+		freight_requested = true
 	elif finished and player.distance_to(SHIFT) < 26.0:
 		shift_requested = true
 	elif player.distance_to(BELL) < 31.0:

@@ -258,3 +258,7 @@ Exported the `073db59` source with the existing phone controls and save filename
 ## Second Shift records board
 
 37 Second Shift assertions now cover real stock-loadout runs, timing start/stop, modal interaction, fastest versus no-hit scores, weapon/temper isolation, independent dictionaries, impossible-run rejection and v45 migration. All 56 Godot suites passed (1,657 assertions), plus 578 alternate-route assertions. Reviewed five native frames, including an eight-row, fully unlocked board fixture. Private phone build is unchanged.
+
+## Counterweight trial
+
+43 focused assertions cover v46 compatibility, the Second Shift requirement, actual courtyard movement, rail locking, guarding versus a tram sweep, cutoff and reset, both brake orders, real stock-weapon clears for all three dwarves, retreat and record persistence. 57 Godot suites passed (1,700 assertions), plus 578 alternate-route assertions. Five native frames checked after matching the displayed rail to the moving contact bounds. This is assisted QA, not measured human playtime.

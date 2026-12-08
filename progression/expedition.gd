@@ -1,5 +1,6 @@
 extends RefCounted
 const Route = preload("res://world/fallen_route.gd")
+const Freight = preload("res://world/ironhold_counterweight.gd")
 const Shift = preload("res://world/ironhold_second_shift.gd")
 const Home = preload("res://world/ironhold_homecoming.gd")
 const Throne = preload("res://world/throne_hollow_king.gd")
@@ -319,7 +320,7 @@ func pack_clinic_kit(id: String) -> bool:
 func use_field_treatment() -> bool:
 	# The clinic kit takes priority only if it can help. Neither treatment
 	# is consumed on a failed checkpoint write.
-	if at_forge or drill or route is Home or route is Shift or route.fighter.hp <= 0 or dirty:
+	if at_forge or drill or route is Home or route is Shift or route is Freight or route.fighter.hp <= 0 or dirty:
 		return false
 	var patient := route.fighter
 	var id: String = ledger.data.clinic_kit
@@ -345,7 +346,7 @@ func use_field_treatment() -> bool:
 	return true
 
 func use_bell_dressing() -> bool:
-	if at_forge or drill or route is Home or route is Shift or route.fighter.hp <= 0 or route.fighter.hp >= 100 or dirty:
+	if at_forge or drill or route is Home or route is Shift or route is Freight or route.fighter.hp <= 0 or route.fighter.hp >= 100 or dirty:
 		return false
 	var prior := ledger.snapshot()
 	if not ledger.spend_bell_dressing():
@@ -1014,6 +1015,7 @@ func _open_homecoming() -> void:
 	home.unbound_names = ledger.data.unbound_names
 	home.finished = ledger.data.homecoming_seen
 	home.shift_mastered = ledger.data.second_shift
+	home.freight_mastered = ledger.data.counterweight
 	# Ending the expedition releases every travel back-reference.
 	_enter_barracks(false)
 	at_forge = false
@@ -1059,10 +1061,36 @@ func _return_from_second_shift() -> void:
 	route.player = Home.SHIFT
 	route.status = "Both rounds on the board. The bench is yours." if ledger.data.second_shift else "The practice press is ready when you are."
 
+func _open_counterweight(replay := false) -> void:
+	var room := Freight.new()
+	room.fighter = _make_fighter()
+	room.recorded = ledger.data.counterweight
+	if replay:
+		room.player = Freight.TAPPET
+		room.interact()
+	route = room
+
+func _leave_counterweight() -> void:
+	save_pending()
+	_open_homecoming()
+	route.player = Home.FREIGHT
+	route.status = "The tram is back on the line." if ledger.data.counterweight else "The rail trial can be tried again."
+
 func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 	if at_forge:
 		return
 	route.step(heading,action,guard)
+	if route is Freight:
+		var room := route as Freight
+		if room.cleared:
+			if ledger.capture_counterweight():
+				dirty = true
+			room.recorded = save_pending()
+		if room.returned:
+			_leave_counterweight()
+		elif room.restart:
+			_open_counterweight(true)
+		return
 	if route is Shift:
 		var shift := route as Shift
 		if shift.mastered:
@@ -1089,6 +1117,8 @@ func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 			save_pending()
 		if home.shift_requested and ledger.data.homecoming_seen and not dirty:
 			_open_second_shift()
+		elif home.freight_requested and ledger.data.second_shift and not dirty:
+			_open_counterweight()
 		elif route.returned:
 			_leave_homecoming()
 		return
@@ -1514,6 +1544,8 @@ func reset_or_drill() -> void:
 		if not dirty:
 			note = ""
 		_enter_barracks(true)
+	elif route is Freight:
+		_leave_counterweight()
 	elif route is Shift:
 		_return_from_second_shift()
 	elif route is Home:

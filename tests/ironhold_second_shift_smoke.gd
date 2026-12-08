@@ -131,9 +131,11 @@ func _initialize() -> void:
 	check(not Ledger.valid(corrupt),"records belonging to another dwarf are rejected")
 	corrupt = cold.ledger.snapshot()
 	corrupt.version = 45
-	corrupt.erase("shift_records")
+	for v in range(46,Ledger.VERSION+1):
+		for field in Ledger.ADDITIONS[v]:
+			corrupt.erase(field)
 	var migrated := Ledger.normalize(corrupt)
-	check(migrated.second_shift and migrated.shift_records.is_empty(),"a v45 completion preserves its board mark but does not invent a timed run")
+	check(not migrated.is_empty() and migrated.second_shift and migrated.shift_records.is_empty(),"a v45 completion preserves its board mark but does not invent a timed run")
 
 	var saved := early.ledger.snapshot()
 	for hero in [Ledger.Kit.DURGAN,Ledger.Kit.THRAIN]:
