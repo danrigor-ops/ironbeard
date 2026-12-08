@@ -4,7 +4,7 @@ const MAP := [
 	"####################",
 	"#...####...#...#...#",
 	"#.....A....N.......#",
-	"#..#.......#..#....#",
+	"#..#...T...#..#....#",
 	"#...#......#....#.X#",
 	"#..........#.......#",
 	"#..#....S..#...#...#",
@@ -13,6 +13,7 @@ const MAP := [
 	"####################",
 ]
 const ENTRY := Vector2(80,272)
+const TRIAGE := Vector2(240,112)
 const SERVICE := Vector2(272,208)
 const ARCHIVE := Vector2(208,80)
 const INFIRMARY := Vector2(240,240)
@@ -29,6 +30,7 @@ var selected := NONE
 var pending := NONE
 var return_service := false
 var hall_requested := false
+var triage_requested := false
 
 func _init() -> void:
 	player = ENTRY
@@ -67,6 +69,8 @@ func hint() -> String:
 		return "E / B: Back via the terrace postern"
 	if service_open and player.distance_to(SERVICE) < 27.0:
 		return "E / B: Back via the service passage"
+	if player.distance_to(TRIAGE) < 27.0:
+		return "E / B: Enter the Triage Post"
 	var at := station()
 	if at != NONE:
 		if selected != NONE:
@@ -88,6 +92,9 @@ func interact() -> void:
 	if service_open and player.distance_to(SERVICE) < 27.0:
 		returned = true
 		return_service = true
+		return
+	if player.distance_to(TRIAGE) < 27.0:
+		triage_requested = true
 		return
 	var at := station()
 	if at != NONE and selected == NONE:

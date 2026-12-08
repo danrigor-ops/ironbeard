@@ -140,3 +140,7 @@
 - **Emberforge Slag Yard (v41):** The optional south stair in Casting leads to a watch whose close fan and fixed scrap lob create different openings. Close Quench fits two lights into a close parry window; Long Arc reaches from beyond normal heavy range after a lob. Stock weapons can still win, and heavy flank hits can interrupt a live telegraph. The crew's old award grants 55 XP once; no changes to the Iron Colossus gate.
 - **Tested:** 52 Godot suites passed (1,494 assertions, including 23 focused checks), plus 578 alternate-route assertions. Reviewed four native frames. The private touch preview remains at the previous Quench Annex build.
 - **Next:** Give the Citadel an additional distinct encounter. Connect an expedition discovery with an Ironhold service.
+
+- **Citadel Triage Post (v42):** Find Nera in the Ash Citadel and lead her through two ward banks with different warning cycles. She follows terrain-safe footsteps and retreats to the alcove if caught; the mission remains retryable. Escort her to the stair for 65 XP and a new Ironhold clinic scene. The record-versus-supplies choice and the Ash General are unchanged.
+- **Tested:** 53 Godot suites passed (1,525 assertions, including 31 focused checks), plus 578 alternate-route assertions. Reviewed four native frames. Private phone preview unchanged.
+- **Next:** Let the rescued medic offer a practical Ironhold service, then expand optional routes in the late game.

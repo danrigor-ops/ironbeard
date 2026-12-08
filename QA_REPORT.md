@@ -230,3 +230,7 @@ Godot 4.7.2 Web non-threaded release export from development checkpoint `e36851f
 ## Emberforge Slag Yard
 
 23 focused assertions cover live fan timing, Close Quench versus stock at identical spacing, the short-reach tradeoff, a heavy flank interrupt, fixed lob telegraph, Long Arc versus stock from the rim, v40 save migration, collision and transition, retry, stock-axe victory and one-time 55 XP. All 52 standard Godot suites passed (1,494 assertions), plus 578 alternate-route assertions. Four native 640×360 fixtures reviewed. The phone preview, human timing and physical hardware validation were not updated.
+
+## Citadel Triage Post
+
+31 focused assertions cover save migration, staggered pulse warnings and damage, medic fallback, optional entry without selecting a salvage load, actual terrain and on-foot escort through both safe windows, the one-time handover and 65 XP, cold reload and epilogue dialogue. All 53 Godot suites passed (1,525 assertions), plus 578 alternate-route assertions. Four native 640×360 frames reviewed. Phone preview unchanged; human campaign timing unverified.

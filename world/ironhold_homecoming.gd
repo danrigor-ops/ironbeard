@@ -27,6 +27,7 @@ var recorded_refuge := false
 var royal_record := false
 var common_oven := false
 var keeper_workbench := false
+var triage_rescued := false
 var salvage := "none"
 var page := -1
 var bell_ticks := 0
@@ -72,6 +73,8 @@ func smith_line() -> String:
 	return "SMITH: Keep the isolator. From now on, both shifts get a key." if rescued_by_isolator else "SMITH: We made two forge keys. No one gets to lock a crew in again."
 
 func clinic_line() -> String:
+	if triage_rescued:
+		return "NERA: First rule of my clinic: no awards for hiding the injured."
 	match salvage:
 		"records": return "The marshal's orders are evidence now, not instructions."
 		"supplies": return "The field supplies made it upstairs. The last wrap went to a mason."

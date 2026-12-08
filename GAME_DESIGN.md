@@ -65,3 +65,7 @@ The Patternworks has three different approaches to an attack window: Quick Edge 
 ### Emberforge: Slag Yard
 
 The Casting Chamber's south stair leads to the old scrap impound. Its watch chooses a close sweep or a lob based on distance. A flank heavy can snag the hinge before a strike; a close parry opens a window for two Close Quench lights, a single heavy, or a cheaper stock light. From farther out, approach the fixed lob circle then use Long Arc's extra reach. All are optional; neither temper nor the crew's award is a progression gate.
+
+### Citadel of Ash: Triage Post
+
+Before choosing which salvage to save, the player can find Nera, a medic trapped behind two ward banks. Their staggered warnings make it safe to send the dwarf through before it is safe to lead two people. Nera follows the player's actual route, including turns around pillars. If a flare catches her she retreats, with no permanent loss; an early, patient crossing is the intended solution. Escorting her grants experience and changes the Ironhold clinic dialogue. The salvage decision and Ash General encounter remain independent.

@@ -113,3 +113,5 @@ Spillway Refuge reuses previously licensed wall, vine, grate, stair and Ironhold
 The Quench Annex uses existing licensed forge stones, grate, stair, blank and axe sprites. The hot jig, rail inlays, and trough ripples are pixel-aligned engine drawing. No new third-party assets or generation.
 
 The Emberforge Slag Yard reuses licensed forge stone, grate, stairs, coffer and hauler artwork. Scrap impact and attack warnings are engine-drawn; no new third-party assets or generation.
+
+The Citadel Triage Post reuses the licensed stairs, clinic props, battlement tiles and citizen sprite. Ward timing strips, gate flashes and the medic’s follow indicator are rendered in-engine. No paid or new third-party art.

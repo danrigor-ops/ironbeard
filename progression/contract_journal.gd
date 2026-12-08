@@ -89,6 +89,8 @@ static func entry(id: String, data: Dictionary) -> Dictionary:
 			if step[0] == "devourer":
 				var advice := "The saved hauler can lower the bridge from the west." if data.get("crew_isolated",false) else "Read the east sounding rail for Mara's salvaged chain."
 				return card(step[1],"STORY","Cross the Lower Canal and enter the Devourer den.",advice)
+			if step[0] == "ash_general" and not data.get("triage_rescued",false):
+				return card(step[1],"STORY",step[2],"Optional: the west wing leads to the trapped medic.")
 			if step[0] == "iron_colossus" and not data.get("quench_pattern",false):
 				return card(step[1],"STORY",step[2],"Optional: the north-east stair hides a third temper.")
 			if step[0] == "drowned_king":

@@ -7,6 +7,7 @@ const Warden = preload("res://world/forgotten_warden_sanctum.gd")
 const Workshop = preload("res://world/forgotten_echo_workshop.gd")
 const Works = preload("res://world/forgotten_first_works.gd")
 const Command = preload("res://world/citadel_command_hall.gd")
+const Triage = preload("res://world/citadel_triage_post.gd")
 const Wings = preload("res://world/citadel_salvage_wings.gd")
 const Terrace = preload("res://world/citadel_ash_terrace.gd")
 const Slag = preload("res://world/emberforge_slag_watch.gd")
@@ -69,6 +70,7 @@ var casting_return: Casting
 var slag_return: Casting
 var terrace_return: Terrace
 var wings_return: Wings
+var triage_return: Wings
 var command_return: Command
 var works_return: Works
 var workshop_return: Workshop
@@ -118,6 +120,7 @@ func _enter_barracks(practice: bool) -> void:
 	slag_return = null
 	terrace_return = null
 	wings_return = null
+	triage_return = null
 	command_return = null
 	works_return = null
 	workshop_return = null
@@ -166,6 +169,7 @@ func enter_gallery() -> bool:
 	slag_return = null
 	terrace_return = null
 	wings_return = null
+	triage_return = null
 	command_return = null
 	works_return = null
 	workshop_return = null
@@ -778,6 +782,26 @@ func _leave_wings() -> void:
 	terrace_return = null
 	route.player = Terrace.SERVICE_DOOR if wings.return_service else Terrace.OUTLET
 
+func _enter_triage(wings: Wings) -> void:
+	wings.triage_requested = false
+	triage_return = wings
+	var post := Triage.new()
+	post.fighter = wings.fighter
+	if ledger.data.triage_rescued:
+		post.restore_rescue()
+	route = post
+
+func _leave_triage(retry := false) -> void:
+	var post := route as Triage
+	route = triage_return
+	triage_return = null
+	route.player = Wings.TRIAGE
+	if retry and post.fighter.hp <= 0:
+		var ready := _make_fighter()
+		for room: Route in [route,terrace_return,casting_return,patterns_return,furnace_return,memorial_return,boulevard_return,sluice_return,hall_return,granary_return,bastion_return,den_return,canal_return,cable_return,mine_return,court_return,landing_return,gallery_return]:
+			room.fighter = ready
+	route.status = "Nera is headed for Ironhold. The salvage lift is still yours to decide." if ledger.data.triage_rescued and ledger.data.citadel_salvage == Wings.NONE else "Back at the salvage wings."
+
 func _capture_wing_choice(wings: Wings, id: String) -> void:
 	var prior := ledger.snapshot()
 	if not ledger.capture_citadel_salvage(id):
@@ -923,6 +947,7 @@ func _open_homecoming() -> void:
 	home.salvage = ledger.data.citadel_salvage
 	home.common_oven = ledger.data.common_oven
 	home.keeper_workbench = ledger.data.keeper_workbench
+	home.triage_rescued = ledger.data.triage_rescued
 	home.finished = ledger.data.homecoming_seen
 	# Ending the expedition releases every travel back-reference.
 	_enter_barracks(false)
@@ -1029,8 +1054,18 @@ func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 		if command.returned:
 			_leave_command()
 		return
+	if route is Triage:
+		if route.claimed and ledger.rescue_triage_medic():
+			dirty = true
+			save_pending()
+		if route.returned:
+			_leave_triage()
+		return
 	if route is Wings:
 		var wings := route as Wings
+		if wings.triage_requested:
+			_enter_triage(wings)
+			return
 		if wings.pending != Wings.NONE:
 			var id := wings.pending
 			wings.pending = Wings.NONE
@@ -1375,6 +1410,9 @@ func reset_or_drill() -> void:
 	elif route is Command:
 		save_pending()
 		_leave_command()
+	elif route is Triage:
+		save_pending()
+		_leave_triage(true)
 	elif route is Wings:
 		save_pending()
 		_leave_wings()
