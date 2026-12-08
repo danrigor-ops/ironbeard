@@ -1,4 +1,5 @@
 extends "res://tests/emberforge_casting_smoke.gd"
+const Gear = preload("res://progression/field_gear.gd")
 const Slag = preload("res://world/emberforge_slag_watch.gd")
 
 func wake_fan(r: Slag, gap: float) -> void:
@@ -113,6 +114,25 @@ func _initialize() -> void:
 	ex.field_tick(Vector2.ZERO,"interact",false)
 	check(ex.ledger.experience() == before+55,"repeated locker use pays nothing")
 	var cold := Expedition.new(path)
+	check(Gear.PLATE in cold.ledger.body_armour_ids() and cold.ledger.data.body_armour == Gear.NONE,"earned plate available after reload, not auto-equipped")
+	var old := cold.ledger.snapshot()
+	old.version = 52
+	check(Gear.PLATE not in Ledger.new().body_armour_ids(),"fresh hero does not own plate")
+	check(not Ledger.normalize(old).is_empty(),"v52 earned slag award migrates")
+	old.body_armour = Gear.PLATE
+	check(Ledger.normalize(old).is_empty(),"impossible old equipped plate rejected")
+	check(cold.equip_body_armour(Gear.PLATE) and s.load_checkpoint().body_armour == Gear.PLATE,"forge equips and saves plate")
+	var plate := cold._make_fighter()
+	var bare := Fighter.new(cold.ledger.equipped())
+	for f in [plate,bare]:
+		f.aim(Vector2.RIGHT)
+		f.guard(true)
+		check(f.take_damage(20,Vector2.RIGHT) == "perfect" and f.stamina == 100,"parry unchanged")
+		for i in 12: f.step()
+		check(f.take_damage(20,Vector2.RIGHT) == "blocked" and f.hp == 96,"normal chip unchanged")
+	check(plate.stamina == 95 and bare.stamina == 90 and plate.dodge_cost() == bare.dodge_cost()+5,"plate trades five cheaper guard stamina for five dearer rolls")
+	cold = Expedition.new(path)
+	check(cold._make_fighter().body_armour == Gear.PLATE,"equipped plate survives cold reload")
 	room = enter_casting(cold)
 	room.player = Casting.YARD
 	cold.field_tick(Vector2.ZERO,"interact",false)

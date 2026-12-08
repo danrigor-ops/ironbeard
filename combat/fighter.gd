@@ -163,7 +163,7 @@ func take_damage(amount: int, source: Vector2) -> String:
 			if kit.id == HeroKit.BORIN and discipline_mask & Discipline.SIGNATURE:
 				reprisal_ticks = 60
 			return _record_defense("perfect")
-		var cost := maxi(4, ceili(amount * 0.5))
+		var cost := maxi(4, ceili(amount * 0.5)-int(Gear.BODY.get(body_armour,{}).get("guard_discount",0)))
 		if stamina >= cost:
 			stamina -= cost
 			var reduction := int(Gear.BODY.get(body_armour,{}).get("chip_reduction",0))

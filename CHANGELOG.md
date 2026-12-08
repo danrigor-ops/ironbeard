@@ -95,3 +95,5 @@
 - At half health the Ash General calls a fixed reserve rank after the two existing pulses, with full warning and longer punish recovery.
 
 - Added a free, two-press training reset at the forge. Refund invested skill points without changing experience or equipment.
+
+- Added rare Ashworks Plate as a Slag Yard reward, with a normal-guard stamina discount and costlier dodges; compatible with legitimately earned older awards.

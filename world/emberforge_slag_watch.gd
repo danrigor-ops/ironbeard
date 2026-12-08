@@ -117,4 +117,4 @@ func interact() -> void:
 		returned = true
 	elif player.distance_to(LOCKER) < 29.0 and foe_state == Sentry.DEAD and not claimed:
 		claimed = true
-		status = "Award: No injuries. The inspector never came below. +55 XP."
+		status = "Crew award: Ashworks Plate and 55 XP. The inspector never came below."

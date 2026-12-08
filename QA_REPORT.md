@@ -314,3 +314,5 @@ Exported `287f5a7` with the same mobile controls, URL and checkpoint name. Verif
 - Ash General reserve rank: 61 suites, 1,853 assertions; four new checks verify half-health commitment, fixed lanes, complete third warning, damage and delayed recovery. Both existing stock route tests passed. No physical controller or first-time duration test.
 
 - Forge respec: 61/61 suites, 1,861 assertions. Eight new tests verified confirmation/cancellation, failed write rollback, XP invariance, single refund, reallocation and cold reload. Three native Training frames captured and inspected; the confirmation line is inside the panel. Physical iPhone/controller test pending.
+
+- Ashworks Plate v53: 61 suites / 1,872 assertions, including 34 Slag Watch checks. Valid old award, invalid old equipped ID, forge equip, cold reload, unchanged parry/chip, and actual stamina tradeoff checked. Alternate Durgan/Thrain stock and forged campaigns passed 594 further assertions. Six-row inventory visual review pending; no human time inferred.

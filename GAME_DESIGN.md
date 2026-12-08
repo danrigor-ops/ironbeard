@@ -78,3 +78,7 @@ Crossing the First Works seam opens an optional stair. The player can physically
 
 ### Training experimentation
 Resetting a build at the forge is free, with an explicit second Guard press. XP stays earned and points are recomputed from the purchased mask; no separate currency refund can be duplicated. Retraining respects the class signature prerequisite. It lets players explore sidegrade mechanics rather than penalizing early mistakes. No respec while an expedition or practice fight is active.
+
+### Slag Yard equipment reward
+
+The optional yard watch guards more than a ledger entry: the locker earns Ashworks Plate, a rare body sidegrade. Normal blocks cost up to five less stamina (minimum four), while dodges cost five more. Chip damage and perfect guards are unchanged. The existing earned crew award is the ownership fact; previous explorers retain their reward rather than fight it again. The stock path remains viable.

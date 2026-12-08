@@ -129,14 +129,18 @@ func paint(canvas: Node2D,ex: Expedition) -> void:
 	line(canvas,335,102,"%s   •   LEVEL %d" % [ex.ledger.Kit.NAMES[ex.ledger.data.hero].get_slice(" ",0).to_upper(),ex.ledger.level()],12,GOLD)
 	for i in range(ids.size()):
 		var compact := ids.size() > 4
-		var y := 111+i*(22 if compact else 28)
-		var height := 20 if compact else 26
+		var y := 111+i*(19 if ids.size() > 5 else (22 if compact else 28))
+		var height := 18 if ids.size() > 5 else (20 if compact else 26)
 		var worn: bool = ids[i] == ex.ledger.data.body_armour
 		canvas.draw_rect(Rect2(65,y,240,height),Color("#472e28") if i == selected else Color("#30252b"))
 		if i == selected:
 			canvas.draw_rect(Rect2(65,y,2,height),GOLD)
 		if ids[i] != Gear.NONE:
-			canvas.draw_texture(ARMOUR,Vector2(75,y+(0 if compact else 3)),Color("#a5c5bc") if ids[i] in [Gear.JACK,Gear.COAT] else Color.WHITE)
+			var tint := Color("#d6a06d") if ids[i] == Gear.PLATE else (Color("#a5c5bc") if ids[i] in [Gear.JACK,Gear.COAT] else Color.WHITE)
+			if ids.size() > 5:
+				canvas.draw_texture_rect(ARMOUR,Rect2(75,y+1,16,16),false,tint)
+			else:
+				canvas.draw_texture(ARMOUR,Vector2(75,y+(0 if compact else 3)),tint)
 		line(canvas,103,y+height-5,title(ids[i]),14)
 		if worn:
 			line(canvas,253,y+height-5,"WORN",10,GOLD)
@@ -153,7 +157,10 @@ func paint(canvas: Node2D,ex: Expedition) -> void:
 	elif ex.ledger.data.bell_restored and not ex.ledger.data.bell_dressing_used:
 		line(canvas,490,212,"DRESSING C / L3",10,GOLD)
 	canvas.draw_rect(Rect2(65,226,510,1),Color("#675349"))
-	if id == Gear.COAT:
+	if id == Gear.PLATE:
+		line(canvas,67,249,"RARE  •  Normal blocks cost up to 5 less stamina.",14,GOLD)
+		line(canvas,67,270,"Rolls cost 5 more stamina. Chip damage and parries unchanged.",13,MUTED)
+	elif id == Gear.COAT:
 		var coat: Dictionary = Gear.BODY[id]
 		line(canvas,67,249,"%s  •  Evading a hit refunds %d stamina, once per roll." % [coat.tier,coat.evade_refund],14,GOLD)
 		line(canvas,67,270,"Heavy swings cost %d more stamina. Empty rolls get no refund." % -coat.heavy_reduction,13,MUTED)
