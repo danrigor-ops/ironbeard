@@ -117,3 +117,5 @@ The Emberforge Slag Yard reuses licensed forge stone, grate, stairs, coffer and 
 The Citadel Triage Post reuses the licensed stairs, clinic props, battlement tiles and citizen sprite. Ward timing strips, gate flashes and the medic’s follow indicator are rendered in-engine. No paid or new third-party art.
 
 Nera’s clinic tab uses the existing licensed SpriteCook cube with distinct in-engine tints for the two fictional supplies. No new art pack or spending.
+
+The Names Archive uses the already licensed walls, floor, grates, stair, coffer and scroll assets. The mirror orientations, beam and lens are engine-drawn at native resolution. No new art pack or paid generation.

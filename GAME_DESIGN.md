@@ -71,3 +71,7 @@ The Casting Chamber's south stair leads to the old scrap impound. Its watch choo
 Before choosing which salvage to save, the player can find Nera, a medic trapped behind two ward banks. Their staggered warnings make it safe to send the dwarf through before it is safe to lead two people. Nera follows the player's actual route, including turns around pillars. If a flare catches her she retreats, with no permanent loss; an early, patient crossing is the intended solution. Escorting her grants experience and changes the Ironhold clinic dialogue. The salvage decision and Ash General encounter remain independent.
 
 Nera's service is in the Field Pack (Heal while the pack is open). At Ironhold, choose the Red Wrap to regain health or Ember Salts to regain stamina. Both share one dose; changing recipes cannot refill it. The Ash General and Ancient Warden milestones each replace a spent dose. Heal in the field uses a beneficial clinic kit before the existing Bell dressing, and never spends something that cannot help.
+
+### Forgotten Kingdom: Names Archive
+
+Crossing the First Works seam opens an optional stair. The player can physically trace a beam and turn three reversible mirrors; only current entering the lens from the north releases the archive gate. The beam and door use the same tile trace, so a wrong turn has a visible, recoverable result. The roll recovers the names of people bound to royal work and is acknowledged beside the evidence brought to Ironhold. It does not solve the main Echo Workshop or substitute for the royal confession.

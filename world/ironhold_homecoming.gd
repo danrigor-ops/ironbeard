@@ -28,6 +28,7 @@ var royal_record := false
 var common_oven := false
 var keeper_workbench := false
 var triage_rescued := false
+var unbound_names := false
 var salvage := "none"
 var page := -1
 var bell_ticks := 0
@@ -59,6 +60,12 @@ func step(heading: Vector2, action := "", guard := false) -> void:
 	super.step(heading,"interact" if action == "interact" else "",false)
 
 func witness_line() -> String:
+	if unbound_names and royal_record:
+		return "The names come first now. The king’s confession is below them."
+	if unbound_names and named_refuge:
+		return "The names from the refuge and the archive share one wall."
+	if unbound_names:
+		return "The archive names are on the first wall. Every family can add its own."
 	if royal_record and named_refuge:
 		return "Names on the wall. His admission is underneath, in smaller letters."
 	if royal_record:

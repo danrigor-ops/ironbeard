@@ -148,3 +148,7 @@
 - **Nera’s clinic (v43):** After the Citadel rescue, the Field Pack at Ironhold lets you pack either the Red Wrap (health) or Ember Salts (stamina). One shared dose refills after the Ash General and Ancient Warden milestones. Swapping treatments, dying or saving and reloading does not create an extra dose. A Bell dressing is still available when no clinic treatment can help.
 - **Tested:** 54 Godot suites passed (1,546 assertions, including 21 focused checks), plus 578 alternate-route assertions. Reviewed five native frames. Private preview remains at the Quench Annex; no human duration claim.
 - **Next:** Expand the Forgotten Kingdom late-game route and refresh the private preview after testing these new optional encounters.
+
+- **Forgotten Names Archive (v44):** Cross the First Works seam and take the optional archive stair. Three reversible mirrors route a live beam into a directional lens; the same trace drives the visible path and the walkable gate. Read the names for 55 XP and a changed witness wall in Ironhold. The Echo Workshop, Ancient Warden and royal confession remain independent.
+- **Tested:** 55 Godot suites passed (1,607 assertions, including 61 archive checks), plus 578 alternate-route assertions. Reviewed five native fixture frames. The private preview has not yet been updated.
+- **Next:** Bring the archive record into the final confrontation without taking away the normal boss fight.

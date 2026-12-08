@@ -238,3 +238,7 @@ Godot 4.7.2 Web non-threaded release export from development checkpoint `e36851f
 ## Ironhold clinic
 
 21 focused assertions cover v42 migration, invalid dose markers, real keyboard menu and field controls, forge-only recipe swaps, rollback after a failed write, capped healing, exact stamina gain, existing Bell dressing compatibility, cold reload and milestone-only refill. All 54 Godot suites passed (1,546 assertions), plus 578 alternate-route assertions. Five native 640×360 frames reviewed. The private phone build was not updated in this batch.
+
+## Forgotten Names Archive
+
+61 focused assertions include all eight mirror states, trace geometry, a genuinely sealed gate, reversible mirror control, a physical path to recover the record and its one-time 55 XP, v43 migration, cold re-entry and the Ironhold witness wall. Updating a clinic test's v42 fixture to remove all later fields corrected its initial schema mismatch. The clean rerun passed all 55 suites (1,607 assertions); 578 separate alternate-route assertions passed. Five 640×360 fixture frames reviewed. No new private deployment or human duration validation.

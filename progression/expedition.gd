@@ -5,6 +5,7 @@ const Throne = preload("res://world/throne_hollow_king.gd")
 const Vault = preload("res://world/throne_binding_vault.gd")
 const Warden = preload("res://world/forgotten_warden_sanctum.gd")
 const Workshop = preload("res://world/forgotten_echo_workshop.gd")
+const NamesArchive = preload("res://world/forgotten_names_archive.gd")
 const Works = preload("res://world/forgotten_first_works.gd")
 const Command = preload("res://world/citadel_command_hall.gd")
 const Clinic = preload("res://progression/clinic_kit.gd")
@@ -74,6 +75,7 @@ var wings_return: Wings
 var triage_return: Wings
 var command_return: Command
 var works_return: Works
+var archive_return: Works
 var workshop_return: Workshop
 var warden_return: Warden
 var vault_return: Vault
@@ -124,6 +126,7 @@ func _enter_barracks(practice: bool) -> void:
 	triage_return = null
 	command_return = null
 	works_return = null
+	archive_return = null
 	workshop_return = null
 	warden_return = null
 	vault_return = null
@@ -173,6 +176,7 @@ func enter_gallery() -> bool:
 	triage_return = null
 	command_return = null
 	works_return = null
+	archive_return = null
 	workshop_return = null
 	warden_return = null
 	vault_return = null
@@ -909,6 +913,21 @@ func _leave_first_works() -> void:
 	command_return = null
 	route.player = Command.OUTLET
 
+func _enter_names_archive(works: Works) -> void:
+	works.archive_requested = false
+	archive_return = works
+	var archive := NamesArchive.new()
+	archive.fighter = works.fighter
+	if ledger.data.unbound_names:
+		archive.restore_archive()
+	route = archive
+
+func _leave_names_archive() -> void:
+	route = archive_return
+	archive_return = null
+	route.player = Works.ARCHIVE_STAIR
+	route.status = "Back at the First Works. The lower workshop is north-east."
+
 func _enter_workshop(works: Works) -> void:
 	works.workshop_requested = false
 	works_return = works
@@ -990,6 +1009,7 @@ func _open_homecoming() -> void:
 	home.common_oven = ledger.data.common_oven
 	home.keeper_workbench = ledger.data.keeper_workbench
 	home.triage_rescued = ledger.data.triage_rescued
+	home.unbound_names = ledger.data.unbound_names
 	home.finished = ledger.data.homecoming_seen
 	# Ending the expedition releases every travel back-reference.
 	_enter_barracks(false)
@@ -1068,8 +1088,18 @@ func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 		if route.returned:
 			_leave_workshop()
 		return
+	if route is NamesArchive:
+		if route.claimed and ledger.read_unbound_names():
+			dirty = true
+			save_pending()
+		if route.returned:
+			_leave_names_archive()
+		return
 	if route is Works:
 		var works := route as Works
+		if works.archive_requested and ledger.data.first_works_seam:
+			_enter_names_archive(works)
+			return
 		if works.shortcut_open and ledger.capture_first_works_seam():
 			dirty = true
 		if works.witness_read and ledger.capture_first_works_rubbing():
@@ -1446,6 +1476,9 @@ func reset_or_drill() -> void:
 	elif route is Workshop:
 		save_pending()
 		_leave_workshop()
+	elif route is NamesArchive:
+		save_pending()
+		_leave_names_archive()
 	elif route is Works:
 		save_pending()
 		_leave_first_works()

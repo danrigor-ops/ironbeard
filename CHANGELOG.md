@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Added the Names Archive. Turn three mirrors to route a live beam and recover a roll of names the crown tried to bind.
 - Rescuing Nera opens the clinic tab. Pack health or stamina relief in one shared pouch, resupplied at two late-game boss milestones.
 - Added the Citadel Triage Post. Lead Nera through both ward banks, then meet her at the Ironhold clinic in the epilogue.
 - Added the Slag Yard and its watch. Parry the fan for a tight close-range opening, or evade the scrap lob and use a longer weapon from the rim.

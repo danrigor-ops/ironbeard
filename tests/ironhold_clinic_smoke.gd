@@ -8,8 +8,9 @@ func run() -> void:
 		current[key] = true
 	var old := current.duplicate()
 	old.version = 42
-	for key: String in Ledger.ADDITIONS[43]:
-		old.erase(key)
+	for version in range(43,Ledger.VERSION+1):
+		for key: String in Ledger.ADDITIONS[version]:
+			old.erase(key)
 	check(Ledger.normalize(old) == current,"old v42 keeps rescued medic but does not pack a free treatment")
 	var invalid := current.duplicate()
 	invalid.triage_rescued = false

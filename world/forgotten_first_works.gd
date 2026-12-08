@@ -7,7 +7,7 @@ const MAP := [
 	"#........##....W...#",
 	"#..###...##....##..#",
 	"#.E.......D........#",
-	"#....#...##....#...#",
+	"#....#...##....#A..#",
 	"#....S...##........#",
 	"#........##........#",
 	"####################",
@@ -17,6 +17,7 @@ const NORTH := Vector2(176,80)
 const SOUTH := Vector2(176,240)
 const RECEIVER := Vector2(304,176)
 const BRIDGE := Vector2(336,176)
+const ARCHIVE_STAIR := Vector2(528,208)
 const WITNESS := Vector2(496,112)
 const OUTLET := Vector2(592,48)
 const BURIED_NORTH := Vector2(272,80)
@@ -29,6 +30,7 @@ var north := Dial.DEAD_END
 var south := Dial.OPEN_CIRCUIT
 var witness_read := false
 var workshop_requested := false
+var archive_requested := false
 
 func _init() -> void:
 	player = ENTRY
@@ -64,6 +66,8 @@ func hint() -> String:
 		return "Receiver connected" if shortcut_open else "E / B: Turn the relay"
 	if player.distance_to(WITNESS) < 28.0:
 		return "E / B: Read the stone rubbing"
+	if shortcut_open and player.distance_to(ARCHIVE_STAIR) < 28.0:
+		return "E / B: Enter the names archive"
 	if player.distance_to(OUTLET) < 33.0:
 		return "E / B: Enter the lower workshop" if shortcut_open else "The workshop is across the seam"
 	return ""
@@ -79,7 +83,9 @@ func interact() -> void:
 		status = "A foreman's rule: No voice shall hold the stone alone."
 		return
 	if shortcut_open:
-		if player.distance_to(OUTLET) < 33.0:
+		if player.distance_to(ARCHIVE_STAIR) < 28.0:
+			archive_requested = true
+		elif player.distance_to(OUTLET) < 33.0:
 			workshop_requested = true
 		return
 	var at_north := player.distance_to(NORTH) < 30.0
