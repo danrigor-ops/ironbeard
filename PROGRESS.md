@@ -1,6 +1,6 @@
 # Development tracker
 
-**Phase:** Eight-chapter internal route, now with a saved choice of three dwarves. The owner-only web preview includes all three dwarves and both Ironhold post-credits trials. No public playable release or measured human playtime.
+**Phase:** Eight-chapter internal route, now with a saved choice of three dwarves. The owner-only web preview includes all three dwarves, both Ironhold trials, the Blackstone branch and the Trip Log. No public playable release or measured human playtime.
 
 - **Designed:** 8-chapter campaign spine, Ironhold progression, three different dwarven combat roles, distinct 16-bit silhouette rules and pixel dimensions. Scope targets are not implemented content.
 - **Implemented:** Godot 4 project at 640×360 using nearest filtering and integer scaling. Internal lab with checked keyboard/controller bindings, three authored attack profiles, deterministic weight/stamina windows, frontal guard, perfect block, dodge windows and once-per-swing blocking of duplicate hits.
@@ -187,3 +187,7 @@
 - **Blackstone Quarry Refuge (v50):** The Watch Loft's signed order opens the quarry stair. Transfer one weight between two real spans, reverse it from the center if needed, and pin both crossings permanently from the far bank. The register names thirty-six evacuees and opens a clerk's stair to the Hall's north balcony. It does not break the Hollow Knight's oath or skip combat. Ironhold's witness wall reflects the discovery.
 - **Tested:** 60 Godot suites (1,763 assertions, 21 focused), plus 578 alternate-route assertions. Five native frames reviewed, with brighter bridge edges to distinguish open spans from gaps. The branch and both pinned crossings persist safely. The private web build is unchanged.
 - **Next:** Refresh the owner-only preview with the Blackstone branch and Trip Log; then deepen another mid-campaign route.
+
+- **Private phone preview v7:** The same owner-only link now runs gameplay checkpoint `d45c0c0`. It adds the Watch Loft, Quarry Refuge and the local Trip Log without changing the save filename or access.
+- **Tested:** Godot Web export, cache-versioned pack, streamed engine validation and all 15 simulated touch inputs. The export source passed 249 focused and clean-route assertions. A v47 save kept its dwarf, equipment, Counterweight win and both personal-best records; the Trip Log starts partial with no invented times. Physical iPhone gameplay, Safari saves and first-time duration remain unverified.
+- **Next:** Deepen mandatory mid-campaign play and gather first-time observations on the refreshed preview.

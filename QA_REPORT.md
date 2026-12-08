@@ -278,3 +278,7 @@ Exported `ddd03f1` with the same mobile controls and save filename. Verified com
 ## Blackstone Quarry Refuge
 
 21 focused assertions verify v49 migration, the signed order prerequisite, closed and moving bridge collision, reversible routing, long-term anchor state, independent 55 XP and register, actual north balcony arrival, the untouched boss and evidence, cleanup of travel references and the witness-wall reaction. All 60 Godot suites passed (1,763 assertions), plus 578 alternate-route assertions. Reviewed five native fixture frames. No human duration validation.
+
+## Private phone preview v7
+
+Exported `d45c0c0` with the same mobile controls and checkpoint filename. Verified the versioned pack, compressed WASM, and 15 simulated touch press/release mappings. The exact export source passed 249 assertions across the Watch Loft, Quarry Refuge, Trip Log, Counterweight and the clean route. An isolated v47 slot kept Durgan, his fitted weapon and temper, both trial wins and both best times. The Trip Log marked the older run partial without inventing time; later Blackstone facts remained unearned. Verified the live URL and unchanged owner-only audience. This is not a physical iPhone test, verified human duration or a public playable release.
