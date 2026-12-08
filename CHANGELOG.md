@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Added the Quench Annex, an optional Emberforge workshop. Unlatch the short rail and carry a hot jig to the bath to learn Close Quench, a light-attack temper.
 - Added the keeper’s repair bench and the Sluicekeeper Coat. An actual evade refunds stamina once per roll, but heavy swings cost more.
 
 - Added the Sunken Halls Spillway Refuge: cross two moving flood fronts, free the keeper, and unlock an extra refuge for the Drowned King fight.

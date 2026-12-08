@@ -10,6 +10,7 @@ const Command = preload("res://world/citadel_command_hall.gd")
 const Wings = preload("res://world/citadel_salvage_wings.gd")
 const Terrace = preload("res://world/citadel_ash_terrace.gd")
 const Casting = preload("res://world/emberforge_casting.gd")
+const Quench = preload("res://world/emberforge_quench.gd")
 const Patterns = preload("res://world/emberforge_patternworks.gd")
 const Temper = preload("res://combat/weapon_temper.gd")
 const Furnace = preload("res://world/emberforge_furnace.gd")
@@ -209,6 +210,7 @@ func _draw() -> void:
 	var spillway := route as Spillway
 	var memorial := route as Memorial
 	var furnace := route as Furnace
+	var quench := route as Quench
 	var patterns := route as Patterns
 	var casting := route as Casting
 	var terrace := route as Terrace
@@ -231,6 +233,8 @@ func _draw() -> void:
 		map = Memorial.MAP
 	if furnace != null:
 		map = Furnace.MAP
+	if quench != null:
+		map = Quench.MAP
 	if patterns != null:
 		map = Patterns.MAP
 	if casting != null:
@@ -297,6 +301,9 @@ func _draw() -> void:
 				continue
 			if casting != null:
 				draw_casting_tile(casting,t,p,x,y)
+				continue
+			if quench != null:
+				draw_quench_tile(quench,t,p,x,y)
 				continue
 			if patterns != null:
 				draw_patterns_tile(t,p,x,y)
@@ -437,8 +444,11 @@ func _draw() -> void:
 		draw_ash_eye(terrace)
 	elif casting != null:
 		draw_casting_warning(casting)
+	elif quench != null:
+		draw_quench_props(quench)
 	elif patterns != null:
 		draw_pattern_benches(patterns)
+		draw_texture(STEP_EXIT,Patterns.ANNEX-Vector2(16,16),Color("#b6a993"))
 	elif furnace != null:
 		draw_signal_latch(Furnace.FEED,furnace.fed)
 		draw_signal_latch(Furnace.DAMPER,furnace.damper)
@@ -781,6 +791,10 @@ func draw_pattern_benches(patterns: Patterns) -> void:
 	var spots := [Patterns.QUICK_STATION,Patterns.LONG_STATION,Patterns.CLEAR_STATION]
 	var modes := [Temper.QUICK,Temper.LONG,Temper.NONE]
 	var labels := ["QUICK", "LONG", "CLEAR"]
+	if patterns.close_unlocked:
+		spots.append(Patterns.CLOSE_STATION)
+		modes.append(Temper.CLOSE)
+		labels.append("CLOSE")
 	for i in spots.size():
 		var at: Vector2 = spots[i]
 		var tone := Color("#edbe85") if patterns.mode == modes[i] else Color("#9f8a79")
@@ -797,6 +811,36 @@ func draw_pattern_benches(patterns: Patterns) -> void:
 			for j in range(3):
 				var q := at+Vector2((j-1)*3,-float(30-patterns.hits[i])/2.0)
 				draw_rect(Rect2(q.round(),Vector2(2,2)),Color("#f5cb94"))
+
+func draw_quench_tile(room: Quench,t: String,p: Vector2,x: int,y: int) -> void:
+	if t == "#":
+		draw_texture(WALL,p,Color("#85706b"))
+		return
+	draw_texture(FLOOR if (x+y*3)%7 < 2 else FLOOR_PLAIN,p,Color("#a58c7c"))
+	if y == 2 and x >= 3 and x <= 15:
+		draw_rect(Rect2(p+Vector2(0,8),Vector2(32,2)),Color("#866d5e"))
+		draw_rect(Rect2(p+Vector2(0,22),Vector2(32,2)),Color("#866d5e"))
+	if t == "D":
+		draw_texture(GRATE,p,Color("#a1b3a5") if room.shortcut_open else Color("#d3a27d"))
+		if not room.shortcut_open:
+			draw_rect(Rect2(p+Vector2(3,2),Vector2(26,28)),Color("#372e2b"),false,2)
+	elif t == "E":
+		draw_texture(STEP_EXIT,p,Color("#c8b298"))
+
+func draw_quench_props(room: Quench) -> void:
+	draw_oven(Quench.CRADLE,false)
+	draw_signal_latch(Quench.COUNTERWEIGHT,room.shortcut_open)
+	draw_texture(GRATE,Quench.TROUGH-Vector2(16,16),Color("#9db8ab"))
+	draw_rect(Rect2(Quench.TROUGH-Vector2(12,9),Vector2(24,17)),Color("#334b49"))
+	for i in 3:
+		var ripple := posmod(int(clock/8.0)+i*5,15)
+		draw_rect(Rect2(Quench.TROUGH+Vector2(-10+i*6,5-ripple),Vector2(5,1)),Color("#a4c7b9"))
+	if room.claimed:
+		draw_texture(BLANK_ICON,Quench.TROUGH+Vector2(4,-19),Color("#f4d7ac"))
+	if room.heat_ticks > 0:
+		var p := room.player.round()-Vector2(18,17)
+		draw_rect(Rect2(p-Vector2(1,1),Vector2(9,8)),Color("#573b32"))
+		draw_rect(Rect2(p,Vector2(7,6)),Color("#f2b871"))
 
 func draw_furnace_tile(furnace: Furnace, t: String, p: Vector2, x: int, y: int) -> void:
 	if t == "~":
@@ -1326,6 +1370,8 @@ func hud() -> void:
 		room_title = "EMPTY MEMORIAL"
 	elif route is Furnace:
 		room_title = "FURNACE FLOOR"
+	elif route is Quench:
+		room_title = "QUENCH ANNEX"
 	elif route is Patterns:
 		room_title = "PATTERNWORKS"
 	elif route is Casting:
@@ -1348,7 +1394,7 @@ func hud() -> void:
 		room_title = "HOLLOW KING"
 	elif route is Home:
 		room_title = "FIRST BELL"
-	draw_string(font,Vector2(14,19),("IRONHOLD  /  " if route is Home else "THRONE BENEATH  /  " if route is Vault or route is Throne else "FORGOTTEN KINGDOM  /  " if route is Works or route is Workshop or route is Warden else "CITADEL OF ASH  /  " if route is Terrace or route is Wings or route is Command else "EMBERFORGE  /  " if route is Furnace or route is Patterns or route is Casting else "SUNKEN HALLS  /  " if route is Sluice or route is Boulevard or route is Memorial or route is Spillway else "CASTLE BLACKSTONE  /  " if route is Bastion or route is Cistern or route is Granary or route is Hall else ("HOLLOW MINES  /  " if route is Mine or route is Cable or route is Canal or route is Den or route is Survey else "FALLEN GATE  /  "))+room_title,HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("#e4c8a3"))
+	draw_string(font,Vector2(14,19),("IRONHOLD  /  " if route is Home else "THRONE BENEATH  /  " if route is Vault or route is Throne else "FORGOTTEN KINGDOM  /  " if route is Works or route is Workshop or route is Warden else "CITADEL OF ASH  /  " if route is Terrace or route is Wings or route is Command else "EMBERFORGE  /  " if route is Furnace or route is Patterns or route is Casting or route is Quench else "SUNKEN HALLS  /  " if route is Sluice or route is Boulevard or route is Memorial or route is Spillway else "CASTLE BLACKSTONE  /  " if route is Bastion or route is Cistern or route is Granary or route is Hall else ("HOLLOW MINES  /  " if route is Mine or route is Cable or route is Canal or route is Den or route is Survey else "FALLEN GATE  /  "))+room_title,HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("#e4c8a3"))
 	if route is Throne and route.foe_state != Route.Sentry.DEAD:
 		var king := route as Throne
 		var label := "I : SHELL" if king.act == Throne.Act.SHELL else ("II : BINDING" if king.act == Throne.Act.BINDING else "III : LAST VOICE")
@@ -1375,6 +1421,12 @@ func hud() -> void:
 		draw_rect(Rect2(287,17,84,3),Color("#4c3c32"))
 		draw_rect(Rect2(331,16,16,5),Color("#5e6352"))
 		draw_rect(Rect2(287,17,roundi(furnace.heat*0.84),2),tone)
+	if route is Quench and (route as Quench).heat_ticks > 0:
+		var remaining := (route as Quench).heat_ticks
+		var tone := Color("#f3bd7d") if remaining > 60 else Color("#e3816b")
+		draw_string(font,Vector2(287,13),"JIG HEAT",HORIZONTAL_ALIGNMENT_LEFT,-1,10,tone)
+		draw_rect(Rect2(287,16,91,3),Color("#504039"))
+		draw_rect(Rect2(287,16,ceili(91.0*remaining/Quench.HEAT_TICKS),3),tone)
 	if route is Patterns:
 		var patterns := route as Patterns
 		draw_texture(AXE_ICON,Vector2(290,3),Color("#d5b38f"))
@@ -1725,7 +1777,7 @@ func draw_keeper_bench(at: Vector2) -> void:
 	draw_texture(CRATE,at-Vector2(16,16),Color("#a2bab0"))
 	draw_texture(Pack.ARMOUR,at-Vector2(10,25),Color("#a5c5bc"))
 
-func draw_oven(at: Vector2) -> void:
+func draw_oven(at: Vector2, bread := true) -> void:
 	var p := at-Vector2(16,17)
 	draw_texture(WALL,p,Color("#a98c72"))
 	draw_rect(Rect2(p+Vector2(7,12),Vector2(18,13)),Color("#3d2928"))
@@ -1733,7 +1785,10 @@ func draw_oven(at: Vector2) -> void:
 	for i in 4:
 		var rise := posmod(floori(clock/7.0)+i*9,17)
 		draw_rect(Rect2(p+Vector2(10+i*4,22-rise),Vector2(2,2)),Color(0.91,0.65,0.33,1.0-float(rise)/18))
-	draw_texture(RATION,p+Vector2(27,3),Color("#ecd09c"))
+	if bread:
+		draw_texture(RATION,p+Vector2(27,3),Color("#ecd09c"))
+	else:
+		draw_texture(BLANK_ICON,p+Vector2(27,3),Color("#e8a56e"))
 
 func draw_home_tile(home: Home,t: String,p: Vector2,x: int,y: int) -> void:
 	if t == "#":

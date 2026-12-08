@@ -57,3 +57,7 @@ Highly detailed SNES-inspired 16-bit dark fantasy across environments, menus and
 Main silhouettes are nearly as wide as tall: stout silhouettes with short legs, heavy boots, engraved plates and oversized replica-fantasy armaments. Use distinct attack shapes, not a common programmed swing pasted on every weapon. Character animation contract: eight authored/derived facings after four-direction baseline is stable; idle, walk, run, light chains, heavy wind-up / impact / recovery, guard, roll, skill, hurt, death and victory. No frame shrinkage or blurred resampling.
 
 Select compatible free SpriteCook packs first, then verified open alternatives. Authored procedural lighting, sparks/dust, fire and rune effects can fill gaps. Blood particles and shake/flashing need separate reduced/off settings. No non-dwarf paid image generation; no paid credits without authorisation; no geometric actors in release. Dark panel borders frame parchment/tooltips, with equipment color reinforced by rarity text.
+
+### Emberforge: optional Quench Annex
+
+The Patternworks has three different approaches to an attack window: Quick Edge shortens heavy commitment, Long Arc buys heavy reach, and Close Quench trims light recovery at the cost of slower startup and a shorter hit. The apprentice's annex makes the player prepare a route before picking up hot work. Follow the long service aisle to the counterweight, then use the straight rail to carry a jig to the bath before it cools. Mistakes cost only a retry; the casting chamber never requires this route.

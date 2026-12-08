@@ -130,3 +130,7 @@
 - **The Keeper Above Water (v39):** Return to Ironhold after the spillway rescue to open a repair bench and receive a Sluicekeeper Coat. The coat rewards rolling through an actual hit with 10 stamina, once per roll; heavy attacks cost 4 more. The journal tracks the rescue and handover; the keeper appears in the epilogue. The original boss and main campaign still work without the contract.
 - **Tested:** 50 Godot suites passed (1,448 assertions, including 23 focused checks), plus 578 alternate-route assertions. Reviewed four native frames. No new Safari deployment or human duration validation in this batch.
 - **Next:** Expand Emberforge exploration and link another substantive optional discovery to a forge choice.
+
+- **Emberforge Quench Annex (v40):** The new north-east stairs in Patternworks lead to a workshop. Open the counterweight from the far side, then carry a hot jig across the newly walkable straight rail before it cools. The reward is Close Quench: shorter light recovery in exchange for longer startup and less reach. Switching tempers is reversible; the casting chamber route is unchanged.
+- **Tested:** 51 Godot suites passed (1,471 assertions, including 23 new annex checks), plus 578 alternate-route assertions. Five native frames reviewed. Preview is unchanged and human campaign timing remains unverified.
+- **Next:** Expand encounters that reward different weapon choices and make a new private test export for the Sunken Halls and Emberforge changes.

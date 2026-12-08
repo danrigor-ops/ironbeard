@@ -218,3 +218,7 @@ All 39 Godot 4.7.2 suites passed with 1,031 assertions. Both additional assisted
 ## Ironhold keeper workbench and Sluicekeeper Coat
 
 23 focused assertions cover v38 migration, forged ownership rejection, blocked-write rollback, once-only handover, equipped save reload, light and heavy costs, real dodge contact vs. missed or mistimed rolls, repeat contact protection, stock comparison and the accessible epilogue callback. All 50 Godot suites passed (1,448 assertions), plus 578 separate alternate character-route assertions. Reviewed four native 640×360 fixtures, including the five-item pack and six-entry journal. Phone preview unchanged; no human timing, physical device or hardware validation.
+
+## Emberforge Quench Annex
+
+23 focused assertions cover v39 migration, restricted ownership, the optional door and original exit, actual collision before/after the counterweight, cold failure on the long loop, hot carry on the short rail, control lock while carrying, reversible bench fitting and save/reload. All 51 Godot suites passed (1,471 assertions), plus 578 alternate-route assertions. Five native 640×360 fixtures reviewed under software GL. No new private preview, real-device tests or human time estimate.

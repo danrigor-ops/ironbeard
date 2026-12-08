@@ -10,6 +10,7 @@ const Command = preload("res://world/citadel_command_hall.gd")
 const Wings = preload("res://world/citadel_salvage_wings.gd")
 const Terrace = preload("res://world/citadel_ash_terrace.gd")
 const Casting = preload("res://world/emberforge_casting.gd")
+const Quench = preload("res://world/emberforge_quench.gd")
 const Patterns = preload("res://world/emberforge_patternworks.gd")
 const Furnace = preload("res://world/emberforge_furnace.gd")
 const Memorial = preload("res://world/sunken_memorial.gd")
@@ -62,6 +63,7 @@ var boulevard_return: Boulevard
 var memorial_return: Memorial
 var furnace_return: Furnace
 var patterns_return: Patterns
+var quench_return: Patterns
 var casting_return: Casting
 var terrace_return: Terrace
 var wings_return: Wings
@@ -109,6 +111,7 @@ func _enter_barracks(practice: bool) -> void:
 	memorial_return = null
 	furnace_return = null
 	patterns_return = null
+	quench_return = null
 	casting_return = null
 	terrace_return = null
 	wings_return = null
@@ -155,6 +158,7 @@ func enter_gallery() -> bool:
 	memorial_return = null
 	furnace_return = null
 	patterns_return = null
+	quench_return = null
 	casting_return = null
 	terrace_return = null
 	wings_return = null
@@ -655,6 +659,7 @@ func _enter_patterns(furnace: Furnace) -> void:
 	var patterns := Patterns.new()
 	patterns.fighter = furnace.fighter
 	patterns.mode = ledger.data.weapon_temper
+	patterns.close_unlocked = ledger.data.quench_pattern
 	route = patterns
 
 func _leave_patterns() -> void:
@@ -675,6 +680,22 @@ func _try_temper(patterns: Patterns, id: String) -> void:
 	patterns.confirm_temper(id)
 	dirty = false
 	note = ""
+
+func _enter_quench(patterns: Patterns) -> void:
+	patterns.annex_requested = false
+	quench_return = patterns
+	var annex := Quench.new()
+	annex.fighter = patterns.fighter
+	if ledger.data.quench_pattern:
+		annex.restore_pattern()
+	route = annex
+
+func _leave_quench() -> void:
+	route = quench_return
+	quench_return = null
+	route.player = Patterns.ANNEX
+	(route as Patterns).close_unlocked = ledger.data.quench_pattern
+	route.status = "Close Quench is ready at the west bench." if ledger.data.quench_pattern else "The annex is optional. The casting chamber is to the east."
 
 func _enter_casting(patterns: Patterns) -> void:
 	patterns.casting_requested = false
@@ -1017,8 +1038,18 @@ func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 		if route.returned:
 			_leave_casting()
 		return
+	if route is Quench:
+		if route.claimed and ledger.capture_quench_pattern():
+			dirty = true
+			save_pending()
+		if route.returned:
+			_leave_quench()
+		return
 	if route is Patterns:
 		var patterns := route as Patterns
+		if patterns.annex_requested:
+			_enter_quench(patterns)
+			return
 		if patterns.pending_temper != "":
 			var id := patterns.pending_temper
 			patterns.pending_temper = ""
@@ -1319,6 +1350,9 @@ func reset_or_drill() -> void:
 	elif route is Casting:
 		save_pending()
 		_leave_casting(true)
+	elif route is Quench:
+		save_pending()
+		_leave_quench()
 	elif route is Patterns:
 		save_pending()
 		_leave_patterns()
