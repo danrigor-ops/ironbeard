@@ -1903,6 +1903,9 @@ func draw_throne_tile(throne: Throne,t: String,p: Vector2,x: int,y: int) -> void
 			draw_texture(COFFER,p,Color("#b4939a"))
 			if throne.confession_known:
 				draw_texture(SCROLL_ICON,(p+Vector2(16,11)-SCROLL_ICON.get_size()/2).floor(),Color("#edd1b1"))
+		"W":
+			draw_texture(GRATE,p,Color("#a28793"))
+			draw_texture(ASH_EYE,p+Vector2(0,-3),Color("#a19374") if throne.names_known else Color("#71616a"))
 		"D":
 			draw_texture(STEP_EXIT if throne.shortcut_open else RAIL,p,Color("#d1abb4"))
 
@@ -1921,6 +1924,11 @@ func draw_king_effects(throne: Throne) -> void:
 	if throne.flash_ticks > 0:
 		draw_circle(throne.flash_at.round(),throne.flash_radius,Color(0.71,0.31,0.43,0.27),true,-1,false)
 		draw_arc(throne.flash_at.round(),throne.flash_radius,0,TAU,42,Color("#ffb0a2"),2,false)
+	if (throne.flash_ticks > 0 and throne.shelter_flash) or throne.witness_ready():
+		var center := Throne.WITNESS
+		var lit := (throne.flash_ticks > 0 and throne.shelter_flash) or (throne.foe_state == Route.Sentry.WINDUP and throne.attack == Throne.Attack.REPLY)
+		# The ring describes the exact shelter radius, not the size of the prop.
+		draw_arc(center,Throne.WITNESS_RADIUS,0,TAU,24,Color("#fff0ad") if lit else Color("#998766"),2 if lit else 1,false)
 	if throne.foe_state != Route.Sentry.WINDUP:
 		return
 	if throne.attack == Throne.Attack.BLADE:

@@ -152,3 +152,7 @@
 - **Forgotten Names Archive (v44):** Cross the First Works seam and take the optional archive stair. Three reversible mirrors route a live beam into a directional lens; the same trace drives the visible path and the walkable gate. Read the names for 55 XP and a changed witness wall in Ironhold. The Echo Workshop, Ancient Warden and royal confession remain independent.
 - **Tested:** 55 Godot suites passed (1,607 assertions, including 61 archive checks), plus 578 alternate-route assertions. Reviewed five native fixture frames. The private preview has not yet been updated.
 - **Next:** Bring the archive record into the final confrontation without taking away the normal boss fight.
+
+- **Hollow King witness stone:** Bring the archive roll and speak the names at the stone to prepare one shelter against a second mark in the Last Voice. You still have to reach its lit ring, evade the first mark and win all three acts. Using the stone does not change either the confession opening or the attack cadence. No save version change.
+- **Tested:** All 55 Godot suites passed (1,620 assertions), plus 578 alternate-route assertions. Four native fixture frames reviewed; shortened the HUD cues to clear the boss meter. This is not a first-time human playthrough.
+- **Next:** Refresh the existing owner-only phone preview with Slag Yard, Citadel rescue and clinic, archive and this fight change. Keep the save name and access unchanged.

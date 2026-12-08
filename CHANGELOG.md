@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- The Names Archive roll prepares one optional shelter against the Hollow King’s echoed order. The three-act fight still works without it.
 - Added the Names Archive. Turn three mirrors to route a live beam and recover a roll of names the crown tried to bind.
 - Rescuing Nera opens the clinic tab. Pack health or stamina relief in one shared pouch, resupplied at two late-game boss milestones.
 - Added the Citadel Triage Post. Lead Nera through both ward banks, then meet her at the Ironhold clinic in the epilogue.

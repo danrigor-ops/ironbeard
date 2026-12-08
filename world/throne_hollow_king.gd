@@ -7,13 +7,15 @@ const MAP := [
 	"#..........N.....#.#",
 	"#....#.............#",
 	"#.E..L.......K.....#",
-	"#....#.............#",
+	"#....#....W........#",
 	"#..........S.......#",
 	"#......##..........#",
 	"####################",
 ]
 const ENTRY := Vector2(80,176)
 const LECTERN := Vector2(176,176)
+const WITNESS := Vector2(336,208)
+const WITNESS_RADIUS := 14.0
 const THRONE := Vector2(432,176)
 const NORTH_LINK := Vector2(368,112)
 const SOUTH_LINK := Vector2(368,240)
@@ -38,6 +40,10 @@ var north_cut := false
 var south_cut := false
 var confession_known := false
 var words_spoken := false
+var names_known := false
+var names_read := false
+var shelter_spent := false
+var shelter_flash := false
 var home_requested := false
 
 func _init() -> void:
@@ -68,11 +74,19 @@ func _call_sigil() -> void:
 	foe_ticks = 35 if act == Act.LAST else 43
 	status = "The throne marks your footing. Leave the circle."
 
+func witness_ready() -> bool:
+	return act == Act.LAST and names_read and not shelter_spent
+
 func _fire_mark() -> void:
 	flash_radius = mark_radius()
 	flash_at = mark
 	flash_ticks = 13
+	shelter_flash = false
 	if player.distance_to(mark) <= flash_radius:
+		if attack == Attack.REPLY and witness_ready() and player.distance_to(WITNESS) <= WITNESS_RADIUS:
+			shelter_spent = true
+			shelter_flash = true
+			return
 		fighter.take_damage(28 if act == Act.LAST else 24,Vector2.ZERO)
 
 func sentry_step() -> void:
@@ -113,10 +127,13 @@ func sentry_step() -> void:
 					attack = Attack.REPLY
 					mark = player
 					foe_ticks = 37
-					status = "It repeats the order on fresh ground. Keep moving."
+					status = "Second mark! Leave the circle or shelter on the lit stone." if witness_ready() else "It repeats the order on fresh ground. Keep moving."
 				else:
 					_recover(40 if act == Act.BINDING else 49)
-					status = "Cut the two live collars, not the king." if act == Act.BINDING else "The order has spent itself. The Crown is open."
+					if shelter_flash:
+						status = "The named dead refuse the order. One opening. Take it."
+					else:
+						status = "Cut the two live collars, not the king." if act == Act.BINDING else "The order has spent itself. The Crown is open."
 		Sentry.RECOVER, Sentry.STAGGER:
 			foe_ticks -= 1
 			if foe_ticks <= 0:
@@ -178,6 +195,16 @@ func hint() -> String:
 		return "E / B: Back to the vault"
 	if act == Act.SHELL and confession_known and not words_spoken and player.distance_to(LECTERN) < 29.0:
 		return "E / B: Read his last entry aloud"
+	if player.distance_to(WITNESS) < 27.0 and act != Act.RELEASED:
+		if not names_known:
+			return "Names scraped away"
+		if not names_read:
+			return "E / B: Speak the archive names"
+		if shelter_spent:
+			return "Witness stone spent"
+		if witness_ready():
+			return "Lit stone blocks the echo"
+		return "Stone shields one echo"
 	if act == Act.BINDING:
 		if player.distance_to(NORTH_LINK if not north_cut else SOUTH_LINK) < 68.0:
 			return "Strike a pale collar" if foe_state == Sentry.RECOVER else "Collars are charged"
@@ -193,5 +220,8 @@ func interact() -> void:
 	elif act == Act.SHELL and confession_known and not words_spoken and player.distance_to(LECTERN) < 29.0:
 		words_spoken = true
 		status = "BORIN: No one made you shut the doors. Those are your own words."
+	elif names_known and not names_read and act != Act.RELEASED and player.distance_to(WITNESS) < 27.0:
+		names_read = true
+		status = "Names, not numbers. This stone can defy one echoed order."
 	elif shortcut_open and player.distance_to(OUTLET) < 32.0:
 		home_requested = true

@@ -242,3 +242,7 @@ Godot 4.7.2 Web non-threaded release export from development checkpoint `e36851f
 ## Forgotten Names Archive
 
 61 focused assertions include all eight mirror states, trace geometry, a genuinely sealed gate, reversible mirror control, a physical path to recover the record and its one-time 55 XP, v43 migration, cold re-entry and the Ironhold witness wall. Updating a clinic test's v42 fixture to remove all later fields corrected its initial schema mismatch. The clean rerun passed all 55 suites (1,607 assertions); 578 separate alternate-route assertions passed. Five 640×360 fixture frames reviewed. No new private deployment or human duration validation.
+
+## Hollow King witness stone
+
+30 focused checks cover all three acts, real floor access, the archive roll versus the confession, unlit and out-of-range cases, first versus second mark, a missed mark not spending the shelter, exact single-use mitigation and cold attempt reset. All 55 Godot suites passed (1,620 assertions); 578 separate alternate-route assertions passed. Four native frames were rendered and HUD readability checked. No physical-device or human duration result.

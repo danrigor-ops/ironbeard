@@ -983,6 +983,7 @@ func _enter_throne(vault: Vault) -> void:
 	var throne := Throne.new()
 	throne.fighter = vault.fighter
 	throne.confession_known = ledger.data.royal_confession
+	throne.names_known = ledger.data.unbound_names
 	if ledger.data.hollow_king:
 		throne.restore_victory()
 	route = throne
