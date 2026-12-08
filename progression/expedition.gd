@@ -1076,6 +1076,25 @@ func _leave_counterweight() -> void:
 	route.player = Home.FREIGHT
 	route.status = "The tram is back on the line." if ledger.data.counterweight else "The rail trial can be tried again."
 
+func journey_segment() -> int:
+	if ledger.data.homecoming_seen or drill or route is Shift or route is Freight or route.fighter.hp <= 0:
+		return -1
+	if at_forge:
+		# The hub belongs to the next unfinished chapter while preparing.
+		for i in range(8):
+			if not ledger.data[["gatekeeper","devourer","hollow_knight","drowned_king","iron_colossus","ash_general","ancient_warden","hollow_king"][i]]:
+				return i
+		return 8
+	if route is Home: return 8
+	if route is Vault or route is Throne: return 7
+	if route is Works or route is Workshop or route is NamesArchive or route is Warden: return 6
+	if route is Terrace or route is Wings or route is Triage or route is Command: return 5
+	if route is Furnace or route is Patterns or route is Quench or route is Slag or route is Casting: return 4
+	if route is Sluice or route is Boulevard or route is Spillway or route is Memorial: return 3
+	if route is Bastion or route is Cistern or route is Granary or route is Hall: return 2
+	if route is Mine or route is Survey or route is Cable or route is Canal or route is Den: return 1
+	return 0
+
 func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 	if at_forge:
 		return

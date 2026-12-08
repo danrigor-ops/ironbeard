@@ -42,7 +42,9 @@ func run() -> void:
 	for version in range(34,Ledger.VERSION+1):
 		for key in Ledger.ADDITIONS[version]:
 			old.erase(key)
-	check(Ledger.normalize(old) == data,"older v33 gets neither the contract nor free medicine")
+	var expected_migration := data.duplicate()
+	expected_migration.journey_partial = true
+	check(Ledger.normalize(old) == expected_migration,"older v33 gets neither the contract nor free medicine")
 	var impossible := data.duplicate()
 	impossible.bell_dressing_used = true
 	check(not Ledger.valid(impossible),"medicine cannot exist before the bell is restored")

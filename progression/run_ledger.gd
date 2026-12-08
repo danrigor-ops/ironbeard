@@ -1,5 +1,6 @@
 extends RefCounted
 ## The material balance is derived from two permanent facts, never credited a second time.
+const Journey = preload("res://progression/journey_clock.gd")
 const ShiftRecords = preload("res://progression/shift_records.gd")
 const Clinic = preload("res://progression/clinic_kit.gd")
 const Temper = preload("res://combat/weapon_temper.gd")
@@ -14,13 +15,13 @@ const STOCKS := {Kit.BORIN:STOCK,Kit.DURGAN:preload("res://combat/berserker.tres
 const STARTER_IDS := {Kit.BORIN:"vanguard",Kit.DURGAN:"berserker",Kit.THRAIN:"guardian"}
 const SIDE_IDS := {Kit.BORIN:"gatewright",Kit.DURGAN:"crowfoot",Kit.THRAIN:"kilnward"}
 const SIDES := {Kit.BORIN:SIDEGRADE,Kit.DURGAN:preload("res://combat/crowfoot.tres"),Kit.THRAIN:preload("res://combat/kilnward.tres")}
-const VERSION := 47
-const FLAGS := ["shortcut","sentinel","cache","returned","forged","signal","shift_log","gatekeeper","pump_bled","blacksteel","crew_rescued","crew_isolated","canal_bridge","devourer","blackstone_watch","blackstone_record","granary_scale","granary_marks","hollow_knight","evacuation_register","boulevard_bridge","refuge_names","drowned_king","tempered_blank","iron_colossus","ash_eye_unbound","ash_general","field_dressing_used","first_works_seam","first_works_rubbing","workshop_seal","ancient_warden","north_binding_cut","south_binding_cut","royal_confession","hollow_king","homecoming_seen","gatewatch_loot","freehaul_loot","brake_record","brake_mantle","bell_clapper","bell_restored","bell_dressing_used","survey_lift","cistern_open","ration_book","common_oven","spillway_keeper","keeper_workbench","quench_pattern","slag_award","triage_rescued","unbound_names","second_shift","counterweight"]
-const DEFAULTS := {"version":VERSION,"shortcut":false,"sentinel":false,"cache":false,"returned":false,"forged":false,"signal":false,"shift_log":false,"gatekeeper":false,"pump_bled":false,"blacksteel":false,"equipped":"vanguard","fitting":Fittings.NONE,"crew_rescued":false,"crew_isolated":false,"canal_bridge":false,"devourer":false,"blackstone_watch":false,"blackstone_record":false,"granary_scale":false,"granary_marks":false,"hollow_knight":false,"sluice_mode":"pressure","evacuation_register":false,"boulevard_bridge":false,"refuge_names":false,"drowned_king":false,"tempered_blank":false,"weapon_temper":Temper.NONE,"iron_colossus":false,"ash_eye_unbound":false,"citadel_salvage":"none","ash_general":false,"field_dressing_used":false,"first_works_seam":false,"first_works_rubbing":false,"workshop_seal":false,"ancient_warden":false,"north_binding_cut":false,"south_binding_cut":false,"royal_confession":false,"hollow_king":false,"homecoming_seen":false,"gatewatch_loot":false,"body_armour":Gear.NONE,"freehaul_loot":false,"discipline_mask":0,"hero":Kit.BORIN,"brake_record":false,"brake_mantle":false,"bell_clapper":false,"bell_restored":false,"bell_dressing_used":false,"survey_mode":"none","survey_lift":false,"cistern_open":false,"ration_book":false,"common_oven":false,"spillway_keeper":false,"keeper_workbench":false,"quench_pattern":false,"slag_award":false,"triage_rescued":false,"clinic_kit":Clinic.NONE,"clinic_spent_at":-1,"unbound_names":false,"second_shift":false,"shift_records":{},"counterweight":false}
+const VERSION := 48
+const FLAGS := ["shortcut","sentinel","cache","returned","forged","signal","shift_log","gatekeeper","pump_bled","blacksteel","crew_rescued","crew_isolated","canal_bridge","devourer","blackstone_watch","blackstone_record","granary_scale","granary_marks","hollow_knight","evacuation_register","boulevard_bridge","refuge_names","drowned_king","tempered_blank","iron_colossus","ash_eye_unbound","ash_general","field_dressing_used","first_works_seam","first_works_rubbing","workshop_seal","ancient_warden","north_binding_cut","south_binding_cut","royal_confession","hollow_king","homecoming_seen","gatewatch_loot","freehaul_loot","brake_record","brake_mantle","bell_clapper","bell_restored","bell_dressing_used","survey_lift","cistern_open","ration_book","common_oven","spillway_keeper","keeper_workbench","quench_pattern","slag_award","triage_rescued","unbound_names","second_shift","counterweight","journey_partial"]
+const DEFAULTS := {"version":VERSION,"shortcut":false,"sentinel":false,"cache":false,"returned":false,"forged":false,"signal":false,"shift_log":false,"gatekeeper":false,"pump_bled":false,"blacksteel":false,"equipped":"vanguard","fitting":Fittings.NONE,"crew_rescued":false,"crew_isolated":false,"canal_bridge":false,"devourer":false,"blackstone_watch":false,"blackstone_record":false,"granary_scale":false,"granary_marks":false,"hollow_knight":false,"sluice_mode":"pressure","evacuation_register":false,"boulevard_bridge":false,"refuge_names":false,"drowned_king":false,"tempered_blank":false,"weapon_temper":Temper.NONE,"iron_colossus":false,"ash_eye_unbound":false,"citadel_salvage":"none","ash_general":false,"field_dressing_used":false,"first_works_seam":false,"first_works_rubbing":false,"workshop_seal":false,"ancient_warden":false,"north_binding_cut":false,"south_binding_cut":false,"royal_confession":false,"hollow_king":false,"homecoming_seen":false,"gatewatch_loot":false,"body_armour":Gear.NONE,"freehaul_loot":false,"discipline_mask":0,"hero":Kit.BORIN,"brake_record":false,"brake_mantle":false,"bell_clapper":false,"bell_restored":false,"bell_dressing_used":false,"survey_mode":"none","survey_lift":false,"cistern_open":false,"ration_book":false,"common_oven":false,"spillway_keeper":false,"keeper_workbench":false,"quench_pattern":false,"slag_award":false,"triage_rescued":false,"clinic_kit":Clinic.NONE,"clinic_spent_at":-1,"unbound_names":false,"second_shift":false,"shift_records":{},"counterweight":false,"journey_partial":false,"journey_ms":[0,0,0,0,0,0,0,0,0]}
 
 # Added fields in each transition from the original schema. Each old payload has
 # exactly the keys available in its own version; later flags must never be accepted early.
-const ADDITIONS := {2:["signal"],3:["shift_log"],4:["gatekeeper"],5:["pump_bled","blacksteel"],6:["fitting"],7:["crew_rescued","crew_isolated"],8:["canal_bridge"],9:["devourer"],10:["blackstone_watch","blackstone_record"],11:["granary_scale","granary_marks"],12:["hollow_knight"],13:["sluice_mode","evacuation_register"],14:["boulevard_bridge","refuge_names"],15:["drowned_king"],16:["tempered_blank"],17:["weapon_temper"],18:["iron_colossus"],19:["ash_eye_unbound"],20:["citadel_salvage"],21:["ash_general","field_dressing_used"],22:["first_works_seam","first_works_rubbing"],23:["workshop_seal"],24:["ancient_warden"],25:["north_binding_cut","south_binding_cut","royal_confession"],26:["hollow_king"],27:["homecoming_seen"],28:["gatewatch_loot","body_armour"],29:["freehaul_loot"],30:["discipline_mask"],31:["hero"],32:[],33:["brake_record","brake_mantle"],34:["bell_clapper","bell_restored","bell_dressing_used"],35:["survey_mode","survey_lift"],36:["cistern_open"],37:["ration_book","common_oven"],38:["spillway_keeper"],39:["keeper_workbench"],40:["quench_pattern"],41:["slag_award"],42:["triage_rescued"],43:["clinic_kit","clinic_spent_at"],44:["unbound_names"],45:["second_shift"],46:["shift_records"],47:["counterweight"]}
+const ADDITIONS := {2:["signal"],3:["shift_log"],4:["gatekeeper"],5:["pump_bled","blacksteel"],6:["fitting"],7:["crew_rescued","crew_isolated"],8:["canal_bridge"],9:["devourer"],10:["blackstone_watch","blackstone_record"],11:["granary_scale","granary_marks"],12:["hollow_knight"],13:["sluice_mode","evacuation_register"],14:["boulevard_bridge","refuge_names"],15:["drowned_king"],16:["tempered_blank"],17:["weapon_temper"],18:["iron_colossus"],19:["ash_eye_unbound"],20:["citadel_salvage"],21:["ash_general","field_dressing_used"],22:["first_works_seam","first_works_rubbing"],23:["workshop_seal"],24:["ancient_warden"],25:["north_binding_cut","south_binding_cut","royal_confession"],26:["hollow_king"],27:["homecoming_seen"],28:["gatewatch_loot","body_armour"],29:["freehaul_loot"],30:["discipline_mask"],31:["hero"],32:[],33:["brake_record","brake_mantle"],34:["bell_clapper","bell_restored","bell_dressing_used"],35:["survey_mode","survey_lift"],36:["cistern_open"],37:["ration_book","common_oven"],38:["spillway_keeper"],39:["keeper_workbench"],40:["quench_pattern"],41:["slag_award"],42:["triage_rescued"],43:["clinic_kit","clinic_spent_at"],44:["unbound_names"],45:["second_shift"],46:["shift_records"],47:["counterweight"],48:["journey_partial","journey_ms"]}
 
 var data := DEFAULTS.duplicate(true)
 
@@ -88,6 +89,8 @@ static func valid(value: Variant) -> bool:
 		return false
 	if (value.homecoming_seen and not value.hollow_king) or (value.second_shift and not value.homecoming_seen) or (value.counterweight and not value.second_shift):
 		return false
+	if not Journey.valid(value.get("journey_ms")):
+		return false
 	if not ShiftRecords.valid(value.get("shift_records"),allowed_weapons(value.hero,value.forged),value.tempered_blank,value.quench_pattern,value.second_shift):
 		return false
 	var used: Variant = value.get("clinic_spent_at")
@@ -117,7 +120,11 @@ static func normalize(value: Variant) -> Dictionary:
 		for key in ADDITIONS[version]:
 			if next.has(key):
 				return {}
-			next[key] = {} if key == "shift_records" else DEFAULTS[key]
+			match key:
+				"shift_records": next[key] = {}
+				"journey_ms": next[key] = Journey.empty()
+				"journey_partial": next[key] = true
+				_: next[key] = DEFAULTS[key]
 	# v31 never had a legal alternate-hero recipe; don't legitimize impossible old states.
 	if source_version < 32 and next.get("hero") != Kit.BORIN and (next.get("forged") != false or next.get("equipped") != STARTER_IDS.get(next.get("hero"))):
 		return {}
@@ -126,6 +133,11 @@ static func normalize(value: Variant) -> Dictionary:
 		return {}
 	next.discipline_mask = int(next.discipline_mask)
 	next.clinic_spent_at = int(next.clinic_spent_at)
+	for i in range(next.journey_ms.size()):
+		next.journey_ms[i] = int(next.journey_ms[i])
+	for score: Dictionary in next.shift_records.values():
+		score.best = int(score.best)
+		score.clean = int(score.clean)
 	return next
 
 func restore(checkpoint: Dictionary) -> bool:

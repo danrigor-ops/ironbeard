@@ -44,7 +44,9 @@ func _initialize() -> void:
 		for key in Ledger.ADDITIONS[version]:
 			old.erase(key)
 	var store := Store.new(path)
-	check(Ledger.normalize(old) == data,"v32 imports with no imagined discoveries or reward")
+	var expected_migration := data.duplicate()
+	expected_migration.journey_partial = true
+	check(Ledger.normalize(old) == expected_migration,"v32 imports with no imagined discoveries or reward")
 	check(store.save_checkpoint(data),"save prior pre-optional progress")
 	var invalid := data.duplicate()
 	invalid.brake_mantle = true

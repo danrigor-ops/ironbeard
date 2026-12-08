@@ -45,7 +45,9 @@ func run() -> void:
 		for version in range(31+1,Ledger.VERSION+1):
 			for key in Ledger.ADDITIONS[version]:
 				old.erase(key)
-		check(Ledger.normalize(old) == data,"valid v31 migration: "+hero)
+		var expected_migration := data.duplicate()
+		expected_migration.journey_partial = true
+		check(Ledger.normalize(old) == expected_migration,"valid v31 migration: "+hero)
 		var broken := old.duplicate()
 		broken.forged = true
 		broken.equipped = id

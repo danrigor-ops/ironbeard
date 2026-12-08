@@ -266,3 +266,7 @@ Exported the `073db59` source with the existing phone controls and save filename
 ## Private phone preview v6
 
 Exported `ddd03f1` with the same mobile controls and save filename. Verified compressed-engine delivery, cache-versioned pack and 15 simulated touch mappings. 246 assertions passed across Homecoming, Second Shift, Counterweight and the clean route on the export source. An isolated v44 post-credits save retained Durgan, Crowfoot, Long Arc, prior milestones and the ending while leaving trial wins unearned. The same URL is active with the same owner-only audience; no public playable release or physical iPhone result.
+
+## Local campaign Trip Log
+
+21 focused assertions passed: timed foreground splits, idle cap, practice exclusion, focus and suspension gaps, locale-independent formatting, explicit partial status, checkpoint persistence, fresh-run isolation and Field Pack controls. All 58 suites passed (1,721 assertions), plus 578 alternate-route assertions. Four native fixture frames checked (displayed sample times are synthetic). This makes first-time measurements easier but is not itself a measured playthrough.

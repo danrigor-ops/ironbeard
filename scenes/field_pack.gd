@@ -16,6 +16,7 @@ const PALE := Color("#ede0ce")
 const MUTED := Color("#c2aba0")
 var open := false
 var selected := 0
+var journey_page := false
 var training_page := false
 var journal_page := false
 var journal_selection := 0
@@ -25,6 +26,7 @@ var clinic_selection := 0
 
 func start(ex: Expedition) -> void:
 	open = true
+	journey_page = false
 	training_page = false
 	journal_page = false
 	clinic_page = false
@@ -32,6 +34,14 @@ func start(ex: Expedition) -> void:
 	selected = maxi(0,ex.ledger.body_armour_ids().find(ex.ledger.data.body_armour))
 
 func input(ex: Expedition) -> void:
+	if Input.is_action_just_pressed("dodge"):
+		journey_page = not journey_page
+		training_page = false
+		journal_page = false
+		clinic_page = false
+		return
+	if journey_page:
+		return
 	if Input.is_action_just_pressed("bell_dressing") and ex.ledger.data.triage_rescued:
 		clinic_page = not clinic_page
 		training_page = false
@@ -88,7 +98,11 @@ func paint(canvas: Node2D,ex: Expedition) -> void:
 	canvas.draw_rect(Rect2(48,34,544,292),Color("#241d22"))
 	canvas.draw_rect(Rect2(48,34,544,292),Color("#8d6e59"),false)
 	canvas.draw_rect(Rect2(52,38,536,284),Color("#4e3d37"),false)
-	line(canvas,67,65,"NERA’S CLINIC" if clinic_page else ("JOURNAL" if journal_page else ("TRAINING" if training_page else "FIELD PACK")),24,GOLD)
+	line(canvas,67,65,"TRIP LOG" if journey_page else "NERA’S CLINIC" if clinic_page else ("JOURNAL" if journal_page else ("TRAINING" if training_page else "FIELD PACK")),24,GOLD)
+	if journey_page:
+		line(canvas,255,63,"SPACE / A  Pack   ·   I / R3  Close",12,MUTED)
+		paint_journey(canvas,ex)
+		return
 	line(canvas,255,63,"J / X  %s   ·   K / Y  %s   ·   I / R3  Close" % ["Pack" if training_page else "Training","Pack" if journal_page else "Journal"],12,MUTED)
 	canvas.draw_rect(Rect2(65,77,510,1),Color("#675349"))
 	if clinic_page:
@@ -101,6 +115,7 @@ func paint(canvas: Node2D,ex: Expedition) -> void:
 		paint_training(canvas,ex)
 		return
 	line(canvas,67,105,"BODY ARMOUR",13,GOLD)
+	line(canvas,448,100,"SPACE / A  Trip log",11,MUTED)
 	line(canvas,335,102,"%s   •   LEVEL %d" % [ex.ledger.Kit.NAMES[ex.ledger.data.hero].get_slice(" ",0).to_upper(),ex.ledger.level()],12,GOLD)
 	for i in range(ids.size()):
 		var compact := ids.size() > 4
@@ -234,3 +249,19 @@ func paint_training(canvas: Node2D,ex: Expedition) -> void:
 	if not ex.note.is_empty() and (ex.note.contains("checkpoint") or ex.note.contains("Checkpoint")):
 		footer = ex.note
 	line(canvas,67,303,footer,13,MUTED)
+
+func paint_journey(canvas: Node2D,ex: Expedition) -> void:
+	var times: Array = ex.ledger.data.journey_ms
+	var timer = ex.ledger.Journey
+	canvas.draw_rect(Rect2(65,77,510,1),Color("#675349"))
+	line(canvas,67,103,"CAMPAIGN TIME  •  "+timer.label(timer.elapsed(times)),16,GOLD)
+	line(canvas,67,126,"Partial log: earlier play on this save was not tracked." if ex.ledger.data.journey_partial else "Counts active play since this expedition began.",12,MUTED)
+	for i in range(times.size()):
+		var col := 0 if i < 5 else 1
+		var x := 67+col*257
+		var y := 152+(i if col == 0 else i-5)*23
+		canvas.draw_rect(Rect2(x-2,y-15,240,21),Color("#30252b"))
+		line(canvas,x+4,y,timer.LABELS[i],13,PALE)
+		line(canvas,x+168,y,timer.label(int(times[i])) if times[i] > 0 else "-",13,GOLD)
+	line(canvas,67,282,"Stops after the ending and skips long idle periods and practice trials.",12,MUTED)
+	line(canvas,67,303,"Saved with checkpoints. Local only. No timings are sent.",12,MUTED)

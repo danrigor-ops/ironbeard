@@ -56,7 +56,9 @@ func run() -> void:
 	for version in range(34+1,Ledger.VERSION+1):
 		for key in Ledger.ADDITIONS[version]:
 			old.erase(key)
-	check(Ledger.normalize(old) == data,"prior v34 has no survey or false shortcut")
+	var expected_migration := data.duplicate()
+	expected_migration.journey_partial = true
+	check(Ledger.normalize(old) == expected_migration,"prior v34 has no survey or false shortcut")
 	var invalid := data.duplicate()
 	invalid.survey_lift = true
 	check(not Ledger.valid(invalid),"lift without a recovered survey is impossible")

@@ -171,7 +171,9 @@ func run() -> void:
 	for version in range(30+1,Ledger.VERSION+1):
 		for key in Ledger.ADDITIONS[version]:
 			old.erase(key)
-	check(Ledger.normalize(old) == data,"v30 equipped Borin is migrated without losing his axe")
+	var expected_migration := data.duplicate()
+	expected_migration.journey_partial = true
+	check(Ledger.normalize(old) == expected_migration,"v30 equipped Borin is migrated without losing his axe")
 	var mismatched := Ledger.new_run(Kit.DURGAN)
 	mismatched.equipped = "vanguard"
 	check(not Ledger.valid(mismatched),"class cannot load a different class weapon")

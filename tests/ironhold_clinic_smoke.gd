@@ -11,7 +11,9 @@ func run() -> void:
 	for version in range(43,Ledger.VERSION+1):
 		for key: String in Ledger.ADDITIONS[version]:
 			old.erase(key)
-	check(Ledger.normalize(old) == current,"old v42 keeps rescued medic but does not pack a free treatment")
+	var expected_migration := current.duplicate()
+	expected_migration.journey_partial = true
+	check(Ledger.normalize(old) == expected_migration,"old v42 keeps rescued medic but does not pack a free treatment")
 	var invalid := current.duplicate()
 	invalid.triage_rescued = false
 	invalid.clinic_kit = Clinic.SALT

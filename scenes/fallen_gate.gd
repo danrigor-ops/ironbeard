@@ -94,6 +94,7 @@ var fitting_tab := false
 var font := ThemeDB.fallback_font
 var clock := 0
 var pack := Pack.new()
+var journey := Ledger.Journey.new()
 var field_audio: FieldAudio
 
 func _ready() -> void:
@@ -105,10 +106,19 @@ func _ready() -> void:
 	forge_selected = int(expedition.ledger.data.equipped == Ledger.SIDE_IDS[expedition.ledger.data.hero] or (expedition.at_forge and not expedition.ledger.data.forged and expedition.ledger.iron() == 1))
 	fitting_selected = int(expedition.ledger.data.fitting == Fittings.FLEET)
 
+func _read_journey_input() -> bool:
+	if Input.get_vector("move_left","move_right","move_up","move_down").length_squared() > 0.0:
+		return true
+	for action: String in ["guard","interact","dodge","light","heavy","field_pack","switch_profile","bell_dressing","mine_lift","homecoming","enter_gallery"]:
+		if Input.is_action_just_pressed(action):
+			return true
+	return false
+
 func _physics_process(_dt: float) -> void:
 	if ignore_launch_input:
 		ignore_launch_input = false
 		return
+	journey.sample(expedition.ledger.data.journey_ms,expedition.journey_segment(),Time.get_ticks_msec(),get_window().has_focus(),_read_journey_input())
 	if Input.is_action_just_pressed("field_pack"):
 		field_audio.play_cue("pack")
 		if pack.open:
