@@ -1,5 +1,6 @@
 extends RefCounted
 const Route = preload("res://world/fallen_route.gd")
+const Shift = preload("res://world/ironhold_second_shift.gd")
 const Home = preload("res://world/ironhold_homecoming.gd")
 const Throne = preload("res://world/throne_hollow_king.gd")
 const Vault = preload("res://world/throne_binding_vault.gd")
@@ -318,7 +319,7 @@ func pack_clinic_kit(id: String) -> bool:
 func use_field_treatment() -> bool:
 	# The clinic kit takes priority only if it can help. Neither treatment
 	# is consumed on a failed checkpoint write.
-	if at_forge or drill or route is Home or route.fighter.hp <= 0 or dirty:
+	if at_forge or drill or route is Home or route is Shift or route.fighter.hp <= 0 or dirty:
 		return false
 	var patient := route.fighter
 	var id: String = ledger.data.clinic_kit
@@ -344,7 +345,7 @@ func use_field_treatment() -> bool:
 	return true
 
 func use_bell_dressing() -> bool:
-	if at_forge or drill or route is Home or route.fighter.hp <= 0 or route.fighter.hp >= 100 or dirty:
+	if at_forge or drill or route is Home or route is Shift or route.fighter.hp <= 0 or route.fighter.hp >= 100 or dirty:
 		return false
 	var prior := ledger.snapshot()
 	if not ledger.spend_bell_dressing():
@@ -1012,6 +1013,7 @@ func _open_homecoming() -> void:
 	home.triage_rescued = ledger.data.triage_rescued
 	home.unbound_names = ledger.data.unbound_names
 	home.finished = ledger.data.homecoming_seen
+	home.shift_mastered = ledger.data.second_shift
 	# Ending the expedition releases every travel back-reference.
 	_enter_barracks(false)
 	at_forge = false
@@ -1028,17 +1030,45 @@ func _leave_homecoming() -> void:
 	_enter_barracks(false)
 	at_forge = true
 
+func _open_second_shift(replay := false) -> void:
+	var shift := Shift.new()
+	shift.fighter = _make_fighter()
+	shift.recorded = ledger.data.second_shift
+	if replay:
+		shift.player = Shift.START_PRESS
+		shift.interact()
+	route = shift
+
+func _return_from_second_shift() -> void:
+	save_pending()
+	_open_homecoming()
+	route.player = Home.SHIFT
+	route.status = "Both rounds on the board. The bench is yours." if ledger.data.second_shift else "The practice press is ready when you are."
+
 func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 	if at_forge:
 		return
 	route.step(heading,action,guard)
+	if route is Shift:
+		var shift := route as Shift
+		if shift.mastered:
+			if ledger.capture_second_shift():
+				dirty = true
+			shift.recorded = save_pending()
+		if shift.returned:
+			_return_from_second_shift()
+		elif shift.replay_requested:
+			_open_second_shift(true)
+		return
 	if route is Home:
 		var home := route as Home
 		if home.finished and ledger.capture_homecoming():
 			dirty = true
 		if dirty:
 			save_pending()
-		if route.returned:
+		if home.shift_requested and ledger.data.homecoming_seen and not dirty:
+			_open_second_shift()
+		elif route.returned:
 			_leave_homecoming()
 		return
 	if route is Throne:
@@ -1463,6 +1493,8 @@ func reset_or_drill() -> void:
 		if not dirty:
 			note = ""
 		_enter_barracks(true)
+	elif route is Shift:
+		_return_from_second_shift()
 	elif route is Home:
 		_leave_homecoming()
 	elif route is Throne:

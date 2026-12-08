@@ -159,3 +159,7 @@
 
 - **Private phone preview v5:** Updated the existing owner-only link to the `073db59` gameplay checkpoint: Slag Yard, Citadel escort, Nera’s clinic, the Names Archive and the Hollow King witness stone. The same URL, owner audience and save filename were preserved.
 - **Tested:** Godot Web export; full engine decompression and WASM validation; cache-versioned game pack; simulated launch and all 15 touch input pairs. On the export source, 309 scene and clean-slot campaign checks passed. An isolated v40 slot kept its dwarf, fitted weapon and temper, lift, oven, keeper workbench and Quench Annex. Physical iPhone and Safari save persistence remain unverified; no public build was published.
+
+- **Second Shift (v45):** Finish the credits to open Ironhold's rebuilt training press. Parry or step out of the fan, then read a floor stripe that guard cannot stop. Both rounds use the equipped dwarf and gear, but no campaign medicine. Defeat returns to the courtyard, victory leaves a persistent shift-board mark, and replay starts fresh.
+- **Tested:** 56 Godot suites (1,643 assertions, 23 focused) and 578 alternate-route checks passed. All three dwarves cleared both rounds undamaged in assisted runs with stock weapons. Four native fixture frames reviewed. This first postgame trial has not yet shipped to the phone preview.
+- **Next:** Add another distinct endgame challenge and a reason to compare builds, alongside deeper campaign content and human playtime validation.

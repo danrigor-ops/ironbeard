@@ -1,5 +1,6 @@
 extends Node2D
 const Route = preload("res://world/fallen_route.gd")
+const Shift = preload("res://world/ironhold_second_shift.gd")
 const Home = preload("res://world/ironhold_homecoming.gd")
 const Throne = preload("res://world/throne_hollow_king.gd")
 const Vault = preload("res://world/throne_binding_vault.gd")
@@ -228,6 +229,7 @@ func _draw() -> void:
 	var vault := route as Vault
 	var throne := route as Throne
 	var home := route as Home
+	var shift := route as Shift
 	var map: Array = Hall.MAP if hall != null else (Granary.MAP if granary != null else (Bastion.MAP if bastion != null else (Den.MAP if den != null else (Canal.MAP if canal != null else (Cable.MAP if cable != null else (Mine.MAP if mine != null else (Court.MAP if court != null else (Landing.MAP if landing else (Gallery.MAP if gallery else Route.TILES)))))))))
 	if sluice != null:
 		map = Sluice.MAP
@@ -249,7 +251,9 @@ func _draw() -> void:
 		map = Casting.MAP
 	if terrace != null:
 		map = Terrace.MAP
-	if home != null:
+	if shift != null:
+		map = Shift.MAP
+	elif home != null:
 		map = Home.MAP
 	elif throne != null:
 		map = Throne.MAP
@@ -283,6 +287,9 @@ func _draw() -> void:
 			var t: String = map[y][x]
 			if cistern != null:
 				draw_cistern_tile(cistern,t,p,x,y)
+				continue
+			if shift != null:
+				draw_shift_tile(shift,t,p,x,y)
 				continue
 			if home != null:
 				draw_home_tile(home,t,p,x,y)
@@ -451,9 +458,13 @@ func _draw() -> void:
 		lamps = [Vector2(112,205),Vector2(224,112),Vector2(400,106),Vector2(463,128),Vector2(528,197)]
 	elif court != null:
 		lamps = [Vector2(112,144),Vector2(304,144),Vector2(528,87),Vector2(592,207)]
+	if shift != null:
+		lamps = [Vector2(117,100),Vector2(118,247),Vector2(255,126),Vector2(259,218),Vector2(460,100),Vector2(459,252),Vector2(568,145)]
 	for p in lamps:
 		torch_at(p)
-	if home != null:
+	if shift != null:
+		draw_shift_warning(shift)
+	elif home != null:
 		draw_home_crowd(home)
 	elif throne != null:
 		draw_king_effects(throne)
@@ -1366,6 +1377,14 @@ func draw_foe(p: Vector2) -> void:
 	if route.hit_flash > 0: shade = Color("#ffab81")
 	elif route.block_flash > 0: shade = Color("#afc9d1")
 	elif route.foe_state == Route.Sentry.STAGGER: shade = Color("#c1aaaa")
+	if route is Shift:
+		var press := route as Shift
+		if shade == Color.WHITE:
+			shade = Color("#e0a97a") if press.wave == 1 else Color("#b5a496")
+		draw_texture_rect(HAULER,Rect2(p-Vector2(43,67),Vector2(86,86)),false,shade)
+		draw_rect(Rect2(p-Vector2(23,66),Vector2(46,3)),Color("#25171a"))
+		draw_rect(Rect2(p-Vector2(23,66),Vector2(roundi(46.0*route.foe_hp/Shift.HP[press.wave]),3)),Color("#d19463"))
+		return
 	if route is Throne:
 		var king := route as Throne
 		var tone := Color("#ddb0c5") if king.act == Throne.Act.LAST else Color("#aab0c5")
@@ -1514,9 +1533,11 @@ func hud() -> void:
 		room_title = "BINDING VAULT"
 	elif route is Throne:
 		room_title = "HOLLOW KING"
+	elif route is Shift:
+		room_title = "SECOND SHIFT"
 	elif route is Home:
 		room_title = "FIRST BELL"
-	draw_string(font,Vector2(14,19),("IRONHOLD  /  " if route is Home else "THRONE BENEATH  /  " if route is Vault or route is Throne else "FORGOTTEN KINGDOM  /  " if route is Works or route is Workshop or route is Warden or route is NamesArchive else "CITADEL OF ASH  /  " if route is Terrace or route is Wings or route is Command or route is Triage else "EMBERFORGE  /  " if route is Furnace or route is Patterns or route is Casting or route is Quench or route is Slag else "SUNKEN HALLS  /  " if route is Sluice or route is Boulevard or route is Memorial or route is Spillway else "CASTLE BLACKSTONE  /  " if route is Bastion or route is Cistern or route is Granary or route is Hall else ("HOLLOW MINES  /  " if route is Mine or route is Cable or route is Canal or route is Den or route is Survey else "FALLEN GATE  /  "))+room_title,HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("#e4c8a3"))
+	draw_string(font,Vector2(14,19),("IRONHOLD  /  " if route is Home or route is Shift else "THRONE BENEATH  /  " if route is Vault or route is Throne else "FORGOTTEN KINGDOM  /  " if route is Works or route is Workshop or route is Warden or route is NamesArchive else "CITADEL OF ASH  /  " if route is Terrace or route is Wings or route is Command or route is Triage else "EMBERFORGE  /  " if route is Furnace or route is Patterns or route is Casting or route is Quench or route is Slag else "SUNKEN HALLS  /  " if route is Sluice or route is Boulevard or route is Memorial or route is Spillway else "CASTLE BLACKSTONE  /  " if route is Bastion or route is Cistern or route is Granary or route is Hall else ("HOLLOW MINES  /  " if route is Mine or route is Cable or route is Canal or route is Den or route is Survey else "FALLEN GATE  /  "))+room_title,HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("#e4c8a3"))
 	if route is Throne and route.foe_state != Route.Sentry.DEAD:
 		var king := route as Throne
 		var label := "I : SHELL" if king.act == Throne.Act.SHELL else ("II : BINDING" if king.act == Throne.Act.BINDING else "III : LAST VOICE")
@@ -1588,7 +1609,7 @@ func hud() -> void:
 		draw_rect(Rect2(145,126,350,97),Color(0.10,0.10,0.14,0.96))
 		draw_rect(Rect2(145,126,350,97),Color("#977e60"),false,1)
 		draw_string(font,Vector2(163,164),"Courier’s cache recovered" if route.returned else (Kit.NAMES[route.fighter.kit.id].get_slice(" ",0)+" fell"),HORIZONTAL_ALIGNMENT_LEFT,-1,25,Color("#e4c8a3"))
-		draw_string(font,Vector2(165,197),"Q / START to return to the wings" if route is Triage else "Q / START to return to Casting" if route is Slag else "Q / START to return to the boulevard" if route is Spillway else "Q / START to return to Pumpworks" if route is Survey else "Q / START to return to Signal Gallery" if route is Bell else "Q / START to return to the lift" if route is Brake else "Q / START to return to the vault" if route is Throne else "Q / START to return to the workshop" if route is Warden else "Q / START to return to the wings" if route is Command else "Q / START to return to Emberforge" if route is Terrace else ("Q / START to return to Patternworks" if route is Casting else ("Q / START to return to the memorial" if route is Furnace else ("Q / START to return to the boulevard" if route is Memorial else ("Q / START to return to the granary" if route is Hall else ("Q / START to return to the road" if route is Bastion else ("Q / START to return to the canal" if route is Den else ("Q / START to return to Pumpworks" if route is Cable else ("Q / START to return to Gate Court" if route is Mine else ("Q / START to return to the lift" if route is Court else ("Q / START to return to Ironhold" if expedition.in_gallery else "Q / START to retry or return to the forge")))))))))),HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("#c9b394"))
+		draw_string(font,Vector2(165,197),"Q / START to return to the courtyard" if route is Shift else "Q / START to return to the wings" if route is Triage else "Q / START to return to Casting" if route is Slag else "Q / START to return to the boulevard" if route is Spillway else "Q / START to return to Pumpworks" if route is Survey else "Q / START to return to Signal Gallery" if route is Bell else "Q / START to return to the lift" if route is Brake else "Q / START to return to the vault" if route is Throne else "Q / START to return to the workshop" if route is Warden else "Q / START to return to the wings" if route is Command else "Q / START to return to Emberforge" if route is Terrace else ("Q / START to return to Patternworks" if route is Casting else ("Q / START to return to the memorial" if route is Furnace else ("Q / START to return to the boulevard" if route is Memorial else ("Q / START to return to the granary" if route is Hall else ("Q / START to return to the road" if route is Bastion else ("Q / START to return to the canal" if route is Den else ("Q / START to return to Pumpworks" if route is Cable else ("Q / START to return to Gate Court" if route is Mine else ("Q / START to return to the lift" if route is Court else ("Q / START to return to Ironhold" if expedition.in_gallery else "Q / START to retry or return to the forge")))))))))),HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("#c9b394"))
 
 
 func draw_survey_warning(survey: Survey) -> void:
@@ -1963,6 +1984,34 @@ func draw_oven(at: Vector2, bread := true) -> void:
 	else:
 		draw_texture(BLANK_ICON,p+Vector2(27,3),Color("#e8a56e"))
 
+func draw_shift_tile(shift: Shift,t: String,p: Vector2,x: int,y: int) -> void:
+	if t == "#":
+		draw_texture(ASH_WALL if (x*2+y)%7 < 2 else WALL,p,Color("#b19585"))
+		return
+	draw_texture(FLOOR if (x+y*2)%5 < 2 else FLOOR_PLAIN,p,Color("#b3a094"))
+	match t:
+		"E": draw_texture(STEP_EXIT,p,Color("#c3b59d"))
+		"G": draw_texture(GRATE,p,Color("#896f5c"))
+		"P":
+			draw_ratchet(p+Vector2(16,15),shift.wave,shift.active or shift.mastered)
+			if shift.recorded:
+				draw_texture(SCROLL_ICON,p+Vector2(20,0),Color("#ebcc86"))
+
+func draw_shift_warning(shift: Shift) -> void:
+	if shift.foe_state != Route.Sentry.WINDUP:
+		return
+	if shift.pattern == Shift.Move.STRIPE:
+		var area := shift.stripe_rect()
+		draw_rect(area,Color(0.85,0.26,0.10,0.23))
+		draw_rect(area,Color("#eea272"),false,2.0)
+		return
+	var angle := shift.foe_direction.angle()
+	var half := acos(Shift.FAN_DOT)
+	var p := shift.enemy.round()
+	draw_arc(p,Shift.FAN_REACH,angle-half,angle+half,18,Color("#f2c48e"),2,false)
+	for border in [angle-half,angle+half]:
+		draw_line(p,(p+Vector2.from_angle(border)*Shift.FAN_REACH).round(),Color("#c88760"),1,false)
+
 func draw_home_tile(home: Home,t: String,p: Vector2,x: int,y: int) -> void:
 	if t == "#":
 		draw_texture(ASH_WALL if (x+y*4)%9 == 0 else WALL,p,Color("#b49a7c"))
@@ -1974,6 +2023,10 @@ func draw_home_tile(home: Home,t: String,p: Vector2,x: int,y: int) -> void:
 	match t:
 		"E":
 			draw_texture(STEP_EXIT,p,Color("#c8bb9e"))
+		"T":
+			draw_texture(RAIL if not home.finished else STEP_EXIT,p,Color("#bdb6a1"))
+			if home.shift_mastered:
+				draw_texture(SCROLL_ICON,p+Vector2(18,0),Color("#ebcc86"))
 		"W":
 			draw_texture(OPEN_COFFER,p,Color("#c4ad98"))
 			if home.unbound_names:

@@ -250,3 +250,7 @@ Godot 4.7.2 Web non-threaded release export from development checkpoint `e36851f
 ## Private phone preview v5
 
 Exported the `073db59` source with the existing phone controls and save filename. Verified the new Web pack, streamed engine gzip/WASM, all 15 simulated button pairs, 309 native focused/reach-credits assertions on the export source and an isolated v40 checkpoint migration. The existing custom owner-only audience and live URL were verified unchanged. This is not a browser end-to-end hardware test, human playtime result or public release.
+
+## Ironhold Second Shift
+
+23 assertions check v44 migration, the credits prerequisite, lever reachability, fixed stripe and guard behavior, safe retreat, isolation from limited field medicine, all three stock loadouts, cold-reloaded records and replay. All 56 suites passed (1,643 assertions), plus 578 separate alternate-route assertions. Four native 640×360 fixture frames reviewed; no physical iPhone or human-duration result.
