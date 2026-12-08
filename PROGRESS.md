@@ -217,3 +217,5 @@
 - **Next:** Give this larger main route a non-mandatory payoff before the Colossus, and keep tool-free stock routes open.
 
 - **Casting service vent:** Optional workers’ slate and north vent extend one purge recovery by 34 ticks; the purge still damages the player and subsequent purges are unchanged. The vent is encounter-local, not persistent loot. All 61 headless suites passed (1,849 assertions, 26 focused Colossus checks); no human or visual QA claimed for this batch.
+
+- **Private phone preview v9:** exact public gameplay checkpoint e764617, schema 52, now includes Pouring Walk and the service vent. Owner-only site deployment succeeded Dec 9, 2:33 am MYT. Export-source 243 assertions passed (campaign 147, Pouring 17, Casting 26, training 53); streamed WASM and 15 touch mappings validated. Real v51 fixture preserved trained Furnace Blood, Durgan, gear, trials, quarry, completed route and trip timing without inventing a brake. Physical iPhone and human duration still unverified.
