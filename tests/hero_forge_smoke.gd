@@ -47,6 +47,8 @@ func run() -> void:
 		old.erase("bell_clapper")
 		old.erase("bell_restored")
 		old.erase("bell_dressing_used")
+		old.erase("survey_mode")
+		old.erase("survey_lift")
 		check(Ledger.normalize(old) == data,"valid v31 migration: "+hero)
 		var broken := old.duplicate()
 		broken.forged = true

@@ -12,13 +12,13 @@ const STOCKS := {Kit.BORIN:STOCK,Kit.DURGAN:preload("res://combat/berserker.tres
 const STARTER_IDS := {Kit.BORIN:"vanguard",Kit.DURGAN:"berserker",Kit.THRAIN:"guardian"}
 const SIDE_IDS := {Kit.BORIN:"gatewright",Kit.DURGAN:"crowfoot",Kit.THRAIN:"kilnward"}
 const SIDES := {Kit.BORIN:SIDEGRADE,Kit.DURGAN:preload("res://combat/crowfoot.tres"),Kit.THRAIN:preload("res://combat/kilnward.tres")}
-const VERSION := 34
-const FLAGS := ["shortcut","sentinel","cache","returned","forged","signal","shift_log","gatekeeper","pump_bled","blacksteel","crew_rescued","crew_isolated","canal_bridge","devourer","blackstone_watch","blackstone_record","granary_scale","granary_marks","hollow_knight","evacuation_register","boulevard_bridge","refuge_names","drowned_king","tempered_blank","iron_colossus","ash_eye_unbound","ash_general","field_dressing_used","first_works_seam","first_works_rubbing","workshop_seal","ancient_warden","north_binding_cut","south_binding_cut","royal_confession","hollow_king","homecoming_seen","gatewatch_loot","freehaul_loot","brake_record","brake_mantle","bell_clapper","bell_restored","bell_dressing_used"]
-const DEFAULTS := {"version":VERSION,"shortcut":false,"sentinel":false,"cache":false,"returned":false,"forged":false,"signal":false,"shift_log":false,"gatekeeper":false,"pump_bled":false,"blacksteel":false,"equipped":"vanguard","fitting":Fittings.NONE,"crew_rescued":false,"crew_isolated":false,"canal_bridge":false,"devourer":false,"blackstone_watch":false,"blackstone_record":false,"granary_scale":false,"granary_marks":false,"hollow_knight":false,"sluice_mode":"pressure","evacuation_register":false,"boulevard_bridge":false,"refuge_names":false,"drowned_king":false,"tempered_blank":false,"weapon_temper":Temper.NONE,"iron_colossus":false,"ash_eye_unbound":false,"citadel_salvage":"none","ash_general":false,"field_dressing_used":false,"first_works_seam":false,"first_works_rubbing":false,"workshop_seal":false,"ancient_warden":false,"north_binding_cut":false,"south_binding_cut":false,"royal_confession":false,"hollow_king":false,"homecoming_seen":false,"gatewatch_loot":false,"body_armour":Gear.NONE,"freehaul_loot":false,"discipline_mask":0,"hero":Kit.BORIN,"brake_record":false,"brake_mantle":false,"bell_clapper":false,"bell_restored":false,"bell_dressing_used":false}
+const VERSION := 35
+const FLAGS := ["shortcut","sentinel","cache","returned","forged","signal","shift_log","gatekeeper","pump_bled","blacksteel","crew_rescued","crew_isolated","canal_bridge","devourer","blackstone_watch","blackstone_record","granary_scale","granary_marks","hollow_knight","evacuation_register","boulevard_bridge","refuge_names","drowned_king","tempered_blank","iron_colossus","ash_eye_unbound","ash_general","field_dressing_used","first_works_seam","first_works_rubbing","workshop_seal","ancient_warden","north_binding_cut","south_binding_cut","royal_confession","hollow_king","homecoming_seen","gatewatch_loot","freehaul_loot","brake_record","brake_mantle","bell_clapper","bell_restored","bell_dressing_used","survey_lift"]
+const DEFAULTS := {"version":VERSION,"shortcut":false,"sentinel":false,"cache":false,"returned":false,"forged":false,"signal":false,"shift_log":false,"gatekeeper":false,"pump_bled":false,"blacksteel":false,"equipped":"vanguard","fitting":Fittings.NONE,"crew_rescued":false,"crew_isolated":false,"canal_bridge":false,"devourer":false,"blackstone_watch":false,"blackstone_record":false,"granary_scale":false,"granary_marks":false,"hollow_knight":false,"sluice_mode":"pressure","evacuation_register":false,"boulevard_bridge":false,"refuge_names":false,"drowned_king":false,"tempered_blank":false,"weapon_temper":Temper.NONE,"iron_colossus":false,"ash_eye_unbound":false,"citadel_salvage":"none","ash_general":false,"field_dressing_used":false,"first_works_seam":false,"first_works_rubbing":false,"workshop_seal":false,"ancient_warden":false,"north_binding_cut":false,"south_binding_cut":false,"royal_confession":false,"hollow_king":false,"homecoming_seen":false,"gatewatch_loot":false,"body_armour":Gear.NONE,"freehaul_loot":false,"discipline_mask":0,"hero":Kit.BORIN,"brake_record":false,"brake_mantle":false,"bell_clapper":false,"bell_restored":false,"bell_dressing_used":false,"survey_mode":"none","survey_lift":false}
 
 # Added fields in each transition from the original schema. Each old payload has
 # exactly the keys available in its own version; later flags must never be accepted early.
-const ADDITIONS := {2:["signal"],3:["shift_log"],4:["gatekeeper"],5:["pump_bled","blacksteel"],6:["fitting"],7:["crew_rescued","crew_isolated"],8:["canal_bridge"],9:["devourer"],10:["blackstone_watch","blackstone_record"],11:["granary_scale","granary_marks"],12:["hollow_knight"],13:["sluice_mode","evacuation_register"],14:["boulevard_bridge","refuge_names"],15:["drowned_king"],16:["tempered_blank"],17:["weapon_temper"],18:["iron_colossus"],19:["ash_eye_unbound"],20:["citadel_salvage"],21:["ash_general","field_dressing_used"],22:["first_works_seam","first_works_rubbing"],23:["workshop_seal"],24:["ancient_warden"],25:["north_binding_cut","south_binding_cut","royal_confession"],26:["hollow_king"],27:["homecoming_seen"],28:["gatewatch_loot","body_armour"],29:["freehaul_loot"],30:["discipline_mask"],31:["hero"],32:[],33:["brake_record","brake_mantle"],34:["bell_clapper","bell_restored","bell_dressing_used"]}
+const ADDITIONS := {2:["signal"],3:["shift_log"],4:["gatekeeper"],5:["pump_bled","blacksteel"],6:["fitting"],7:["crew_rescued","crew_isolated"],8:["canal_bridge"],9:["devourer"],10:["blackstone_watch","blackstone_record"],11:["granary_scale","granary_marks"],12:["hollow_knight"],13:["sluice_mode","evacuation_register"],14:["boulevard_bridge","refuge_names"],15:["drowned_king"],16:["tempered_blank"],17:["weapon_temper"],18:["iron_colossus"],19:["ash_eye_unbound"],20:["citadel_salvage"],21:["ash_general","field_dressing_used"],22:["first_works_seam","first_works_rubbing"],23:["workshop_seal"],24:["ancient_warden"],25:["north_binding_cut","south_binding_cut","royal_confession"],26:["hollow_king"],27:["homecoming_seen"],28:["gatewatch_loot","body_armour"],29:["freehaul_loot"],30:["discipline_mask"],31:["hero"],32:[],33:["brake_record","brake_mantle"],34:["bell_clapper","bell_restored","bell_dressing_used"],35:["survey_mode","survey_lift"]}
 
 var data := DEFAULTS.duplicate()
 
@@ -75,6 +75,8 @@ static func valid(value: Variant) -> bool:
 	if (value.brake_record and not value.shift_log) or (value.brake_mantle and not value.brake_record):
 		return false
 	if (value.bell_clapper and not value.signal) or (value.bell_restored and not value.bell_clapper) or (value.bell_dressing_used and not value.bell_restored):
+		return false
+	if typeof(value.get("survey_mode")) != TYPE_STRING or value.survey_mode not in ["none","braced","direct"] or (value.survey_mode != "none" and not value.pump_bled) or (value.survey_lift and value.survey_mode == "none"):
 		return false
 	if value.homecoming_seen and not value.hollow_king:
 		return false
@@ -435,6 +437,18 @@ func spend_bell_dressing() -> bool:
 	if not data.bell_restored or data.bell_dressing_used:
 		return false
 	data.bell_dressing_used = true
+	return true
+
+func claim_survey_plate(mode: String) -> bool:
+	if not data.pump_bled or data.survey_mode != "none" or mode not in ["braced","direct"]:
+		return false
+	data.survey_mode = mode
+	return true
+
+func commission_survey_lift() -> bool:
+	if data.survey_mode == "none" or data.survey_lift:
+		return false
+	data.survey_lift = true
 	return true
 
 func experience() -> int:

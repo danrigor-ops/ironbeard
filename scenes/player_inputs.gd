@@ -1,6 +1,6 @@
 extends RefCounted
-const KEYS := {"move_left": KEY_A,"move_right": KEY_D,"move_up": KEY_W,"move_down": KEY_S,"light":KEY_J,"heavy":KEY_K,"guard":KEY_L,"dodge":KEY_SPACE,"switch_profile":KEY_Q,"interact":KEY_E,"enter_gallery":KEY_R,"homecoming":KEY_H,"field_pack":KEY_I,"bell_dressing":KEY_C}
-const BUTTONS := {"light":JOY_BUTTON_X,"heavy":JOY_BUTTON_Y,"guard":JOY_BUTTON_LEFT_SHOULDER,"dodge":JOY_BUTTON_A,"switch_profile":JOY_BUTTON_START,"interact":JOY_BUTTON_B,"enter_gallery":JOY_BUTTON_RIGHT_SHOULDER,"homecoming":JOY_BUTTON_BACK,"field_pack":JOY_BUTTON_RIGHT_STICK,"bell_dressing":JOY_BUTTON_LEFT_STICK}
+const KEYS := {"move_left": KEY_A,"move_right": KEY_D,"move_up": KEY_W,"move_down": KEY_S,"light":KEY_J,"heavy":KEY_K,"guard":KEY_L,"dodge":KEY_SPACE,"switch_profile":KEY_Q,"interact":KEY_E,"enter_gallery":KEY_R,"homecoming":KEY_H,"field_pack":KEY_I,"bell_dressing":KEY_C,"mine_lift":KEY_T}
+const BUTTONS := {"light":JOY_BUTTON_X,"heavy":JOY_BUTTON_Y,"guard":JOY_BUTTON_LEFT_SHOULDER,"dodge":JOY_BUTTON_A,"switch_profile":JOY_BUTTON_START,"interact":JOY_BUTTON_B,"enter_gallery":JOY_BUTTON_RIGHT_SHOULDER,"homecoming":JOY_BUTTON_BACK,"field_pack":JOY_BUTTON_RIGHT_STICK,"bell_dressing":JOY_BUTTON_LEFT_STICK,"mine_lift":JOY_BUTTON_DPAD_RIGHT}
 
 static func install() -> void:
 	for action: String in KEYS:

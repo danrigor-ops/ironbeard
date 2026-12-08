@@ -127,14 +127,14 @@ func paint_journal(canvas: Node2D,ex: Expedition) -> void:
 	line(canvas,67,103,"IRONHOLD NOTICE BOARD" if ex.at_forge else "EXPEDITION NOTES",13,GOLD)
 	for i in range(entries.size()):
 		var record := Journal.entry(entries[i],data)
-		var y := 112+i*34
+		var y := 111+i*(28 if entries.size() > 3 else 34)
 		var state: String = record.state
-		canvas.draw_rect(Rect2(65,y,510,30),Color("#4d352a") if i == journal_selection else Color("#32292a"))
+		canvas.draw_rect(Rect2(65,y,510,26),Color("#4d352a") if i == journal_selection else Color("#32292a"))
 		if i == journal_selection:
-			canvas.draw_rect(Rect2(65,y,2,30),GOLD)
-		canvas.draw_texture(SCROLL,Vector2(77,y+5),Color("#9d8d82") if state == "LOCKED" else Color.WHITE)
-		line(canvas,110,y+21,record.title,14,MUTED if state == "LOCKED" else PALE)
-		line(canvas,464,y+20,state,11,Color("#b3c8a1") if state == "DONE" else (MUTED if state == "LOCKED" else GOLD))
+			canvas.draw_rect(Rect2(65,y,2,26),GOLD)
+		canvas.draw_texture(SCROLL,Vector2(77,y+3),Color("#9d8d82") if state == "LOCKED" else Color.WHITE)
+		line(canvas,110,y+19,record.title,14,MUTED if state == "LOCKED" else PALE)
+		line(canvas,464,y+18,state,11,Color("#b3c8a1") if state == "DONE" else (MUTED if state == "LOCKED" else GOLD))
 	var chosen := Journal.entry(entries[journal_selection],data)
 	canvas.draw_rect(Rect2(65,226,510,1),Color("#675349"))
 	line(canvas,67,250,chosen.first,14,GOLD)

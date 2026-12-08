@@ -41,11 +41,14 @@ func tile(c: Vector2i) -> String:
 	var mark: String = MAP[c.y][c.x]
 	return "#" if mark == "~" else mark
 
-func restore_log() -> void:
+func align_deck() -> void:
 	north = 2
 	south = 1
 	shortcut_open = true
 	locked_in = true
+
+func restore_log() -> void:
+	align_deck()
 	claimed = true
 	status = LOG_QUOTE
 

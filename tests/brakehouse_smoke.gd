@@ -45,6 +45,8 @@ func _initialize() -> void:
 	old.erase("bell_clapper")
 	old.erase("bell_restored")
 	old.erase("bell_dressing_used")
+	old.erase("survey_mode")
+	old.erase("survey_lift")
 	var store := Store.new(path)
 	check(Ledger.normalize(old) == data,"v32 imports with no imagined discoveries or reward")
 	check(store.save_checkpoint(data),"save prior pre-optional progress")

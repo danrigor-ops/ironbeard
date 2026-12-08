@@ -39,7 +39,7 @@ func run() -> void:
 		data[key] = true
 	var old := data.duplicate()
 	old.version = 33
-	for key in ["bell_clapper","bell_restored","bell_dressing_used"]:
+	for key in ["bell_clapper","bell_restored","bell_dressing_used","survey_mode","survey_lift"]:
 		old.erase(key)
 	check(Ledger.normalize(old) == data,"older v33 gets neither the contract nor free medicine")
 	var impossible := data.duplicate()

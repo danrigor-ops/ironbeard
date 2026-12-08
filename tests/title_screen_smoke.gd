@@ -174,6 +174,8 @@ func run() -> void:
 	old.erase("bell_clapper")
 	old.erase("bell_restored")
 	old.erase("bell_dressing_used")
+	old.erase("survey_mode")
+	old.erase("survey_lift")
 	check(Ledger.normalize(old) == data,"v30 equipped Borin is migrated without losing his axe")
 	var mismatched := Ledger.new_run(Kit.DURGAN)
 	mismatched.equipped = "vanguard"

@@ -21,6 +21,7 @@ const Bastion = preload("res://world/blackstone_bastion.gd")
 const Den = preload("res://world/mine_devourer_den.gd")
 const Canal = preload("res://world/mine_lower_canal.gd")
 const Cable = preload("res://world/mine_cable_gallery.gd")
+const Survey = preload("res://world/mine_counterload.gd")
 const Mine = preload("res://world/mine_pumpworks.gd")
 const Court = preload("res://world/gatekeeper_court.gd")
 const Bell = preload("res://world/gate_bellfoundry.gd")
@@ -44,6 +45,7 @@ var bell_return: Gallery
 var brake_return: Landing
 var landing_return: Landing
 var court_return: Court
+var survey_return: Mine
 var mine_return: Mine
 var cable_return: Cable
 var canal_return: Canal
@@ -88,6 +90,7 @@ func _enter_barracks(practice: bool) -> void:
 	brake_return = null
 	landing_return = null
 	court_return = null
+	survey_return = null
 	mine_return = null
 	cable_return = null
 	canal_return = null
@@ -224,6 +227,7 @@ func _leave_bell() -> void:
 func _offer_ironhold_rewards() -> void:
 	var already_has_mantle: bool = ledger.data.brake_mantle
 	_offer_brake_reward()
+	_offer_survey_reward()
 	if not at_forge or dirty:
 		return
 	var prior := ledger.snapshot()
@@ -234,6 +238,18 @@ func _offer_ironhold_rewards() -> void:
 		note = store.issue
 		return
 	note = "The smith: The bell is up. I packed a dressing and the crew’s mantle." if not already_has_mantle and ledger.data.brake_mantle else "The smith: Ring it once for me. The infirmary packed you a dressing."
+
+func _offer_survey_reward() -> void:
+	if not at_forge or dirty:
+		return
+	var prior := ledger.snapshot()
+	if not ledger.commission_survey_lift():
+		return
+	if not store.save_checkpoint(ledger.snapshot()):
+		ledger.restore(prior)
+		note = store.issue
+		return
+	note = "The survey gave us a relief shaft. T / D-pad Right: take the lift to Pumpworks."
 
 func use_bell_dressing() -> bool:
 	if at_forge or drill or route is Home or route.fighter.hp <= 0 or route.fighter.hp >= 100 or dirty:
@@ -287,6 +303,42 @@ func _leave_court(retry := false) -> void:
 		gallery_return.fighter = route.fighter
 	if ledger.data.gatekeeper:
 		route.status = "The Gatekeeper is down. The lower stairs are open."
+
+func _enter_survey(mine: Mine) -> void:
+	mine.survey_requested = false
+	survey_return = mine
+	var survey := Survey.new()
+	survey.fighter = mine.fighter
+	if ledger.data.survey_mode != Survey.NONE:
+		survey.restore_survey(ledger.data.survey_mode)
+	route = survey
+
+func _leave_survey() -> void:
+	var defeated := route.fighter.hp <= 0
+	route = survey_return
+	survey_return = null
+	route.player = Mine.SURVEY_DOOR
+	if defeated:
+		var fresh := _make_fighter()
+		for room: Route in [route,court_return,landing_return,gallery_return]:
+			room.fighter = fresh
+	if ledger.data.survey_mode != Survey.NONE:
+		route.status = "Take the relief-shaft survey plate to Ironhold."
+
+func enter_survey_lift() -> bool:
+	if not at_forge or not ledger.data.survey_lift or not ledger.data.pump_bled:
+		return false
+	# Build the real return chain; the lift skips traversal, not authored prerequisites.
+	if not enter_gallery():
+		return false
+	_enter_landing(route as Gallery)
+	var lift := route as Landing
+	if not lift.shortcut_open:
+		lift.align_deck()
+	_enter_court(lift)
+	_enter_mine(route as Court)
+	route.status = "Survey lift arrived. Q / START exits by the original route."
+	return true
 
 func _enter_mine(court: Court) -> void:
 	court.mine_requested = false
@@ -1000,11 +1052,22 @@ func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 		if route.returned:
 			_leave_cable()
 		return
+	if route is Survey:
+		if route.claimed and ledger.claim_survey_plate(route.mode):
+			dirty = true
+		if dirty:
+			save_pending()
+		if route.returned:
+			_leave_survey()
+		return
 	if route is Mine:
 		if ledger.capture_pump(route.shortcut_open,route.claimed):
 			dirty = true
 			save_pending()
 		var mine := route as Mine
+		if mine.survey_requested and ledger.data.pump_bled:
+			_enter_survey(mine)
+			return
 		if mine.cable_requested and ledger.data.pump_bled:
 			_enter_cable(mine)
 			return
@@ -1176,6 +1239,9 @@ func reset_or_drill() -> void:
 	elif route is Cable:
 		save_pending()
 		_leave_cable(true)
+	elif route is Survey:
+		save_pending()
+		_leave_survey()
 	elif route is Mine:
 		save_pending()
 		_leave_mine(true)

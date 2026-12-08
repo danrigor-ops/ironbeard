@@ -3,6 +3,7 @@ extends RefCounted
 const MAIN := "main"
 const BELL := "bell"
 const BRAKE := "brake"
+const SURVEY := "survey"
 const STEP := [
 	["cache","The missing courier","Read the warning before you strike the sentinel.","Find the courier's cache along the barracks' north wall."],
 	["returned","Back to the First Forge","Deliver the cache at the marked southeast exit.","The smith can turn the courier's iron into a class weapon."],
@@ -28,6 +29,8 @@ static func ids(data: Dictionary) -> Array[String]:
 	var result: Array[String] = [MAIN]
 	if data.get("returned",false):
 		result.append_array([BELL,BRAKE])
+	if data.get("gatekeeper",false):
+		result.append(SURVEY)
 	return result
 
 static func entry(id: String, data: Dictionary) -> Dictionary:
@@ -41,6 +44,14 @@ static func entry(id: String, data: Dictionary) -> Dictionary:
 			if not data.get("signal",false):
 				return card("Ironhold's missing bell","LOCKED","Light the relay in Signal Gallery to open the foundry.","The smith wants the old evacuation clapper back.")
 			return card("Ironhold's missing bell","OPEN","Take the south-east door in Signal Gallery.","The ringer pulls twice. Retrieve the clapper and return to the forge.")
+		SURVEY:
+			if data.get("survey_lift",false):
+				return card("The relief-shaft survey","DONE","The lift now runs from the First Forge to Pumpworks.","Use T / D-pad Right at the forge to ride down.")
+			if data.get("survey_mode","none") != "none":
+				return card("The relief-shaft survey","RETURN","Bring the survey plate to the smith at the First Forge.","The plate marks an old lift back into the mines.")
+			if not data.get("pump_bled",false):
+				return card("The relief-shaft survey","LOCKED","Release the pressure in the Pumpworks to open the annex.","Look for the lower east survey gate.")
+			return card("The relief-shaft survey","OPEN","Take the lower east gate from the Pumpworks.","Ground the rail or power the short route. Recover the survey plate.")
 		BRAKE:
 			if data.get("brake_mantle",false):
 				return card("The brake crew's order","DONE","The smith recognised the crew's mark.","Brakehand Mantle: cheaper heavy swings, costlier rolls.")

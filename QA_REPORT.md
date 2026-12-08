@@ -190,3 +190,7 @@ All 39 Godot 4.7.2 suites passed with 1,031 assertions. Both additional assisted
 ## Ironhold notice board and expedition journal
 
 41 focused assertions cover real save-field mappings for eighteen story steps, unlocked/locked/open/return/done notices, consumed treatment display, and text fit at the native width. Mapped button/keyboard tests verify tab switching, row wrap, safe closing, no equipment writes, and no movement or heavy attack through the overlay. All 43 standard suites passed (1,177 assertions) plus 578 alternate class-route checks. Reviewed three software-GL frames from the Forge and live journal. No physical controller or human onboarding playtest was recorded.
+
+## Counterload Junction and Ironhold relief lift
+
+60 focused checks cover v34 migration, relief-valve gating, both approaches and actual gate collision, different charge damage, two legal stock-axe runs against the hauler, journal state, persisted chosen approach and separate forge commission, save retry, and the real T shortcut preserving valid court and gallery returns. All 44 standard suites passed (1,237 assertions), plus another 578 route assertions; the main route requires neither the survey nor the lift. Three native 640×360 warning and layout fixtures were visually reviewed. No human balance or browser refresh was validated.

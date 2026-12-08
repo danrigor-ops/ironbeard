@@ -72,6 +72,8 @@ func run() -> void:
 	old.erase("bell_clapper")
 	old.erase("bell_restored")
 	old.erase("bell_dressing_used")
+	old.erase("survey_mode")
+	old.erase("survey_lift")
 	var f := FileAccess.open(path,FileAccess.WRITE)
 	f.store_string(JSON.stringify(old))
 	f.close()

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added Counterload Junction in the Hollow Mines. Ground the rails or open the powered shortcut to face the hauler, then recover a survey plate that opens a one-way Ironhold lift to Pumpworks.
+
 - Added the Ironhold notice board and Field Pack journal, with the next story step and live Bellfoundry/Brakehouse contract states.
 
 - Added the Bellfoundry contract. Recover Ironhold’s evacuation bell clapper from a two-stroke ringer, restore the bell at the Forge, and take one field dressing into the expedition.

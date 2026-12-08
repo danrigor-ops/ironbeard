@@ -9,9 +9,10 @@ const MAP := [
 	"#..G....###........#",
 	"#.......###.....C..#",
 	"#...##....D........#",
-	"#.E.....###........#",
+	"#.E.....###.....S..#",
 	"####################",
 ]
+const SURVEY_DOOR := Vector2(528,272)
 const CABLE_DOOR := Vector2(560,80)
 const ENTRY := Vector2(80,272)
 const RELIEF := Vector2(464,144)
@@ -27,6 +28,7 @@ enum Vent { QUIET, WARNING, BLOW, SAFE }
 var pressure_tick := 0
 var struck_this_pulse := false
 var cable_requested := false
+var survey_requested := false
 
 func _init() -> void:
 	player = ENTRY
@@ -75,6 +77,8 @@ func hint() -> String:
 		return "Relief valve: open" if shortcut_open else "E / B: Vent the pump"
 	if player.distance_to(CABLE_DOOR) < 34.0:
 		return "E / B: Enter the Cable Gallery" if shortcut_open else "Gallery door: pressure lock"
+	if player.distance_to(SURVEY_DOOR) < 34:
+		return "E / B: Survey Counterload Junction" if shortcut_open else "Counterload gate: pressure lock"
 	if player.distance_to(COFFER) < 34.0:
 		return "E / B: Open the recovery chest" if not claimed else "Recovery chest: empty"
 	return ""
@@ -91,6 +95,8 @@ func interact() -> void:
 			cable_requested = true
 		else:
 			status = "Pressure holds the door shut. Vent the pump first."
+	elif player.distance_to(SURVEY_DOOR) < 34:
+		survey_requested = shortcut_open
 	elif player.distance_to(COFFER) < 34.0:
 		if not shortcut_open:
 			status = "The chest sits beside a live pressure pipe. Vent the pump first."
