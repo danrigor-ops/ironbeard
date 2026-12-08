@@ -18,6 +18,7 @@ const Boulevard = preload("res://world/sunken_boulevard.gd")
 const Sluice = preload("res://world/sunken_sluice.gd")
 const Hall = preload("res://world/blackstone_oath_hall.gd")
 const Granary = preload("res://world/blackstone_granary.gd")
+const Cistern = preload("res://world/blackstone_cistern.gd")
 const Bastion = preload("res://world/blackstone_bastion.gd")
 const Den = preload("res://world/mine_devourer_den.gd")
 const Canal = preload("res://world/mine_lower_canal.gd")
@@ -198,6 +199,7 @@ func _draw() -> void:
 	var cable := route as Cable
 	var canal := route as Canal
 	var den := route as Den
+	var cistern := route as Cistern
 	var bastion := route as Bastion
 	var granary := route as Granary
 	var hall := route as Hall
@@ -247,6 +249,8 @@ func _draw() -> void:
 		map = Command.MAP
 	elif wings != null:
 		map = Wings.MAP
+	if cistern != null:
+		map = Cistern.MAP
 	if survey != null:
 		map = Survey.MAP
 	elif brake != null:
@@ -257,6 +261,9 @@ func _draw() -> void:
 		for x in map[y].length():
 			var p := Vector2(x*32,y*32)
 			var t: String = map[y][x]
+			if cistern != null:
+				draw_cistern_tile(cistern,t,p,x,y)
+				continue
 			if home != null:
 				draw_home_tile(home,t,p,x,y)
 				continue
@@ -349,6 +356,8 @@ func _draw() -> void:
 			if (court != null or den != null or bastion != null or granary != null or hall != null) and t == "D" and route.shortcut_open:
 				draw_texture(STEP_EXIT,p,Color("#cab895"))
 	var lamps := [Vector2(144,80),Vector2(144,224),Vector2(300,144),Vector2(396,144),Vector2(529,129)] if landing else ([Vector2(256,96),Vector2(431,56),Vector2(529,209),Vector2(592,132)] if gallery else TORCH_SPOTS)
+	if cistern != null:
+		lamps = [Vector2(76,257),Vector2(162,245),Vector2(272,155),Vector2(427,152),Vector2(536,63),Vector2(590,64)]
 	if survey != null:
 		lamps = [Vector2(122,114),Vector2(245,49),Vector2(340,87),Vector2(446,129),Vector2(554,176),Vector2(395,244)]
 	if brake != null:
@@ -447,7 +456,18 @@ func _draw() -> void:
 		draw_texture(BANNER,Granary.DISPATCH-Vector2(16,29),Color("#c9a47d"))
 		draw_texture(CRATE,Granary.DISPATCH-Vector2(16,14),Color("#8e755f"))
 		draw_texture(RATION,Granary.DISPATCH+Vector2(11,2),Color("#b29479"))
+	elif cistern != null:
+		draw_ratchet(Cistern.LOWER,1 if cistern.lower_dry or cistern.shortcut_open else 0,cistern.lower_dry or cistern.shortcut_open)
+		draw_ratchet(Cistern.BALANCE,0 if cistern.lower_dry else 1,not cistern.lower_dry or cistern.shortcut_open)
+		draw_signal_latch(Cistern.CRANK,cistern.shortcut_open)
+		draw_texture(BANNER,Cistern.CRANK+Vector2(-21,-27),Color("#d2b799"))
+		if not cistern.shortcut_open:
+			var marker := Cistern.CRANK if cistern.player.y < 102.0 else (Cistern.BALANCE if cistern.player.y < 194.0 else Cistern.LOWER)
+			draw_field_marker(marker)
 	elif bastion != null:
+		draw_texture(STEP_EXIT,Bastion.CISTERN_WEST-Vector2(16,16),Color("#9ec4be"))
+		if bastion.cistern_open:
+			draw_texture(STEP_EXIT,Bastion.CISTERN_EAST-Vector2(16,16),Color("#9ec4be"))
 		for p in [Vector2(481,24),Vector2(577,24),Vector2(228,40)]:
 			draw_texture(BANNER,p,Color("#d1b498"))
 		draw_texture(OPEN_COFFER if bastion.claimed else COFFER,Bastion.RECORD-Vector2(16,13),Color("#c2a985"))
@@ -916,6 +936,31 @@ func draw_den_warning(den: Den) -> void:
 	draw_line(point-Vector2(6,0),point+Vector2(6,0),tone,1,false)
 	draw_line(point-Vector2(0,6),point+Vector2(0,6),tone,1,false)
 
+func draw_cistern_tile(room: Cistern, t: String, at: Vector2, x: int, y: int) -> void:
+	if t in ["A","B"]:
+		if room.span_open(t):
+			draw_texture(GRATE,at,Color("#aaa689"))
+			draw_rect(Rect2(at+Vector2(0,1),Vector2(32,2)),Color("#c1a377"))
+		else:
+			draw_canal_water(at,x,y)
+			draw_texture(RAIL,at,Color("#71877f"))
+			for band in range(3):
+				var drift := posmod(floori(clock/5.0)+band*7,14)
+				var p := at+Vector2(3+drift,11+band*6)
+				draw_line(p,p+Vector2(9,0),Color("#729c97"),1,false)
+		return
+	if t == "#":
+		draw_texture(VINES if (x+y*3)%5 < 2 else WALL,at,Color("#687b70"))
+		if y in [3,6]:
+			draw_line(at+Vector2(0,30),at+Vector2(31,30),Color("#697d72"),1,false)
+		return
+	draw_texture(FLOOR if (x+y)%3 == 0 else FLOOR_PLAIN,at,Color("#829384") if y < 4 else Color("#849594"))
+	if t == "E":
+		draw_texture(STEP_EXIT if y > 4 or room.shortcut_open else RAIL,at,Color("#a8b69c"))
+	if (x*7+y*5)%13 == 3:
+		draw_line(at+Vector2(4,23),at+Vector2(14,23),Color("#4d6666"),2,false)
+		draw_line(at+Vector2(9,24),at+Vector2(18,24),Color("#637f78"),1,false)
+
 func draw_canal_water(at: Vector2, x: int, y: int, canal_edges := true) -> void:
 	draw_rect(Rect2(at,Vector2(32,32)),Color("#172b33") if (x+y)%3 == 0 else Color("#17282f"))
 	for i in range(3):
@@ -1209,7 +1254,9 @@ func hud() -> void:
 	draw_rect(Rect2(0,0,640,26),Color("#17181e"))
 	draw_rect(Rect2(0,25,640,1),Color("#665350"))
 	var room_title := "OATH HALL" if route is Hall else ("GRANARY" if route is Granary else ("BASTION" if route is Bastion else ("DEVOURER DEN" if route is Den else ("LOWER CANAL" if route is Canal else ("CABLE GALLERY" if route is Cable else ("PUMPWORKS" if route is Mine else ("GATE COURT" if route is Court else ("LIFT LANDING" if expedition.in_landing else ("SIGNAL GALLERY" if expedition.in_gallery else "COURIER BARRACKS")))))))))
-	if route is Survey:
+	if route is Cistern:
+		room_title = "RAIN CISTERN"
+	elif route is Survey:
 		room_title = "COUNTERLOAD JUNCTION"
 	elif route is Bell:
 		room_title = "BELLFOUNDRY"
@@ -1245,7 +1292,7 @@ func hud() -> void:
 		room_title = "HOLLOW KING"
 	elif route is Home:
 		room_title = "FIRST BELL"
-	draw_string(font,Vector2(14,19),("IRONHOLD  /  " if route is Home else "THRONE BENEATH  /  " if route is Vault or route is Throne else "FORGOTTEN KINGDOM  /  " if route is Works or route is Workshop or route is Warden else "CITADEL OF ASH  /  " if route is Terrace or route is Wings or route is Command else "EMBERFORGE  /  " if route is Furnace or route is Patterns or route is Casting else "SUNKEN HALLS  /  " if route is Sluice or route is Boulevard or route is Memorial else "CASTLE BLACKSTONE  /  " if route is Bastion or route is Granary or route is Hall else ("HOLLOW MINES  /  " if route is Mine or route is Cable or route is Canal or route is Den or route is Survey else "FALLEN GATE  /  "))+room_title,HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("#e4c8a3"))
+	draw_string(font,Vector2(14,19),("IRONHOLD  /  " if route is Home else "THRONE BENEATH  /  " if route is Vault or route is Throne else "FORGOTTEN KINGDOM  /  " if route is Works or route is Workshop or route is Warden else "CITADEL OF ASH  /  " if route is Terrace or route is Wings or route is Command else "EMBERFORGE  /  " if route is Furnace or route is Patterns or route is Casting else "SUNKEN HALLS  /  " if route is Sluice or route is Boulevard or route is Memorial else "CASTLE BLACKSTONE  /  " if route is Bastion or route is Cistern or route is Granary or route is Hall else ("HOLLOW MINES  /  " if route is Mine or route is Cable or route is Canal or route is Den or route is Survey else "FALLEN GATE  /  "))+room_title,HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("#e4c8a3"))
 	if route is Throne and route.foe_state != Route.Sentry.DEAD:
 		var king := route as Throne
 		var label := "I : SHELL" if king.act == Throne.Act.SHELL else ("II : BINDING" if king.act == Throne.Act.BINDING else "III : LAST VOICE")

@@ -168,14 +168,9 @@ func run() -> void:
 	check(store.load_checkpoint() == data,"opening saved expedition leaves checkpoint intact")
 	var old := data.duplicate()
 	old.version = 30
-	old.erase("hero")
-	old.erase("brake_record")
-	old.erase("brake_mantle")
-	old.erase("bell_clapper")
-	old.erase("bell_restored")
-	old.erase("bell_dressing_used")
-	old.erase("survey_mode")
-	old.erase("survey_lift")
+	for version in range(30+1,Ledger.VERSION+1):
+		for key in Ledger.ADDITIONS[version]:
+			old.erase(key)
 	check(Ledger.normalize(old) == data,"v30 equipped Borin is migrated without losing his axe")
 	var mismatched := Ledger.new_run(Kit.DURGAN)
 	mismatched.equipped = "vanguard"

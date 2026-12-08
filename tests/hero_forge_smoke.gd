@@ -42,13 +42,9 @@ func run() -> void:
 		var store := Store.new(path)
 		var old := data.duplicate()
 		old.version = 31
-		old.erase("brake_record")
-		old.erase("brake_mantle")
-		old.erase("bell_clapper")
-		old.erase("bell_restored")
-		old.erase("bell_dressing_used")
-		old.erase("survey_mode")
-		old.erase("survey_lift")
+		for version in range(31+1,Ledger.VERSION+1):
+			for key in Ledger.ADDITIONS[version]:
+				old.erase(key)
 		check(Ledger.normalize(old) == data,"valid v31 migration: "+hero)
 		var broken := old.duplicate()
 		broken.forged = true

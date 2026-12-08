@@ -53,8 +53,9 @@ func run() -> void:
 		data[key] = true
 	var old := data.duplicate()
 	old.version = 34
-	old.erase("survey_lift")
-	old.erase("survey_mode")
+	for version in range(34+1,Ledger.VERSION+1):
+		for key in Ledger.ADDITIONS[version]:
+			old.erase(key)
 	check(Ledger.normalize(old) == data,"prior v34 has no survey or false shortcut")
 	var invalid := data.duplicate()
 	invalid.survey_lift = true

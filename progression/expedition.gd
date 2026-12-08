@@ -17,6 +17,7 @@ const Boulevard = preload("res://world/sunken_boulevard.gd")
 const Sluice = preload("res://world/sunken_sluice.gd")
 const Hall = preload("res://world/blackstone_oath_hall.gd")
 const Granary = preload("res://world/blackstone_granary.gd")
+const Cistern = preload("res://world/blackstone_cistern.gd")
 const Bastion = preload("res://world/blackstone_bastion.gd")
 const Den = preload("res://world/mine_devourer_den.gd")
 const Canal = preload("res://world/mine_lower_canal.gd")
@@ -50,6 +51,7 @@ var mine_return: Mine
 var cable_return: Cable
 var canal_return: Canal
 var den_return: Den
+var cistern_return: Bastion
 var bastion_return: Bastion
 var granary_return: Granary
 var hall_return: Hall
@@ -95,6 +97,7 @@ func _enter_barracks(practice: bool) -> void:
 	cable_return = null
 	canal_return = null
 	den_return = null
+	cistern_return = null
 	bastion_return = null
 	granary_return = null
 	hall_return = null
@@ -139,6 +142,7 @@ func enter_gallery() -> bool:
 	cable_return = null
 	canal_return = null
 	den_return = null
+	cistern_return = null
 	bastion_return = null
 	granary_return = null
 	hall_return = null
@@ -435,6 +439,7 @@ func _enter_bastion(den: Den) -> void:
 	den_return = den
 	var bastion := Bastion.new()
 	bastion.fighter = den.fighter
+	bastion.cistern_open = ledger.data.cistern_open
 	if ledger.data.blackstone_record:
 		bastion.restore_record()
 	elif ledger.data.blackstone_watch:
@@ -452,6 +457,30 @@ func _leave_bastion(retry := false) -> void:
 			room.fighter = ready
 	if ledger.data.blackstone_record:
 		route.status = "The levy record contradicts the Crown. Take it back to Ironhold."
+
+func _enter_cistern(bastion: Bastion) -> void:
+	var side := bastion.cistern_requested
+	bastion.cistern_requested = ""
+	cistern_return = bastion
+	var cistern := Cistern.new()
+	cistern.fighter = bastion.fighter
+	if ledger.data.cistern_open:
+		cistern.restore_stair()
+	if side == "east":
+		cistern.player = Cistern.REAR
+	route = cistern
+
+func _leave_cistern(east: bool) -> void:
+	var bastion := cistern_return
+	route = bastion
+	cistern_return = null
+	bastion.cistern_open = ledger.data.cistern_open
+	bastion.player = Bastion.CISTERN_EAST if east else Bastion.CISTERN_WEST
+	# No old bolt can freeze in mid-air then hit the player after a room change.
+	bastion.bolt_ticks = 0
+	if bastion.foe_state == Route.Sentry.WINDUP:
+		bastion.foe_state = Route.Sentry.WATCH
+	bastion.status = "The rear stair puts you above the archer's old firing lane." if east else "The wet stair returns to the west courtyard."
 
 func _enter_granary(bastion: Bastion) -> void:
 	bastion.granary_requested = false
@@ -1007,11 +1036,24 @@ func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 		if route.returned:
 			_leave_granary()
 		return
+	if route is Cistern:
+		var cistern := route as Cistern
+		if cistern.shortcut_open and ledger.open_cistern():
+			dirty = true
+			save_pending()
+		if cistern.rear_exit:
+			_leave_cistern(true)
+		elif cistern.returned:
+			_leave_cistern(false)
+		return
 	if route is Bastion:
 		if ledger.capture_blackstone(route.foe_state == Route.Sentry.DEAD,route.claimed):
 			dirty = true
 			save_pending()
 		var bastion := route as Bastion
+		if not bastion.cistern_requested.is_empty():
+			_enter_cistern(bastion)
+			return
 		if bastion.granary_requested and ledger.data.blackstone_record:
 			_enter_granary(bastion)
 			return
@@ -1229,6 +1271,9 @@ func reset_or_drill() -> void:
 	elif route is Granary:
 		save_pending()
 		_leave_granary()
+	elif route is Cistern:
+		save_pending()
+		_leave_cistern(false)
 	elif route is Bastion:
 		save_pending()
 		_leave_bastion(true)

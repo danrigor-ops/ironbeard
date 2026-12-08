@@ -103,3 +103,5 @@ The internal combat lab reuses Borin’s existing atlas, the licensed CC0 sentin
 Durgan and Thrain’s original pixel atlases (288×504, four facings by seven 72×72 cells) are baked by tools/bake_dwarf_kits.py. No licensed third-party art was incorporated into the sheets. Credit: Ironbeard project. No paid generation.
 
 Sound effects in `audio/field_audio.gd` are generated from original procedural recipes for Ironbeard. No external recordings, libraries, samples, or paid generation were used.
+
+Rain Cistern reuses the already documented Blackstone stone, vine and banner textures, the licensed grate and entrance sprites, and in-engine water and metal accents. No new art pack, purchase, or generation.

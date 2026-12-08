@@ -113,3 +113,7 @@
 - **First field audio pass:** Eleven original synthesized cues distinguish active light/heavy swings, clean hits, enemy plates, regular guard, perfect guard, hurt, dodge, latch/room changes, field pack and successful first aid. They use a bounded four-voice mix and do not change combat timing or saves.
 - **Tested:** The Godot tests check PCM bounds, repeatability and event selection. A native 640×360 run on the dummy audio device verified that the gameplay scene loads all cues and starts the parry stream. Listening on hardware and phone audio playback remain unverified.
 - **Next:** Expand Castle Blackstone beyond its three-room route, then test the feel of the new sounds with real output. No change to the existing private playtest in this batch.
+
+- **Blackstone Rain Cistern (v36):** An optional west staircase leads below the courtyard. Two linked sluices route water between real collision gates; a lever between spans makes the choice reversible. At the upper crank, a civilian tally accompanies a permanent rear stair that approaches the archer from the east. Returning both ways is possible; the archer and levy record still matter.
+- **Tested:** 47 Godot suites (1,368 assertions), plus 578 separate alternate class-route assertions. Four native frames reviewed; no human completion timing or new Safari deployment.
+- **Next:** Carry the evidence of Blackstone's missing rations into another substantial room or settlement payoff without extending the mandatory route with filler.

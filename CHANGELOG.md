@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Opened the Rain Cistern under Castle Blackstone. Switch the linked water levels to reach a permanent, two-way rear approach to the rampart.
+
 - Added original field sound effects for weapon swings, impacts, guards, parries, dodge, medical treatment, gates and the pack. Normal guards and perfect guards now sound distinct.
 
 - Made the Cable Gallery rescue change the Lower Canal and Devourer fight: the intact hauler lowers the bridge from the west, while salvaged chain reinforces the optional boss bait. The survey reveals a nearer disconnect.

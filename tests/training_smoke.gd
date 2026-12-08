@@ -65,15 +65,9 @@ func run() -> void:
 	var path := "user://training-%d-%d" % [OS.get_process_id(),Time.get_ticks_usec()]
 	var old := ledger.snapshot()
 	old.version = 29
-	old.erase("discipline_mask")
-	old.erase("hero")
-	old.erase("brake_record")
-	old.erase("brake_mantle")
-	old.erase("bell_clapper")
-	old.erase("bell_restored")
-	old.erase("bell_dressing_used")
-	old.erase("survey_mode")
-	old.erase("survey_lift")
+	for version in range(29+1,Ledger.VERSION+1):
+		for key in Ledger.ADDITIONS[version]:
+			old.erase(key)
 	var f := FileAccess.open(path,FileAccess.WRITE)
 	f.store_string(JSON.stringify(old))
 	f.close()

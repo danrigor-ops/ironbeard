@@ -202,3 +202,7 @@ All 39 Godot 4.7.2 suites passed with 1,031 assertions. Both additional assisted
 ## Field audio
 
 62 focused assertions covered eleven distinct repeatable waveforms with zero endpoints and amplitude headroom, clean and blocked hit discrimination, active timing, no duplicate sustain effects, and single gate-opening cues. All 46 Godot suites passed (1,330 assertions), plus 578 separate alternate-route checks. A graphical Godot scene with the dummy audio device initialized four voices and started the expected parry stream. These are checks of synthesis and playback wiring, not a speaker or Safari listening test.
+
+## Blackstone Rain Cistern
+
+38 focused checks verified native tile dimensions, linked real collision gates, walking each puzzle section, reversibility, refusal of the unopened rear stair, both return routes, the continued archer requirement, and v35 migration and cold re-entry without duplicating progress. All 47 standard suites passed (1,368 assertions), plus 578 separate alternate class-route assertions. Reviewed four 640×360 fixture frames in the native software-GL runtime. No human puzzle timing or private Safari rebuild was performed.

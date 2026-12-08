@@ -15,6 +15,8 @@ const MAP := [
 const ENTRY := Vector2(80,272)
 const ARCHER := Vector2(496,112)
 const RECORD := Vector2(496,48)
+const CISTERN_WEST := Vector2(80,144)
+const CISTERN_EAST := Vector2(560,112)
 const EAST_GATE := Vector2(592,176)
 const MAX_HP := 62
 const SPEED := 5.2
@@ -22,6 +24,8 @@ const RANGE := 210.0
 const RECORD_TEXT := "Blackstone levy: bread for the families was diverted to the Crown."
 
 var granary_requested := false
+var cistern_requested := ""
+var cistern_open := false
 var bolt := Vector2.ZERO
 var bolt_heading := Vector2.ZERO
 var bolt_ticks := 0
@@ -120,6 +124,10 @@ func hint() -> String:
 		return "Q / START: Return to the road"
 	if player.distance_to(ENTRY) < 34.0:
 		return "E / B: Back to the Blackstone road"
+	if player.distance_to(CISTERN_WEST) < 31.0:
+		return "E / B: Down to the rain cistern"
+	if cistern_open and player.distance_to(CISTERN_EAST) < 31.0:
+		return "E / B: Down the rear stair"
 	if player.distance_to(RECORD) < 35.0:
 		return "E / B: Check the levy record"
 	if player.distance_to(EAST_GATE) < 36.0:
@@ -131,6 +139,10 @@ func interact() -> void:
 		return
 	if player.distance_to(ENTRY) < 34.0:
 		returned = true
+	elif player.distance_to(CISTERN_WEST) < 31.0:
+		cistern_requested = "west"
+	elif cistern_open and player.distance_to(CISTERN_EAST) < 31.0:
+		cistern_requested = "east"
 	elif player.distance_to(RECORD) < 35.0:
 		if foe_state != Sentry.DEAD:
 			status = "The rampart archer covers the quartermaster's position."

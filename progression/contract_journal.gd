@@ -12,7 +12,7 @@ const STEP := [
 	["pump_bled","Release the pressure","At the Pumpworks, find the relief valve on the far side.","The north catwalk avoids the steam."],
 	["crew_rescued","Bring the lift crew home","Find Mara in the Cable Gallery.","Defeat the hauler or reach the service isolator."],
 	["devourer","Beyond the Lower Canal","Ride the ferry east and follow the track to the Devourer.","Move clear of the marked floor before the beast surfaces."],
-	["blackstone_record","Follow the missing rations","Use Blackstone's pillars for cover and recover the levy record.","The record opens the granary."],
+	["blackstone_record","Follow the missing rations","Use Blackstone's pillars for cover and recover the levy record.","Try the west cistern or fight across the courtyard."],
 	["granary_scale","Open the inner passage","Push the loaded crate onto the granary scale.","The entry winch will reset a bad move."],
 	["hollow_knight","The inner watch","Defeat the Hollow Knight in the Oath Hall.","The dispatch marks can break its echo."],
 	["drowned_king","Cross the Sunken Halls","Use a sluice route to the boulevard, then the Empty Memorial.","Leave the channels before the king's surge crests."],
@@ -67,6 +67,8 @@ static func entry(id: String, data: Dictionary) -> Dictionary:
 			if step[0] == "devourer":
 				var advice := "The saved hauler can lower the bridge from the west." if data.get("crew_isolated",false) else "Read the east sounding rail for Mara's salvaged chain."
 				return card(step[1],"STORY","Cross the Lower Canal and enter the Devourer den.",advice)
+			if step[0] == "blackstone_record" and data.get("cistern_open",false):
+				return card(step[1],"STORY",step[2],"The cistern rear stair stays open on both sides.")
 			return card(step[1],"STORY",step[2],step[3])
 	return card("Ironhold endures","DONE","The expedition is complete.","Revisit the courtyard from the forge with H / View.")
 
