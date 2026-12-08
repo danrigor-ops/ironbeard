@@ -254,3 +254,7 @@ Exported the `073db59` source with the existing phone controls and save filename
 ## Ironhold Second Shift
 
 23 assertions check v44 migration, the credits prerequisite, lever reachability, fixed stripe and guard behavior, safe retreat, isolation from limited field medicine, all three stock loadouts, cold-reloaded records and replay. All 56 suites passed (1,643 assertions), plus 578 separate alternate-route assertions. Four native 640×360 fixture frames reviewed; no physical iPhone or human-duration result.
+
+## Second Shift records board
+
+37 Second Shift assertions now cover real stock-loadout runs, timing start/stop, modal interaction, fastest versus no-hit scores, weapon/temper isolation, independent dictionaries, impossible-run rejection and v45 migration. All 56 Godot suites passed (1,657 assertions), plus 578 alternate-route assertions. Reviewed five native frames, including an eight-row, fully unlocked board fixture. Private phone build is unchanged.

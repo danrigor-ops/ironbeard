@@ -163,3 +163,7 @@
 - **Second Shift (v45):** Finish the credits to open Ironhold's rebuilt training press. Parry or step out of the fan, then read a floor stripe that guard cannot stop. Both rounds use the equipped dwarf and gear, but no campaign medicine. Defeat returns to the courtyard, victory leaves a persistent shift-board mark, and replay starts fresh.
 - **Tested:** 56 Godot suites (1,643 assertions, 23 focused) and 578 alternate-route checks passed. All three dwarves cleared both rounds undamaged in assisted runs with stock weapons. Four native fixture frames reviewed. This first postgame trial has not yet shipped to the phone preview.
 - **Next:** Add another distinct endgame challenge and a reason to compare builds, alongside deeper campaign content and human playtime validation.
+
+- **Second Shift personal bests (v46):** A clock begins at the starting lever and stops at the final blow. The board beside the lever compares fastest clears and fastest no-hit clears by weapon and temper, with the current loadout highlighted. Practice time before or after combat is excluded; no online scores or rewards to farm. Existing v45 winners retain their courtyard mark without invented times.
+- **Tested:** All 56 Godot suites passed (1,657 assertions; 37 Second Shift checks), plus 578 alternate-route assertions. Reviewed five native frames including the eight-row board. This is a local trial timer, not evidence of first-time campaign duration.
+- **Next:** Add a different endgame encounter, then refresh the owner-only web build with both trials and the board.

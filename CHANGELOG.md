@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- The Second Shift board compares local fastest and no-hit clears by weapon and temper.
 - Added Second Shift, a replayable post-credits two-round trial with a permanent Ironhold mark.
 - The Names Archive roll prepares one optional shelter against the Hollow King’s echoed order. The three-act fight still works without it.
 - Added the Names Archive. Turn three mirrors to route a live beam and recover a roll of names the crown tried to bind.

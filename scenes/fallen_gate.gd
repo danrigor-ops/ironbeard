@@ -112,7 +112,7 @@ func _physics_process(_dt: float) -> void:
 		field_audio.play_cue("pack")
 		if pack.open:
 			pack.open = false
-		elif route.fighter.hp > 0 and (not route is Home or (route as Home).page < 0):
+		elif route.fighter.hp > 0 and (not route is Home or (route as Home).page < 0) and (not route is Shift or not (route as Shift).board_open):
 			pack.start(expedition)
 		queue_redraw()
 		return
@@ -594,14 +594,14 @@ func _draw() -> void:
 		var latched: bool = (route as Gallery).rail_lit
 		draw_signal_latch(Gallery.LATCH,latched)
 		draw_texture(RAIL,Gallery.BELL_DOOR-Vector2(16,22),Color("#bc9d78") if latched else Color("#61514d"))
-	elif court == null and mine == null and canal == null and den == null and bastion == null and granary == null and hall == null and sluice == null and boulevard == null and memorial == null and furnace == null and patterns == null and casting == null and slag == null and terrace == null and triage == null and wings == null and command == null and archive == null and works == null and shop == null and warden == null and vault == null and throne == null and home == null:
+	elif court == null and mine == null and canal == null and den == null and bastion == null and granary == null and hall == null and sluice == null and boulevard == null and memorial == null and furnace == null and patterns == null and casting == null and slag == null and terrace == null and triage == null and wings == null and command == null and archive == null and works == null and shop == null and warden == null and vault == null and throne == null and home == null and shift == null:
 		draw_rect(Rect2(Route.WINCH+Vector2(-10,5),Vector2(20,4)),Color("#222025"))
 		draw_rect(Rect2(Route.WINCH+Vector2(-9,-7),Vector2(18,13)),Color("#51464a"))
 		draw_line(Route.WINCH+Vector2(-5,3),Route.WINCH+Vector2(4,-13),Color("#b59a6c"),3)
 		draw_texture(OPEN_COFFER if route.claimed else COFFER,Route.CHEST-Vector2(16,19))
 	var player: Vector2 = route.player.round()
 	var enemy: Vector2 = route.enemy.round()
-	if route.foe_state == Route.Sentry.WINDUP and not gallery and court == null and cable == null and den == null and bastion == null and hall == null and memorial == null and furnace == null and patterns == null and casting == null and slag == null and terrace == null and triage == null and wings == null and command == null and archive == null and works == null and shop == null and warden == null and vault == null and throne == null and home == null:
+	if route.foe_state == Route.Sentry.WINDUP and not gallery and court == null and cable == null and den == null and bastion == null and hall == null and memorial == null and furnace == null and patterns == null and casting == null and slag == null and terrace == null and triage == null and wings == null and command == null and archive == null and works == null and shop == null and warden == null and vault == null and throne == null and home == null and shift == null:
 		var end := enemy + route.foe_direction * 58.0
 		draw_line(enemy,end.round(),Color("#8c4734"),6)
 		draw_line(enemy,end.round(),Color("#ffc778"),2 if clock%12 < 7 else 1)
@@ -629,7 +629,7 @@ func _draw() -> void:
 		for i in range(8):
 			var jerk := Vector2.from_angle(float(i)*TAU/8.0)*float(29-den.dust)
 			draw_rect(Rect2((enemy+jerk).round(),Vector2(4,3)),Color("#caa587"))
-	if route.foe_state == Route.Sentry.DEAD and not landing and brake == null and bell == null and mine == null and canal == null and granary == null and sluice == null and boulevard == null and memorial == null and furnace == null and patterns == null and casting == null and terrace == null and triage == null and wings == null and command == null and archive == null and works == null and shop == null and warden == null and vault == null and throne == null and home == null:
+	if route.foe_state == Route.Sentry.DEAD and not landing and brake == null and bell == null and mine == null and canal == null and granary == null and sluice == null and boulevard == null and memorial == null and furnace == null and patterns == null and casting == null and terrace == null and triage == null and wings == null and command == null and archive == null and works == null and shop == null and warden == null and vault == null and throne == null and home == null and shift == null:
 		draw_texture_rect(KNIGHT if hall != null else (ARCHER if bastion != null else (DEVOURER if den != null else (HAULER if cable != null else SENTINEL))),Rect2(enemy-Vector2(14,9),Vector2(28,12)),false,Color("#656071"))
 	if throne != null and throne.foe_state == Route.Sentry.DEAD:
 		draw_texture_rect(HOLLOW_KING_ART,Rect2(enemy-Vector2(16,10),Vector2(32,14)),false,Color("#856b7d"))
@@ -676,6 +676,8 @@ func _draw() -> void:
 	if beat != Guide.Beat.HIDDEN and beat != Guide.Beat.SENTINEL:
 		draw_field_marker(Guide.target(route,beat))
 	hud()
+	if shift != null and shift.board_open:
+		draw_shift_board(shift)
 	if home != null and home.page >= 0:
 		draw_ending_panel(home)
 	if pack.open:
@@ -1538,6 +1540,9 @@ func hud() -> void:
 	elif route is Home:
 		room_title = "FIRST BELL"
 	draw_string(font,Vector2(14,19),("IRONHOLD  /  " if route is Home or route is Shift else "THRONE BENEATH  /  " if route is Vault or route is Throne else "FORGOTTEN KINGDOM  /  " if route is Works or route is Workshop or route is Warden or route is NamesArchive else "CITADEL OF ASH  /  " if route is Terrace or route is Wings or route is Command or route is Triage else "EMBERFORGE  /  " if route is Furnace or route is Patterns or route is Casting or route is Quench or route is Slag else "SUNKEN HALLS  /  " if route is Sluice or route is Boulevard or route is Memorial or route is Spillway else "CASTLE BLACKSTONE  /  " if route is Bastion or route is Cistern or route is Granary or route is Hall else ("HOLLOW MINES  /  " if route is Mine or route is Cable or route is Canal or route is Den or route is Survey else "FALLEN GATE  /  "))+room_title,HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("#e4c8a3"))
+	if route is Shift and (route as Shift).active:
+		var shift := route as Shift
+		draw_string(font,Vector2(439,18),"ROUND %d/2   %s" % [shift.wave+1,Shift.Records.label(shift.trial_ticks)],HORIZONTAL_ALIGNMENT_RIGHT,185,13,Color("#e8c295"))
 	if route is Throne and route.foe_state != Route.Sentry.DEAD:
 		var king := route as Throne
 		var label := "I : SHELL" if king.act == Throne.Act.SHELL else ("II : BINDING" if king.act == Throne.Act.BINDING else "III : LAST VOICE")
@@ -1992,10 +1997,33 @@ func draw_shift_tile(shift: Shift,t: String,p: Vector2,x: int,y: int) -> void:
 	match t:
 		"E": draw_texture(STEP_EXIT,p,Color("#c3b59d"))
 		"G": draw_texture(GRATE,p,Color("#896f5c"))
+		"R":
+			draw_texture(OPEN_COFFER,p,Color("#c4a586"))
+			draw_texture(SCROLL_ICON,p+Vector2(12,2),Color("#ead1a9"))
 		"P":
 			draw_ratchet(p+Vector2(16,15),shift.wave,shift.active or shift.mastered)
 			if shift.recorded:
 				draw_texture(SCROLL_ICON,p+Vector2(20,0),Color("#ebcc86"))
+
+func draw_shift_board(shift: Shift) -> void:
+	var panel := Rect2(63,46,514,269)
+	draw_rect(Rect2(0,26,640,294),Color(0.08,0.06,0.08,0.72))
+	draw_rect(panel,Color("#252129"))
+	draw_rect(panel,Color("#a28565"),false,2)
+	draw_string(font,Vector2(82,75),"SECOND SHIFT  /  PERSONAL BESTS",HORIZONTAL_ALIGNMENT_LEFT,-1,17,Color("#efd4a4"))
+	draw_string(font,Vector2(84,104),"WEAPON / TEMPER",HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color("#b99c83"))
+	draw_string(font,Vector2(403,104),"CLEAR",HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color("#b99c83"))
+	draw_string(font,Vector2(487,104),"NO HIT",HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color("#b99c83"))
+	for i in range(shift.table.size()):
+		var line := shift.table[i]
+		var y := 125+i*20
+		if line.current:
+			draw_rect(Rect2(75,y-14,490,19),Color("#49393a"))
+		var color := Color("#e3cfaf") if line.current else Color("#bdb0a1")
+		draw_string(font,Vector2(84,y),String(line.weapon)+" / "+String(line.temper),HORIZONTAL_ALIGNMENT_LEFT,304,13,color)
+		draw_string(font,Vector2(403,y),Shift.Records.label(line.best),HORIZONTAL_ALIGNMENT_LEFT,-1,13,color)
+		draw_string(font,Vector2(487,y),Shift.Records.label(line.clean),HORIZONTAL_ALIGNMENT_LEFT,-1,13,color)
+	draw_string(font,Vector2(84,299),"E / B: Close   |   Only time spent in the trial counts",HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color("#c8b18f"))
 
 func draw_shift_warning(shift: Shift) -> void:
 	if shift.foe_state != Route.Sentry.WINDUP:

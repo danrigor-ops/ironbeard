@@ -4,7 +4,7 @@ const MAP := [
 	"####################",
 	"#..G...#....#...G..#",
 	"#......#....#......#",
-	"#..................#",
+	"#................R.#",
 	"#....G........G....#",
 	"#.E.............P..#",
 	"#....G........G....#",
@@ -13,6 +13,8 @@ const MAP := [
 	"####################",
 ]
 const ENTRY := Vector2(80,176)
+const Records = preload("res://progression/shift_records.gd")
+const BOARD := Vector2(560,112)
 const START_PRESS := Vector2(528,176)
 const PRESS := Vector2(392,176)
 const HALF_STRIPE := 16.0
@@ -30,6 +32,21 @@ var active := false
 var mastered := false
 var recorded := false
 var replay_requested := false
+var attempt_logged := false
+var trial_ticks := 0
+var board_open := false
+var table: Array[Dictionary] = []
+var new_best := false
+
+func step(heading: Vector2, action := "", guard := false) -> void:
+	if board_open:
+		moving = false
+		if action == "interact":
+			board_open = false
+		return
+	if active and fighter.hp > 0:
+		trial_ticks = mini(trial_ticks+1,Records.MAX_TICKS+1)
+	super.step(heading,action,guard)
 
 func _init() -> void:
 	player = ENTRY
@@ -113,13 +130,17 @@ func resolve_hit(damage: int, _heavy: bool) -> void:
 	active = false
 	mastered = true
 	foe_state = Sentry.DEAD
-	status = "Both rounds clear. The shift board will carry your mark."
+	status = "Both rounds clear in %s. Read the board by the lever." % Records.label(trial_ticks)
 
 func hint() -> String:
+	if board_open:
+		return "E / B: Close the shift board"
 	if fighter.hp == 0:
 		return "Q / START: Back to the courtyard"
 	if player.distance_to(ENTRY) < 30.0:
 		return "E / B: Leave the trial"
+	if not active and player.distance_to(BOARD) < 28.0:
+		return "E / B: Read personal bests"
 	if not active and player.distance_to(START_PRESS) < 29.0:
 		return "E / B: Run it again" if mastered else "E / B: Start Second Shift"
 	return ""
@@ -127,6 +148,8 @@ func hint() -> String:
 func interact() -> void:
 	if player.distance_to(ENTRY) < 30.0:
 		returned = true
+	elif not active and player.distance_to(BOARD) < 28.0:
+		board_open = true
 	elif not active and player.distance_to(START_PRESS) < 29.0:
 		if mastered:
 			# A fresh practice run uses the existing reset path so gear and

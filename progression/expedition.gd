@@ -1034,10 +1034,24 @@ func _open_second_shift(replay := false) -> void:
 	var shift := Shift.new()
 	shift.fighter = _make_fighter()
 	shift.recorded = ledger.data.second_shift
+	_sync_shift_board(shift)
 	if replay:
 		shift.player = Shift.START_PRESS
 		shift.interact()
 	route = shift
+
+func _sync_shift_board(shift: Shift) -> void:
+	shift.table.clear()
+	var chosen := Ledger.ShiftRecords.key_for(ledger.data.equipped,ledger.data.weapon_temper)
+	var id: String = ledger.data.hero
+	for weapon: String in Ledger.allowed_weapons(id,ledger.data.forged):
+		var profile: Ledger.Profile = Ledger.SIDES[id] if weapon == Ledger.SIDE_IDS[id] else Ledger.STOCKS[id]
+		for temper: String in Ledger.Temper.IDS:
+			if (temper != Ledger.Temper.NONE and not ledger.data.tempered_blank) or (temper == Ledger.Temper.CLOSE and not ledger.data.quench_pattern):
+				continue
+			var key := Ledger.ShiftRecords.key_for(weapon,temper)
+			var entry: Dictionary = ledger.data.shift_records.get(key,{})
+			shift.table.append({"weapon":profile.label,"temper":Ledger.Temper.label(temper),"best":int(entry.get("best",0)),"clean":int(entry.get("clean",0)),"current":key == chosen})
 
 func _return_from_second_shift() -> void:
 	save_pending()
@@ -1052,8 +1066,15 @@ func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 	if route is Shift:
 		var shift := route as Shift
 		if shift.mastered:
-			if ledger.capture_second_shift():
-				dirty = true
+			if not shift.attempt_logged:
+				shift.attempt_logged = true
+				if ledger.capture_second_shift():
+					dirty = true
+				shift.new_best = ledger.record_shift(shift.trial_ticks,shift.fighter.hp == 100)
+				if shift.new_best:
+					dirty = true
+					shift.status = "Personal best: %s. The board shows clear and no-hit times." % Shift.Records.label(shift.trial_ticks)
+				_sync_shift_board(shift)
 			shift.recorded = save_pending()
 		if shift.returned:
 			_return_from_second_shift()

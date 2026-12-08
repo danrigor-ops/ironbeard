@@ -59,12 +59,12 @@ func _initialize() -> void:
 	stripe.resolve_hit(10,true)
 	check(stripe.foe_hp == prior_hp and stripe.block_flash > 0,"even a heavy hit must wait for the press to vent")
 	var seed := old_save(44)
-	for key in ["sentinel","cache","returned","signal","shift_log","gatekeeper","pump_bled","crew_rescued","devourer","blackstone_watch","blackstone_record","granary_scale","hollow_knight","drowned_king","tempered_blank","iron_colossus","ash_general","first_works_seam","workshop_seal","ancient_warden","north_binding_cut","south_binding_cut","hollow_king"]:
+	for key in ["sentinel","cache","returned","forged","signal","shift_log","gatekeeper","pump_bled","crew_rescued","devourer","blackstone_watch","blackstone_record","granary_scale","hollow_knight","drowned_king","tempered_blank","iron_colossus","ash_general","first_works_seam","workshop_seal","ancient_warden","north_binding_cut","south_binding_cut","hollow_king"]:
 		seed[key] = true
 	seed.citadel_salvage = Wings.RECORDS
 	write_seed(path,seed)
 	var early := Expedition.new(path)
-	check(early.ledger.data.version == 45 and not early.ledger.data.second_shift,"v44 player never inherits a trial win")
+	check(early.ledger.data.version == Ledger.VERSION and not early.ledger.data.second_shift,"v44 player never inherits a trial win")
 	check(enter_shift(early) == null and early.route is Home,"defeating the king without completing the credits leaves the trial closed")
 	var invalid := early.ledger.snapshot()
 	invalid.second_shift = true
@@ -97,17 +97,50 @@ func _initialize() -> void:
 	early.field_tick(Vector2.ZERO,"interact",false)
 	check(fight_press(early,run),"Borin clears both real rounds with a stock axe and no damage")
 	check(early.ledger.data.second_shift and not early.dirty and not early.ledger.capture_second_shift(),"one persistent mark is recorded and cannot be awarded twice")
+	var current_key := Shift.Records.key_for("vanguard","none")
+	var mark_ticks := run.trial_ticks
+	check(mark_ticks > 0 and early.ledger.data.shift_records[current_key] == {"best":mark_ticks,"clean":mark_ticks},"starting at the lever, both rounds yield separate clear and no-hit times")
+	check(walk_to(run,Shift.BOARD) and run.trial_ticks == mark_ticks,"walking after victory leaves the finish time unchanged")
+	early.field_tick(Vector2.ZERO,"interact",false)
+	check(run.board_open and run.table.size() == 6 and run.table[0].best == mark_ticks and run.table[0].current,"actual board shows all available builds and highlights the active one")
+	var before_board := run.player
+	early.field_tick(Vector2.UP,"heavy",false)
+	check(run.board_open and run.player == before_board and run.trial_ticks == mark_ticks,"the board is modal; its inputs cannot move or attack")
+	early.field_tick(Vector2.ZERO,"interact",false)
+	check(not run.board_open,"Interact closes the comparison board")
+
 	check(walk_to(run,Shift.START_PRESS),"lever is still usable after victory")
 	early.field_tick(Vector2.ZERO,"interact",false)
 	check(early.route is Shift and early.route != run and (early.route as Shift).active and (early.route as Shift).recorded,"replay resets the fight, not the mark")
 	var cold := Expedition.new(path)
 	check(cold.ledger.data.second_shift and cold.enter_homecoming() and (cold.route as Home).shift_mastered,"cold reload shows the courtyard's earned mark")
+	check(int(cold.ledger.data.shift_records[current_key].clean) == mark_ticks,"cold reload keeps the exact clean finish")
+	var fast := Ledger.new()
+	check(fast.restore(cold.ledger.snapshot()),"the record can be copied into an independent checkpoint")
+	check(fast.record_shift(mark_ticks-1,false) and fast.data.shift_records[current_key].clean == mark_ticks,"a faster damaged run cannot erase the slower clean record")
+	check(not fast.record_shift(mark_ticks+120,false) and not fast.record_shift(0,true),"slower or invalid runs cannot overwrite a personal best")
+	fast.data.equipped = "gatewright"
+	fast.data.weapon_temper = Ledger.Temper.LONG
+	check(fast.record_shift(1950,true) and fast.data.shift_records.has("gatewright:long_arc"),"a different weapon and temper gets its own record")
+	check(cold.ledger.data.shift_records.size() == 1 and cold.ledger.data.shift_records[current_key].best == mark_ticks,"copies do not share nested record dictionaries")
+	var corrupt := fast.snapshot()
+	corrupt.shift_records["gatewright:long_arc"].clean = 1949
+	check(not Ledger.valid(corrupt),"a no-hit time faster than the fastest clear is rejected")
+	corrupt = fast.snapshot()
+	corrupt.shift_records["berserker:none"] = {"best":1,"clean":0}
+	check(not Ledger.valid(corrupt),"records belonging to another dwarf are rejected")
+	corrupt = cold.ledger.snapshot()
+	corrupt.version = 45
+	corrupt.erase("shift_records")
+	var migrated := Ledger.normalize(corrupt)
+	check(migrated.second_shift and migrated.shift_records.is_empty(),"a v45 completion preserves its board mark but does not invent a timed run")
 
 	var saved := early.ledger.snapshot()
 	for hero in [Ledger.Kit.DURGAN,Ledger.Kit.THRAIN]:
 		saved.hero = hero
 		saved.equipped = Ledger.STARTER_IDS[hero]
 		saved.second_shift = false
+		saved.shift_records = {}
 		write_seed(alt_path,saved)
 		var other := Expedition.new(alt_path)
 		var room := enter_shift(other)
