@@ -222,3 +222,7 @@ All 39 Godot 4.7.2 suites passed with 1,031 assertions. Both additional assisted
 ## Emberforge Quench Annex
 
 23 focused assertions cover v39 migration, restricted ownership, the optional door and original exit, actual collision before/after the counterweight, cold failure on the long loop, hot carry on the short rail, control lock while carrying, reversible bench fitting and save/reload. All 51 Godot suites passed (1,471 assertions), plus 578 alternate-route assertions. Five native 640×360 fixtures reviewed under software GL. No new private preview, real-device tests or human time estimate.
+
+## Private v40 touch preview
+
+Godot 4.7.2 Web non-threaded release export from development checkpoint `e36851f`. The pack contains Quench Annex, Spillway Refuge, Ironhold, field audio and touch controls. Verified the versioned pack request and full streamed WASM decompression/validation, simulated launch and 15 touch press/release actions, plus 205 focused Godot assertions on the website source checkout. A representative v37 slot preserved Durgan, Crowfoot Hammer, Long Arc, the commissioned lift and the common oven without granting new rewards. Owner-only deployment confirmed. The shell simulation does not verify physical iPhone rendering, audio, touch feel or browser save persistence. No public playable release.
