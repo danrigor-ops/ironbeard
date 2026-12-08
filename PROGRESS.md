@@ -1,6 +1,6 @@
 # Development tracker
 
-**Phase:** Eight-chapter internal route, now with a saved choice of three dwarves. Private web preview remains on an earlier Borin-only checkpoint. No public playable release or measured human playtime.
+**Phase:** Eight-chapter internal route, now with a saved choice of three dwarves. Private web preview at the lower-mine-rescue checkpoint supports all three dwarves; it does not include the newer audio pass. No public playable release or measured human playtime.
 
 - **Designed:** 8-chapter campaign spine, Ironhold progression, three different dwarven combat roles, distinct 16-bit silhouette rules and pixel dimensions. Scope targets are not implemented content.
 - **Implemented:** Godot 4 project at 640×360 using nearest filtering and integer scaling. Internal lab with checked keyboard/controller bindings, three authored attack profiles, deterministic weight/stamina windows, frontal guard, perfect block, dodge windows and once-per-swing blocking of duplicate hits.
@@ -109,3 +109,7 @@
 - **Hollow Mines rescue payoff:** Surveying Counterload reveals a short approach to an auxiliary disconnect in Cable Gallery. A preserved hauler can lower the Lower Canal bridge from the west; beating the machine instead gives Mara a salvage chain that adds 30 simulation ticks to the optional Devourer lure. The alternate ferry and ordinary boss fight remain intact. The journal follows the chosen branch.
 - **Tested:** 45 standard Godot suites (1,268 assertions) plus 578 alternate class-route assertions. Tested the surveyed disconnect, actual saved west bridge crossing, ordinary east ferry and the one-use reinforced lure. Visually reviewed three native 640×360 fixtures. No human duration measurement or Safari update.
 - **Next:** Build and verify a private Safari preview with the newer classes, journal and mine changes while retaining the old checkpoint.
+
+- **First field audio pass:** Eleven original synthesized cues distinguish active light/heavy swings, clean hits, enemy plates, regular guard, perfect guard, hurt, dodge, latch/room changes, field pack and successful first aid. They use a bounded four-voice mix and do not change combat timing or saves.
+- **Tested:** The Godot tests check PCM bounds, repeatability and event selection. A native 640×360 run on the dummy audio device verified that the gameplay scene loads all cues and starts the parry stream. Listening on hardware and phone audio playback remain unverified.
+- **Next:** Expand Castle Blackstone beyond its three-room route, then test the feel of the new sounds with real output. No change to the existing private playtest in this batch.

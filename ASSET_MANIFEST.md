@@ -101,3 +101,5 @@ The Training tab reuses the already documented free SpriteCook shield, armour an
 The internal combat lab reuses Borin’s existing atlas, the licensed CC0 sentinel and the same SpriteCook armour icon. The other two heroes use explicit debug markers until their own atlases are authored.
 
 Durgan and Thrain’s original pixel atlases (288×504, four facings by seven 72×72 cells) are baked by tools/bake_dwarf_kits.py. No licensed third-party art was incorporated into the sheets. Credit: Ironbeard project. No paid generation.
+
+Sound effects in `audio/field_audio.gd` are generated from original procedural recipes for Ironbeard. No external recordings, libraries, samples, or paid generation were used.

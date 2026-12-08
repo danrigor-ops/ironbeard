@@ -198,3 +198,7 @@ All 39 Godot 4.7.2 suites passed with 1,031 assertions. Both additional assisted
 ## Lower mine rescue outcomes
 
 31 focused assertions cover the surveyed disconnect gate, actual rescue and west bridge deployment, the preserved-hauler route across the span, the spare-winch ride for the combat route, the clue and one-use enhanced opening, and the journal callback. All 45 standard Godot suites passed (1,268 assertions) plus 578 additional route assertions. Three native software-GL fixtures show the disconnect, west-bank bridge and reinforced bait prompt. No human balance time or new browser release was validated.
+
+## Field audio
+
+62 focused assertions covered eleven distinct repeatable waveforms with zero endpoints and amplitude headroom, clean and blocked hit discrimination, active timing, no duplicate sustain effects, and single gate-opening cues. All 46 Godot suites passed (1,330 assertions), plus 578 separate alternate-route checks. A graphical Godot scene with the dummy audio device initialized four voices and started the expected parry stream. These are checks of synthesis and playback wiring, not a speaker or Safari listening test.

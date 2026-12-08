@@ -36,6 +36,7 @@ const Fittings = preload("res://combat/shield_fitting.gd")
 const Fighter = preload("res://combat/fighter.gd")
 const Inputs = preload("res://scenes/player_inputs.gd")
 const Guide = preload("res://scenes/barracks_guide.gd")
+const FieldAudio = preload("res://audio/field_audio.gd")
 const Pack = preload("res://scenes/field_pack.gd")
 const art := "res://art/fallen/"
 const FLOOR = preload(art + "floor.png")
@@ -85,9 +86,12 @@ var fitting_tab := false
 var font := ThemeDB.fallback_font
 var clock := 0
 var pack := Pack.new()
+var field_audio: FieldAudio
 
 func _ready() -> void:
 	Inputs.install()
+	field_audio = FieldAudio.new()
+	add_child(field_audio)
 	expedition = Expedition.new(save_path)
 	route = expedition.route
 	forge_selected = int(expedition.ledger.data.equipped == Ledger.SIDE_IDS[expedition.ledger.data.hero] or (expedition.at_forge and not expedition.ledger.data.forged and expedition.ledger.iron() == 1))
@@ -98,6 +102,7 @@ func _physics_process(_dt: float) -> void:
 		ignore_launch_input = false
 		return
 	if Input.is_action_just_pressed("field_pack"):
+		field_audio.play_cue("pack")
 		if pack.open:
 			pack.open = false
 		elif route.fighter.hp > 0 and (not route is Home or (route as Home).page < 0):
@@ -112,8 +117,11 @@ func _physics_process(_dt: float) -> void:
 		queue_redraw()
 		return
 	if Input.is_action_just_pressed("bell_dressing") and expedition.use_bell_dressing():
+		field_audio.play_cue("heal")
 		queue_redraw()
 		return
+	var prior := route
+	var listening: Dictionary = FieldAudio.snapshot(route) if not field_audio.players.is_empty() else {}
 	if Input.is_action_just_pressed("switch_profile"):
 		expedition.reset_or_drill()
 		route = expedition.route
@@ -131,6 +139,9 @@ func _physics_process(_dt: float) -> void:
 		# First return: highlight the craftable axe without spending any iron.
 		if expedition.at_forge and not expedition.drill and not expedition.ledger.data.forged and expedition.ledger.iron() == 1:
 			forge_selected = 1
+	if not listening.is_empty():
+		for cue: String in FieldAudio.cues(listening,route,prior != route):
+			field_audio.play_cue(cue)
 	if expedition.dirty and clock % 120 == 0:
 		expedition.save_pending()
 	clock += 1

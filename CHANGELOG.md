@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added original field sound effects for weapon swings, impacts, guards, parries, dodge, medical treatment, gates and the pack. Normal guards and perfect guards now sound distinct.
+
 - Made the Cable Gallery rescue change the Lower Canal and Devourer fight: the intact hauler lowers the bridge from the west, while salvaged chain reinforces the optional boss bait. The survey reveals a nearer disconnect.
 
 - Added Counterload Junction in the Hollow Mines. Ground the rails or open the powered shortcut to face the hauler, then recover a survey plate that opens a one-way Ironhold lift to Pumpworks.

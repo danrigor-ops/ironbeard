@@ -27,6 +27,9 @@ var swing_hits: Dictionary = {}
 var buffered := -1
 var regen_clock := 0
 var dodge_age := 0
+# Presentation observes resolved blows; ignored and evaded contacts stay silent.
+var defense_count := 0
+var last_defense := ""
 
 func _init(weapon: Profile, fitting_id := Fittings.NONE, armour_id := Gear.NONE, techniques := 0, hero := HeroKit.BORIN) -> void:
 	profile = weapon
@@ -136,14 +139,19 @@ func take_damage(amount: int, source: Vector2) -> String:
 		if guard_age < PARRY_TICKS+(2 if discipline_mask & Discipline.BRACE else 0):
 			if fitting == Fittings.BRACE:
 				stamina = mini(stamina+Fittings.BRACE_REFUND,MAX_STAMINA)
-			return "perfect"
+			return _record_defense("perfect")
 		var cost := maxi(4, ceili(amount * 0.5))
 		if stamina >= cost:
 			stamina -= cost
 			var reduction := int(Gear.BODY.get(body_armour,{}).get("chip_reduction",0))
 			hp = maxi(0,hp-maxi(0,floori(amount*0.2)-reduction))
-			return "blocked"
+			return _record_defense("blocked")
 		stamina = 0
 		phase = Phase.IDLE
 	hp = maxi(0,hp-kit.unblocked_damage(amount,source))
-	return "hit"
+	return _record_defense("hit")
+
+func _record_defense(outcome: String) -> String:
+	defense_count += 1
+	last_defense = outcome
+	return outcome
