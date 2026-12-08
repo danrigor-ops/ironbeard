@@ -169,6 +169,8 @@ func run() -> void:
 	var old := data.duplicate()
 	old.version = 30
 	old.erase("hero")
+	old.erase("brake_record")
+	old.erase("brake_mantle")
 	check(Ledger.normalize(old) == data,"v30 equipped Borin is migrated without losing his axe")
 	var mismatched := Ledger.new_run(Kit.DURGAN)
 	mismatched.equipped = "vanguard"

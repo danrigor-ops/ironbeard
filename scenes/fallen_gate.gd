@@ -24,6 +24,7 @@ const Canal = preload("res://world/mine_lower_canal.gd")
 const Cable = preload("res://world/mine_cable_gallery.gd")
 const Mine = preload("res://world/mine_pumpworks.gd")
 const Court = preload("res://world/gatekeeper_court.gd")
+const Brake = preload("res://world/fallen_brakehouse.gd")
 const Landing = preload("res://world/lift_landing.gd")
 const Gallery = preload("res://world/signal_gallery.gd")
 const Expedition = preload("res://progression/expedition.gd")
@@ -170,6 +171,7 @@ func _draw() -> void:
 	draw_rect(Rect2(0,0,640,360),Color("#101219"))
 	var gallery: bool = expedition.in_gallery
 	var landing: bool = expedition.in_landing
+	var brake := route as Brake
 	var court := route as Court
 	var mine := route as Mine
 	var cable := route as Cable
@@ -224,6 +226,8 @@ func _draw() -> void:
 		map = Command.MAP
 	elif wings != null:
 		map = Wings.MAP
+	if brake != null:
+		map = Brake.MAP
 	for y in map.size():
 		for x in map[y].length():
 			var p := Vector2(x*32,y*32)
@@ -320,6 +324,8 @@ func _draw() -> void:
 			if (court != null or den != null or bastion != null or granary != null or hall != null) and t == "D" and route.shortcut_open:
 				draw_texture(STEP_EXIT,p,Color("#cab895"))
 	var lamps := [Vector2(144,80),Vector2(144,224),Vector2(300,144),Vector2(396,144),Vector2(529,129)] if landing else ([Vector2(256,96),Vector2(431,56),Vector2(529,209),Vector2(592,132)] if gallery else TORCH_SPOTS)
+	if brake != null:
+		lamps = [Vector2(111,146),Vector2(225,56),Vector2(335,82),Vector2(545,125),Vector2(470,224)]
 	if home != null:
 		lamps = [Vector2(120,152),Vector2(286,91),Vector2(411,85),Vector2(501,147),Vector2(514,218)]
 	elif throne != null:
@@ -442,11 +448,14 @@ func _draw() -> void:
 	elif mine != null:
 		draw_signal_latch(Mine.RELIEF,mine.shortcut_open)
 		draw_texture(OPEN_COFFER if mine.claimed else COFFER,Mine.COFFER-Vector2(16,19),Color("#99b8ad"))
+	elif brake != null:
+		draw_brakehouse(brake)
 	elif landing:
 		var lift := route as Landing
 		draw_ratchet(Landing.NORTH,lift.north,lift.locked_in)
 		draw_ratchet(Landing.SOUTH,lift.south,lift.locked_in)
 		draw_texture(OPEN_COFFER if lift.claimed else COFFER,Landing.LOG-Vector2(16,19),Color("#bdb28d"))
+		draw_texture(RAIL,Landing.BRAKE_DOOR-Vector2(16,25),Color("#a9977c") if lift.claimed else Color("#5b4e48"))
 	elif gallery:
 		var latched: bool = (route as Gallery).rail_lit
 		draw_signal_latch(Gallery.LATCH,latched)
@@ -1145,7 +1154,9 @@ func hud() -> void:
 	draw_rect(Rect2(0,0,640,26),Color("#17181e"))
 	draw_rect(Rect2(0,25,640,1),Color("#665350"))
 	var room_title := "OATH HALL" if route is Hall else ("GRANARY" if route is Granary else ("BASTION" if route is Bastion else ("DEVOURER DEN" if route is Den else ("LOWER CANAL" if route is Canal else ("CABLE GALLERY" if route is Cable else ("PUMPWORKS" if route is Mine else ("GATE COURT" if route is Court else ("LIFT LANDING" if expedition.in_landing else ("SIGNAL GALLERY" if expedition.in_gallery else "COURIER BARRACKS")))))))))
-	if route is Sluice:
+	if route is Brake:
+		room_title = "BRAKEHOUSE"
+	elif route is Sluice:
 		room_title = "SLUICE LANDING"
 	elif route is Boulevard:
 		room_title = "FLOODED BOULEVARD"
@@ -1236,8 +1247,26 @@ func hud() -> void:
 		draw_rect(Rect2(145,126,350,97),Color(0.10,0.10,0.14,0.96))
 		draw_rect(Rect2(145,126,350,97),Color("#977e60"),false,1)
 		draw_string(font,Vector2(163,164),"Courier’s cache recovered" if route.returned else (Kit.NAMES[route.fighter.kit.id].get_slice(" ",0)+" fell"),HORIZONTAL_ALIGNMENT_LEFT,-1,25,Color("#e4c8a3"))
-		draw_string(font,Vector2(165,197),"Q / START to return to the vault" if route is Throne else "Q / START to return to the workshop" if route is Warden else "Q / START to return to the wings" if route is Command else "Q / START to return to Emberforge" if route is Terrace else ("Q / START to return to Patternworks" if route is Casting else ("Q / START to return to the memorial" if route is Furnace else ("Q / START to return to the boulevard" if route is Memorial else ("Q / START to return to the granary" if route is Hall else ("Q / START to return to the road" if route is Bastion else ("Q / START to return to the canal" if route is Den else ("Q / START to return to Pumpworks" if route is Cable else ("Q / START to return to Gate Court" if route is Mine else ("Q / START to return to the lift" if route is Court else ("Q / START to return to Ironhold" if expedition.in_gallery else "Q / START to retry or return to the forge")))))))))),HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("#c9b394"))
+		draw_string(font,Vector2(165,197),"Q / START to return to the lift" if route is Brake else "Q / START to return to the vault" if route is Throne else "Q / START to return to the workshop" if route is Warden else "Q / START to return to the wings" if route is Command else "Q / START to return to Emberforge" if route is Terrace else ("Q / START to return to Patternworks" if route is Casting else ("Q / START to return to the memorial" if route is Furnace else ("Q / START to return to the boulevard" if route is Memorial else ("Q / START to return to the granary" if route is Hall else ("Q / START to return to the road" if route is Bastion else ("Q / START to return to the canal" if route is Den else ("Q / START to return to Pumpworks" if route is Cable else ("Q / START to return to Gate Court" if route is Mine else ("Q / START to return to the lift" if route is Court else ("Q / START to return to Ironhold" if expedition.in_gallery else "Q / START to retry or return to the forge")))))))))),HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("#c9b394"))
 
+
+func draw_brakehouse(brake: Brake) -> void:
+	var lane := Brake.LANE
+	var warning := not brake.isolated and brake.tick >= Brake.WARN and brake.tick < Brake.PULSE
+	var pulse := not brake.isolated and brake.tick >= Brake.PULSE and brake.tick < Brake.PULSE+5
+	draw_rect(lane,Color(0.76,0.30,0.09,0.31) if warning else Color(0.17,0.16,0.17,0.56))
+	draw_rect(lane,Color("#b97145") if warning else Color("#574f4a"),false,1)
+	for y in range(110,int(lane.end.y),16):
+		draw_line(Vector2(297,y),Vector2(373,y),Color("#94704f") if warning else Color("#3b3535"),2,false)
+		if pulse:
+			draw_line(Vector2(298,y),Vector2(373,y+3),Color("#b9855c"),3,false)
+	for x in [303,368]:
+		draw_rect(Rect2(x,99,4,lane.size.y+4),Color("#68594a"))
+		draw_texture(GRATE,Vector2(x-14,92),Color("#a49880"))
+	draw_ratchet(Brake.WHEEL,1 if brake.isolated else 0,brake.isolated)
+	draw_texture(OPEN_COFFER if brake.claimed else COFFER,Brake.ORDER-Vector2(16,19),Color("#d2b08a"))
+	if not brake.claimed:
+		draw_texture(Pack.CUBE,Brake.ORDER-Vector2(10,18),Color("#deb676"))
 
 func draw_command_tile(command: Command, t: String, p: Vector2, x: int, y: int) -> void:
 	if t == "#":

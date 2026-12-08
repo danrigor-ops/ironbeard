@@ -67,6 +67,8 @@ func run() -> void:
 	old.version = 29
 	old.erase("discipline_mask")
 	old.erase("hero")
+	old.erase("brake_record")
+	old.erase("brake_mantle")
 	var f := FileAccess.open(path,FileAccess.WRITE)
 	f.store_string(JSON.stringify(old))
 	f.close()

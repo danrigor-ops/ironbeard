@@ -178,3 +178,7 @@ All 39 Godot 4.7.2 suites passed with 1,031 assertions. Both additional assisted
 ## First Forge class recipes
 
 38 focused Godot assertions cover valid v31 migration, impossible old recipe rejection, unavailable and wrong-class equipment, save rollback, actual craft/equip inputs, cold load, free swap, and a live class-specific heavy strike. All 40 standard suites passed (1,069 assertions), as did 578 additional checks across Durgan/Thrain stock and crafted routes. Both crafted routes used the actual first-return resource, kept the kit untrained and untempered, and reached credits with the chosen profile intact. Reviewed two native 640×360 forge screenshots. No physical controller, private Safari refresh, or human balance test was performed.
+
+## Optional Brakehouse detour
+
+37 focused assertions cover v32 migration, the shift-log gate, a live walk from Ironhold through the Gallery and Landing to the Brakehouse, the warning/pulse with timed roll and safe crossing, the reachable interlock, separate saved order and reward, failed-write rollback, cold redemption, and the resulting heavy/roll stamina costs. All 41 standard suites passed with 1,106 assertions; 578 additional class route checks passed without needing the detour. Native 640×360 fixture frames were reviewed for warning and isolation. No first-time playtime or updated web build was measured.

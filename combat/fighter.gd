@@ -45,7 +45,10 @@ func aim(direction: Vector2) -> void:
 		facing = direction.normalized()
 
 func attack_cost(strength: int) -> int:
-	return maxi(1,profile.stamina_cost[strength]-(4 if strength == 1 and discipline_mask & Discipline.HEW else 0))
+	var reduction := 0
+	if strength == 1:
+		reduction = (4 if discipline_mask & Discipline.HEW else 0)+int(Gear.BODY.get(body_armour,{}).get("heavy_reduction",0))
+	return maxi(1,profile.stamina_cost[strength]-reduction)
 
 func attack(strength: int) -> bool:
 	if strength not in [0, 1] or hp <= 0:

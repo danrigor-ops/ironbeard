@@ -9,7 +9,7 @@ const MAP := [
 	"#...G.....~........#",
 	"#.....##..~...##...#",
 	"#...L.....~.....A..#",
-	"#.E.......~........#",
+	"#.E.......~...B....#",
 	"####################",
 ]
 const ENTRY := Vector2(80,272)
@@ -19,6 +19,7 @@ const DECK := Vector2(336,144)
 const COURT_DOOR := Vector2(528,48)
 const CREW_DOOR := Vector2(528,240)
 const LOG := Vector2(528,144)
+const BRAKE_DOOR := Vector2(464,272)
 const LOG_QUOTE := "Third bell. The crown sealed the lift with the night crew still below."
 
 var north := 0
@@ -26,6 +27,7 @@ var south := 0
 var locked_in := false
 var court_requested := false
 var crew_requested := false
+var brake_requested := false
 
 func _init() -> void:
 	player = ENTRY
@@ -58,6 +60,8 @@ func hint() -> String:
 		return "E / B: Enter the gate court"
 	if player.distance_to(CREW_DOOR) < 34.0:
 		return "E / B: Use the crew stair" if claimed else "Unmarked stair: route unclear"
+	if player.distance_to(BRAKE_DOOR) < 32.0:
+		return "E / B: Enter the brakehouse" if claimed else "Brakehouse: read the shift log"
 	if player.distance_to(LOG) < 34.0:
 		return "E / B: Read the shift log"
 	return "North %s  /  South %s" % [north,south]
@@ -77,6 +81,9 @@ func interact() -> void:
 			crew_requested = true
 		else:
 			status = "The stair marker is worn away. Find a record of the crew route."
+		return
+	if player.distance_to(BRAKE_DOOR) < 32.0 and claimed:
+		brake_requested = true
 		return
 	if player.distance_to(LOG) < 34.0 and shortcut_open:
 		claimed = true

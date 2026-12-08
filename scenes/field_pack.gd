@@ -62,13 +62,13 @@ func paint(canvas: Node2D,ex: Expedition) -> void:
 	line(canvas,67,105,"BODY ARMOUR",13,GOLD)
 	line(canvas,335,102,"%s   •   LEVEL %d" % [ex.ledger.Kit.NAMES[ex.ledger.data.hero].get_slice(" ",0).to_upper(),ex.ledger.level()],12,GOLD)
 	for i in range(ids.size()):
-		var y := 113+i*36
+		var y := 112+i*28
 		var worn: bool = ids[i] == ex.ledger.data.body_armour
-		canvas.draw_rect(Rect2(65,y,240,32),Color("#472e28") if i == selected else Color("#30252b"))
+		canvas.draw_rect(Rect2(65,y,240,26),Color("#472e28") if i == selected else Color("#30252b"))
 		if i == selected:
-			canvas.draw_rect(Rect2(65,y,2,32),GOLD)
+			canvas.draw_rect(Rect2(65,y,2,26),GOLD)
 		if ids[i] != Gear.NONE:
-			canvas.draw_texture(ARMOUR,Vector2(75,y+6),Color("#a5c5bc") if ids[i] == Gear.JACK else Color.WHITE)
+			canvas.draw_texture(ARMOUR,Vector2(75,y+3),Color("#a5c5bc") if ids[i] == Gear.JACK else Color.WHITE)
 		line(canvas,103,y+21,title(ids[i]),14)
 		if worn:
 			line(canvas,253,y+21,"WORN",10,GOLD)
@@ -81,7 +81,10 @@ func paint(canvas: Node2D,ex: Expedition) -> void:
 	line(canvas,368,193,"Royal Forge Iron  %d" % ex.ledger.iron(),13)
 	line(canvas,368,212,"Blacksteel  %d" % ex.ledger.blacksteel_stock(),13)
 	canvas.draw_rect(Rect2(65,226,510,1),Color("#675349"))
-	if id != Gear.NONE:
+	if id == Gear.MANTLE:
+		line(canvas,67,249,"UNCOMMON  •  Heavy swings cost 3 less stamina.",14,GOLD)
+		line(canvas,67,270,"Rolls cost 2 more stamina. Guard and light strikes are unchanged.",13,MUTED)
+	elif id != Gear.NONE:
 		var item: Dictionary = Gear.BODY[id]
 		var less: bool = item.chip_reduction > 0
 		line(canvas,67,249,"%s   •   %d %s damage through a normal guard" % [item.tier,absi(item.chip_reduction),"less" if less else "more"],14,GOLD)

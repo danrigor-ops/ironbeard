@@ -23,6 +23,7 @@ const Canal = preload("res://world/mine_lower_canal.gd")
 const Cable = preload("res://world/mine_cable_gallery.gd")
 const Mine = preload("res://world/mine_pumpworks.gd")
 const Court = preload("res://world/gatekeeper_court.gd")
+const Brake = preload("res://world/fallen_brakehouse.gd")
 const Landing = preload("res://world/lift_landing.gd")
 const Gallery = preload("res://world/signal_gallery.gd")
 const Fittings = preload("res://combat/shield_fitting.gd")
@@ -38,6 +39,7 @@ var drill := false
 var in_gallery := false
 var in_landing := false
 var gallery_return: Gallery
+var brake_return: Landing
 var landing_return: Landing
 var court_return: Court
 var mine_return: Mine
@@ -69,6 +71,8 @@ func _init(path := "user://ironbeard_checkpoint.json") -> void:
 	note = store.issue
 	at_forge = ledger.data.returned
 	_enter_barracks(false)
+	if at_forge:
+		_offer_brake_reward()
 
 func _make_fighter() -> Fighter:
 	return Fighter.new(ledger.equipped(),ledger.data.fitting,ledger.data.body_armour,ledger.data.discipline_mask,ledger.data.hero)
@@ -78,6 +82,7 @@ func _enter_barracks(practice: bool) -> void:
 	in_gallery = false
 	in_landing = false
 	gallery_return = null
+	brake_return = null
 	landing_return = null
 	court_return = null
 	mine_return = null
@@ -114,6 +119,7 @@ func _enter_barracks(practice: bool) -> void:
 func enter_gallery() -> bool:
 	if not at_forge or not ledger.data.returned:
 		return false
+	_offer_brake_reward()
 	var gallery := Gallery.new()
 	gallery.fighter = _make_fighter()
 	if ledger.data.signal:
@@ -168,6 +174,40 @@ func _leave_landing() -> void:
 	gallery_return = null
 	route.player = Gallery.LANDING_DOOR
 	route.status = "Shift log recovered. Return by the lower shutter." if ledger.data.shift_log else "The lift landing is still open."
+
+func _enter_brake(landing: Landing) -> void:
+	landing.brake_requested = false
+	brake_return = landing
+	var brake := Brake.new()
+	brake.fighter = route.fighter
+	if ledger.data.brake_record:
+		brake.restore_order()
+	route = brake
+	in_landing = false
+
+func _leave_brake() -> void:
+	var defeated := route.fighter.hp <= 0
+	route = brake_return
+	brake_return = null
+	in_landing = true
+	route.player = Landing.BRAKE_DOOR
+	if defeated:
+		route.fighter = _make_fighter()
+		gallery_return.fighter = route.fighter
+	if ledger.data.brake_record:
+		route.status = "Take the brake crew's order to the smith."
+
+func _offer_brake_reward() -> void:
+	if not at_forge or dirty:
+		return
+	var prior := ledger.snapshot()
+	if not ledger.redeem_brake_order():
+		return
+	if not store.save_checkpoint(ledger.snapshot()):
+		ledger.restore(prior)
+		note = store.issue
+		return
+	note = "The smith: They tore their coats into splints. Take the last one. I / R3 opens your pack."
 
 func _enter_court(landing: Landing) -> void:
 	var court := Court.new()
@@ -932,11 +972,22 @@ func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 		if route.returned:
 			_leave_court()
 		return
+	if route is Brake:
+		if route.claimed and ledger.take_brake_order():
+			dirty = true
+		if dirty:
+			save_pending()
+		if route.returned:
+			_leave_brake()
+		return
 	if in_landing:
 		if route.claimed and ledger.capture_shift_log():
 			dirty = true
 			save_pending()
 		var landing := route as Landing
+		if landing.brake_requested and ledger.data.shift_log:
+			_enter_brake(landing)
+			return
 		if landing.court_requested and ledger.data.signal:
 			_enter_court(landing)
 			return
@@ -973,6 +1024,7 @@ func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 					note = "The smith: Sealed at third bell? Then this wasn't an accident."
 				else:
 					note = "Signal relay lit. The lower passage is open." if ledger.data.signal else "Back from the Signal Gallery."
+			_offer_brake_reward()
 		return
 	if not drill and ledger.capture_route(route.shortcut_open,route.foe_state == Route.Sentry.DEAD,route.claimed,route.returned):
 		dirty = true
@@ -1066,6 +1118,9 @@ func reset_or_drill() -> void:
 	elif route is Court:
 		save_pending()
 		_leave_court(true)
+	elif route is Brake:
+		save_pending()
+		_leave_brake()
 	elif in_landing:
 		save_pending()
 		_leave_landing()
@@ -1074,6 +1129,7 @@ func reset_or_drill() -> void:
 		at_forge = true
 		if not dirty:
 			note = "Back from the Signal Gallery."
+		_offer_brake_reward()
 	elif drill:
 		at_forge = true
 		note = "Back from the drill."

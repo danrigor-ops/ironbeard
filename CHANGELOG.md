@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added the optional Brakehouse beyond the Lift Landing shift log. Time the brake or take a sheltered route to the interlock, recover the crew order, and receive a stamina-tradeoff mantle at Ironhold.
+
 - Added the Crowfoot Hammer and Kilnward Maul as class-specific First Forge sidegrades, expanded weapon comparisons, and passed assisted credits runs with both forged loadouts.
 
 - Added saved campaign selection for Borin, Durgan and Thrain with unique starter weapons, native motion art, and live Fury/ward feedback. Checkpoint v31 migrates older runs to Borin. All three can clear the current internal route in assisted tests.

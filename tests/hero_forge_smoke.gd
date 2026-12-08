@@ -42,6 +42,8 @@ func run() -> void:
 		var store := Store.new(path)
 		var old := data.duplicate()
 		old.version = 31
+		old.erase("brake_record")
+		old.erase("brake_mantle")
 		check(Ledger.normalize(old) == data,"valid v31 migration: "+hero)
 		var broken := old.duplicate()
 		broken.forged = true
