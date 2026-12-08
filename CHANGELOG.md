@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added Bread Without a Stamp, an optional Blackstone investigation that opens a hidden hatch and lights the common oven at Ironhold.
+
 - Opened the Rain Cistern under Castle Blackstone. Switch the linked water levels to reach a permanent, two-way rear approach to the rampart.
 
 - Added original field sound effects for weapon swings, impacts, guards, parries, dodge, medical treatment, gates and the pack. Normal guards and perfect guards now sound distinct.

@@ -206,3 +206,7 @@ All 39 Godot 4.7.2 suites passed with 1,031 assertions. Both additional assisted
 ## Blackstone Rain Cistern
 
 38 focused checks verified native tile dimensions, linked real collision gates, walking each puzzle section, reversibility, refusal of the unopened rear stair, both return routes, the continued archer requirement, and v35 migration and cold re-entry without duplicating progress. All 47 standard suites passed (1,368 assertions), plus 578 separate alternate class-route assertions. Reviewed four 640×360 fixture frames in the native software-GL runtime. No human puzzle timing or private Safari rebuild was performed.
+
+## Bread Without a Stamp
+
+21 focused checks cover v36 migration, evidence gating, walking the real hatch, preserving the main-scale gate, separate recovery and handover, write-failure rollback, one-time XP, and the oven interaction in the epilogue. Four native 640×360 frames reviewed, including the five-entry journal. No new Safari build or human chapter timing was tested. All 48 Godot suites passed (1,389 assertions), plus 578 alternate-route assertions.

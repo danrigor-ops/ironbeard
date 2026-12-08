@@ -4,6 +4,7 @@ const MAIN := "main"
 const BELL := "bell"
 const BRAKE := "brake"
 const SURVEY := "survey"
+const BREAD := "bread"
 const STEP := [
 	["cache","The missing courier","Read the warning before you strike the sentinel.","Find the courier's cache along the barracks' north wall."],
 	["returned","Back to the First Forge","Deliver the cache at the marked southeast exit.","The smith can turn the courier's iron into a class weapon."],
@@ -31,10 +32,22 @@ static func ids(data: Dictionary) -> Array[String]:
 		result.append_array([BELL,BRAKE])
 	if data.get("gatekeeper",false):
 		result.append(SURVEY)
+	if data.get("devourer",false):
+		result.append(BREAD)
 	return result
 
 static func entry(id: String, data: Dictionary) -> Dictionary:
 	match id:
+		BREAD:
+			if data.get("common_oven",false):
+				return card("Bread Without a Stamp","DONE","Ironhold's common oven is lit.","The ration book earned 40 XP when you handed it in.")
+			if data.get("ration_book",false):
+				return card("Bread Without a Stamp","RETURN","Bring the household book to the First Forge.","The smith will use it to set up a common oven.")
+			if not data.get("cistern_open",false):
+				return card("Bread Without a Stamp","OPEN","Read the tally at the top of Blackstone's west cistern.","Then compare it with the marks in the granary.")
+			if not data.get("granary_marks",false):
+				return card("Bread Without a Stamp","OPEN","Read the marks in Blackstone's granary.","The cistern tally should identify a second door.")
+			return card("Bread Without a Stamp","OPEN","Walk to the open north-west bread hatch.","Find the household book in the hidden alcove.")
 		BELL:
 			if data.get("bell_restored",false):
 				return card("Ironhold's missing bell","DONE","The evacuation bell is back at the forge.",

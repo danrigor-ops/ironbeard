@@ -345,6 +345,8 @@ func _draw() -> void:
 			if t == "P":
 				draw_texture(GRATE,p,Color("#da9864"))
 				draw_rect(Rect2(p+Vector2(2,2),Vector2(28,28)),Color("#a17b59"),false,2)
+			if granary != null and t == "H":
+				draw_texture(STEP_EXIT if granary.bread_hatch_open() else RAIL,p,Color("#b9a687"))
 			if granary != null and t == "G":
 				draw_texture(RATION,p,Color("#bcb28a"))
 			if t == "J":
@@ -456,6 +458,12 @@ func _draw() -> void:
 		draw_texture(BANNER,Granary.DISPATCH-Vector2(16,29),Color("#c9a47d"))
 		draw_texture(CRATE,Granary.DISPATCH-Vector2(16,14),Color("#8e755f"))
 		draw_texture(RATION,Granary.DISPATCH+Vector2(11,2),Color("#b29479"))
+		if granary.bread_hatch_open():
+			var book_at := Granary.RATION_BOOK - Vector2(16,14)
+			draw_texture(OPEN_COFFER if granary.ration_book else COFFER,book_at,Color("#b7a77f"))
+			if not granary.ration_book:
+				draw_texture(SCROLL_ICON,book_at-Vector2(-7,5),Color("#eed8ab"))
+
 	elif cistern != null:
 		draw_ratchet(Cistern.LOWER,1 if cistern.lower_dry or cistern.shortcut_open else 0,cistern.lower_dry or cistern.shortcut_open)
 		draw_ratchet(Cistern.BALANCE,0 if cistern.lower_dry else 1,not cistern.lower_dry or cistern.shortcut_open)
@@ -1071,6 +1079,8 @@ func draw_forge() -> void:
 		var life := (clock+i*17)%72
 		var spark := Vector2(309 + (i*19)%41-20+life/8,102-life)
 		draw_rect(Rect2(spark,Vector2(2,2)),Color(0.95,0.44,0.20,float(72-life)/90))
+	if expedition.ledger.data.common_oven:
+		draw_oven(Vector2(118,78))
 	if expedition.ledger.data.bell_restored:
 		draw_foundry_bell(Vector2(602,77),true)
 		draw_texture(OPEN_COFFER if expedition.ledger.data.bell_dressing_used else COFFER,Vector2(552,59),Color("#d2bca0"))
@@ -1663,6 +1673,16 @@ func draw_king_effects(throne: Throne) -> void:
 	draw_arc(c,radius-4,-PI/2,-PI/2+TAU*maxf(0.02,1.0-float(throne.foe_ticks)/44.0),34,Color("#f5ccbe"),1,false)
 
 
+func draw_oven(at: Vector2) -> void:
+	var p := at-Vector2(16,17)
+	draw_texture(WALL,p,Color("#a98c72"))
+	draw_rect(Rect2(p+Vector2(7,12),Vector2(18,13)),Color("#3d2928"))
+	draw_rect(Rect2(p+Vector2(9,19),Vector2(14,5)),Color("#d89352"))
+	for i in 4:
+		var rise := posmod(floori(clock/7.0)+i*9,17)
+		draw_rect(Rect2(p+Vector2(10+i*4,22-rise),Vector2(2,2)),Color(0.91,0.65,0.33,1.0-float(rise)/18))
+	draw_texture(RATION,p+Vector2(27,3),Color("#ecd09c"))
+
 func draw_home_tile(home: Home,t: String,p: Vector2,x: int,y: int) -> void:
 	if t == "#":
 		draw_texture(ASH_WALL if (x+y*4)%9 == 0 else WALL,p,Color("#b49a7c"))
@@ -1682,6 +1702,9 @@ func draw_home_tile(home: Home,t: String,p: Vector2,x: int,y: int) -> void:
 			draw_texture(AXE_ICON,(p+Vector2(16,9)-AXE_ICON.get_size()/2).floor(),Color("#ead1a9"))
 		"C":
 			draw_texture(CRATE,p,Color("#c2a18c"))
+		"O":
+			if home.common_oven:
+				draw_oven(p+Vector2(16,16))
 		"B":
 			draw_texture(BANNER,p,Color("#c8a273"))
 			var v := int((home.bell_ticks/5)%3)-1 if home.bell_ticks > 0 else 0

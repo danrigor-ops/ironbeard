@@ -232,6 +232,7 @@ func _offer_ironhold_rewards() -> void:
 	var already_has_mantle: bool = ledger.data.brake_mantle
 	_offer_brake_reward()
 	_offer_survey_reward()
+	_offer_oven_reward()
 	if not at_forge or dirty:
 		return
 	var prior := ledger.snapshot()
@@ -242,6 +243,18 @@ func _offer_ironhold_rewards() -> void:
 		note = store.issue
 		return
 	note = "The smith: The bell is up. I packed a dressing and the crew’s mantle." if not already_has_mantle and ledger.data.brake_mantle else "The smith: Ring it once for me. The infirmary packed you a dressing."
+
+func _offer_oven_reward() -> void:
+	if not at_forge or dirty:
+		return
+	var prior := ledger.snapshot()
+	if not ledger.open_common_oven():
+		return
+	if not store.save_checkpoint(ledger.snapshot()):
+		ledger.restore(prior)
+		note = store.issue
+		return
+	note = "The smith: The common oven is lit. The names go on its door. +40 XP."
 
 func _offer_survey_reward() -> void:
 	if not at_forge or dirty:
@@ -488,6 +501,8 @@ func _enter_granary(bastion: Bastion) -> void:
 	var granary := Granary.new()
 	granary.fighter = bastion.fighter
 	granary.inspected = ledger.data.granary_marks
+	granary.cistern_tally = ledger.data.cistern_open
+	granary.ration_book = ledger.data.ration_book
 	if ledger.data.granary_scale:
 		granary.restore_scale()
 	route = granary
@@ -822,6 +837,7 @@ func _open_homecoming() -> void:
 	home.recorded_refuge = ledger.data.evacuation_register
 	home.royal_record = ledger.data.royal_confession
 	home.salvage = ledger.data.citadel_salvage
+	home.common_oven = ledger.data.common_oven
 	home.finished = ledger.data.homecoming_seen
 	# Ending the expedition releases every travel back-reference.
 	_enter_barracks(false)
@@ -1026,10 +1042,13 @@ func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 			_leave_hall()
 		return
 	if route is Granary:
-		if ledger.capture_granary(route.shortcut_open,(route as Granary).inspected):
-			dirty = true
-			save_pending()
 		var granary := route as Granary
+		if ledger.capture_granary(route.shortcut_open,granary.inspected):
+			dirty = true
+		if granary.ration_book and ledger.recover_ration_book():
+			dirty = true
+		if dirty:
+			save_pending()
 		if granary.hall_requested and ledger.data.granary_scale:
 			_enter_hall(granary)
 			return

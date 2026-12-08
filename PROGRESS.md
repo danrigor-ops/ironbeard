@@ -117,3 +117,7 @@
 - **Blackstone Rain Cistern (v36):** An optional west staircase leads below the courtyard. Two linked sluices route water between real collision gates; a lever between spans makes the choice reversible. At the upper crank, a civilian tally accompanies a permanent rear stair that approaches the archer from the east. Returning both ways is possible; the archer and levy record still matter.
 - **Tested:** 47 Godot suites (1,368 assertions), plus 578 separate alternate class-route assertions. Four native frames reviewed; no human completion timing or new Safari deployment.
 - **Next:** Carry the evidence of Blackstone's missing rations into another substantial room or settlement payoff without extending the mandatory route with filler.
+
+- **Bread Without a Stamp (v37):** Match the Rain Cistern tally to the granary dispatch marks to open a physical north-west bread hatch. Recover the household book and return it to Ironhold. The common oven opens on successful handover and grants 40 XP once. It has its own visual and interactive callback in the epilogue. The main scale and knight still work without the contract.
+- **Tested:** 48 Godot suites (1,389 assertions, including 21 contract checks) plus 578 alternate-route assertions. Four native frames reviewed. No Safari refresh or human timing in this batch.
+- **Next:** Test and package a private Safari refresh of the audio and Blackstone changes; then give the Sunken Halls a second substantial purpose beyond the main crossing.

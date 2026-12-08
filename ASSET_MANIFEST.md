@@ -105,3 +105,5 @@ Durgan and Thrain’s original pixel atlases (288×504, four facings by seven 72
 Sound effects in `audio/field_audio.gd` are generated from original procedural recipes for Ironbeard. No external recordings, libraries, samples, or paid generation were used.
 
 Rain Cistern reuses the already documented Blackstone stone, vine and banner textures, the licensed grate and entrance sprites, and in-engine water and metal accents. No new art pack, purchase, or generation.
+
+The household book and common oven reuse existing coffer, ration, stone, and scroll assets with in-engine heat accents. No paid or third-party additions.

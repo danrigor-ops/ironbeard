@@ -2,7 +2,7 @@ extends "res://world/fallen_route.gd"
 ## Crate occupies a solid grid cell; reset winch is available from the entry side.
 const MAP := [
 	"####################",
-	"#..............C...#",
+	"#..#.H.........C...#",
 	"#..###......###....#",
 	"#....G...#.........#",
 	"#..G.....#...P....D#",
@@ -15,6 +15,8 @@ const MAP := [
 const ENTRY := Vector2(80,272)
 const CRANK := Vector2(144,272)
 const DISPATCH := Vector2(496,48)
+const BREAD_HATCH := Vector2(176,48)
+const RATION_BOOK := Vector2(144,48)
 const OUTLET := Vector2(592,144)
 const CRATE_START := Vector2i(10,6)
 const WEIGH_CELL := Vector2i(13,4)
@@ -24,6 +26,11 @@ var crate := CRATE_START
 var crate_slid := 0
 var crate_from := CRATE_START
 var inspected := false
+var cistern_tally := false
+var ration_book := false
+
+func bread_hatch_open() -> bool:
+	return cistern_tally and inspected
 var hall_requested := false
 
 func _init() -> void:
@@ -38,7 +45,10 @@ func map_tile(c: Vector2i) -> String:
 	return MAP[c.y][c.x]
 
 func tile(c: Vector2i) -> String:
-	return "#" if c == crate else map_tile(c)
+	if c == crate:
+		return "#"
+	var t := map_tile(c)
+	return "#" if t == "H" and not bread_hatch_open() else t
 
 func cell_center(c: Vector2i) -> Vector2:
 	return Vector2(c*32)+Vector2(16,16)
@@ -82,6 +92,10 @@ func hint() -> String:
 		return "E / B: Back to the bastion"
 	if player.distance_to(CRANK) < 30.0:
 		return "Return winch: locked" if shortcut_open else "E / B: Reset the crate"
+	if player.distance_to(RATION_BOOK) < 26.0 and bread_hatch_open():
+		return "E / B: Read the household book" if ration_book else "E / B: Recover the household book"
+	if player.distance_to(BREAD_HATCH) < 35.0 and not bread_hatch_open():
+		return "Bread hatch: find its matching marks"
 	if player.distance_to(DISPATCH) < 33.0:
 		return "E / B: Read the dispatch marks"
 	if player.distance_to(cell_center(crate)) < 36.0 and not shortcut_open:
@@ -101,9 +115,12 @@ func interact() -> void:
 			crate_from = crate
 			crate_slid = 0
 			status = "The crate rolled back to the start. Push it onto the copper scale."
+	elif player.distance_to(RATION_BOOK) < 26.0 and bread_hatch_open():
+		ration_book = true
+		status = "The rations were real. So were the families. Take their book to Ironhold."
 	elif player.distance_to(DISPATCH) < 33.0:
 		inspected = true
-		status = RECEIPT
+		status = "The marks match the cistern tally. The north-west bread hatch is open." if cistern_tally else RECEIPT
 	elif player.distance_to(cell_center(crate)) < 36.0 and not shortcut_open:
 		_push()
 	elif player.distance_to(OUTLET) < 37.0 and shortcut_open:
