@@ -1,6 +1,6 @@
 # Development tracker
 
-**Phase:** Eight-chapter internal route, now with a saved choice of three dwarves. The owner-only web preview includes all three dwarves and the campaign through the Names Archive and witness-stone update. No public playable release or measured human playtime.
+**Phase:** Eight-chapter internal route, now with a saved choice of three dwarves. The owner-only web preview includes all three dwarves and both Ironhold post-credits trials. No public playable release or measured human playtime.
 
 - **Designed:** 8-chapter campaign spine, Ironhold progression, three different dwarven combat roles, distinct 16-bit silhouette rules and pixel dimensions. Scope targets are not implemented content.
 - **Implemented:** Godot 4 project at 640×360 using nearest filtering and integer scaling. Internal lab with checked keyboard/controller bindings, three authored attack profiles, deterministic weight/stamina windows, frontal guard, perfect block, dodge windows and once-per-swing blocking of duplicate hits.
@@ -171,3 +171,7 @@
 - **Counterweight (v47):** Defeating both Second Shift rounds opens the retired tram trial in Ironhold. Arm either weight, bait the side of the rail and step away, then cut the slack brake. Repeat on the other side to expose the core. A missed cut is retryable; defeat returns safely. Both orders work, and the public development build retains one courtyard mark without farmable rewards.
 - **Tested:** 57 Godot suites (1,700 assertions, 43 Counterweight checks), plus 578 alternate-route assertions. Stock Borin, Durgan and Thrain passed assisted no-damage trials. Reviewed five native fixture frames. Fixed an older v45 fixture to omit all later fields before verifying the suite totals.
 - **Next:** Refresh the owner-only iPhone preview with the two post-credits trials and Second Shift board. Then return to campaign expansion and first-time duration evidence.
+
+- **Private phone preview v6:** The existing owner-only link now runs gameplay checkpoint `ddd03f1`, including Second Shift, its comparison board and Counterweight. Open Homecoming after the Hollow King, finish the credits, then use Second Shift's east stair; clearing that trial opens Counterweight.
+- **Tested:** Web export includes both trials and the records script. Versioned pack loading, streamed engine validation and all 15 simulated touch inputs passed. 246 focused/clean-route assertions passed on the export source. An isolated v44 slot retained its dwarf, weapon, temper, discoveries and completed Homecoming with no false trial awards. The save filename, link and owner-only audience are unchanged. Physical iPhone gameplay and Safari save persistence remain unverified.
+- **Next:** Put more depth into the main campaign and make first-time playthroughs easier to time and report without telemetry.

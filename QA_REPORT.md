@@ -262,3 +262,7 @@ Exported the `073db59` source with the existing phone controls and save filename
 ## Counterweight trial
 
 43 focused assertions cover v46 compatibility, the Second Shift requirement, actual courtyard movement, rail locking, guarding versus a tram sweep, cutoff and reset, both brake orders, real stock-weapon clears for all three dwarves, retreat and record persistence. 57 Godot suites passed (1,700 assertions), plus 578 alternate-route assertions. Five native frames checked after matching the displayed rail to the moving contact bounds. This is assisted QA, not measured human playtime.
+
+## Private phone preview v6
+
+Exported `ddd03f1` with the same mobile controls and save filename. Verified compressed-engine delivery, cache-versioned pack and 15 simulated touch mappings. 246 assertions passed across Homecoming, Second Shift, Counterweight and the clean route on the export source. An isolated v44 post-credits save retained Durgan, Crowfoot, Long Arc, prior milestones and the ending while leaving trial wins unearned. The same URL is active with the same owner-only audience; no public playable release or physical iPhone result.
