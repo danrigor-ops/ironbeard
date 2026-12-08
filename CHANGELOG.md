@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added the Sunken Halls Spillway Refuge: cross two moving flood fronts, free the keeper, and unlock an extra refuge for the Drowned King fight.
+
 - Added Bread Without a Stamp, an optional Blackstone investigation that opens a hidden hatch and lights the common oven at Ironhold.
 
 - Opened the Rain Cistern under Castle Blackstone. Switch the linked water levels to reach a permanent, two-way rear approach to the rampart.

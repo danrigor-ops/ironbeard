@@ -107,3 +107,5 @@ Sound effects in `audio/field_audio.gd` are generated from original procedural r
 Rain Cistern reuses the already documented Blackstone stone, vine and banner textures, the licensed grate and entrance sprites, and in-engine water and metal accents. No new art pack, purchase, or generation.
 
 The household book and common oven reuse existing coffer, ration, stone, and scroll assets with in-engine heat accents. No paid or third-party additions.
+
+Spillway Refuge reuses previously licensed wall, vine, grate, stair and Ironhold citizen assets. Water fronts and indicators are native-resolution draw operations, not purchased or generated artwork.

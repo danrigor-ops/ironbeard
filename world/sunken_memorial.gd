@@ -16,6 +16,8 @@ const ENTRY := Vector2(80,272)
 const KING := Vector2(464,176)
 const NAMES := Vector2(176,144)
 const GATE := Vector2(560,80)
+const WEDGE_POST := Vector2(272,240)
+const SOUTH_REFUGE := Rect2(416,224,32,32)
 const HIGH_STONE := Rect2(352,160,32,32)
 const SIDE_STONE := Rect2(416,128,32,32)
 const NORTH_TIDE := Rect2(288,32,288,144)
@@ -27,6 +29,8 @@ enum Attack { CLEAVE, TIDE }
 var furnace_requested := false
 var has_names := false
 var side_stone := false
+var has_wedge := false
+var relief_shelf := false
 var attack := Attack.CLEAVE
 var next_attack := Attack.CLEAVE
 var tide := NORTH_TIDE
@@ -47,7 +51,7 @@ func body_keepout() -> float:
 	return 32.0
 
 func sheltered(point: Vector2) -> bool:
-	return HIGH_STONE.has_point(point) or (side_stone and SIDE_STONE.has_point(point))
+	return HIGH_STONE.has_point(point) or (side_stone and SIDE_STONE.has_point(point)) or (relief_shelf and SOUTH_REFUGE.has_point(point))
 
 func tide_threatens(point: Vector2) -> bool:
 	return tide.has_point(point) and not sheltered(point)
@@ -124,6 +128,8 @@ func hint() -> String:
 		if side_stone:
 			return "Evacuation refuge raised"
 		return "E / B: Read the names aloud" if has_names else "E / B: Inspect the memorial"
+	if has_wedge and player.distance_to(WEDGE_POST) < 30.0:
+		return "South refuge: raised" if relief_shelf else "E / B: Wedge up the south refuge"
 	if player.distance_to(GATE) < 34.0:
 		return "E / B: Enter the Emberforge" if shortcut_open else "Emberforge stairs: sealed"
 	return ""
@@ -139,5 +145,8 @@ func interact() -> void:
 			status = "The names wake an evacuation platform. Use the extra patch of high stone."
 		else:
 			status = "The Crown left the stone blank. Someone scratched names in a refuge."
+	elif has_wedge and player.distance_to(WEDGE_POST) < 30.0:
+		relief_shelf = true
+		status = "The keeper’s wedge raises a high patch in the south flood lane."
 	elif player.distance_to(GATE) < 34.0 and shortcut_open:
 		furnace_requested = true

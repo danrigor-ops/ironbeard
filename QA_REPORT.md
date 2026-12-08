@@ -210,3 +210,7 @@ All 39 Godot 4.7.2 suites passed with 1,031 assertions. Both additional assisted
 ## Bread Without a Stamp
 
 21 focused checks cover v36 migration, evidence gating, walking the real hatch, preserving the main-scale gate, separate recovery and handover, write-failure rollback, one-time XP, and the oven interaction in the epilogue. Four native 640×360 frames reviewed, including the five-entry journal. No new Safari build or human chapter timing was tested. All 48 Godot suites passed (1,389 assertions), plus 578 alternate-route assertions.
+
+## Sunken Halls Spillway Refuge
+
+36 focused checks cover warning and orthogonal crest motion, real hazard damage once per pass, timed guard and dodge, both slack-water crossings on foot, real occluding grates, safe return, older saves, and the new refuge changing which points actually take tide damage. All 49 Godot suites passed (1,425 assertions), plus 578 separate alternate class-route assertions. Four native 640×360 software-GL frames reviewed. Human route timing and a mobile refresh of this exact build are pending.

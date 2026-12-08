@@ -16,6 +16,7 @@ const MAP := [
 const ENTRY := Vector2(80,176)
 const BRIDGE_WINCH := Vector2(464,176)
 const REFUGE := Vector2(208,240)
+const SPILLWAY := Vector2(112,112)
 const OUTLET := Vector2(592,144)
 const TIDE_PERIOD := 140
 const TIDE_WARN := 66
@@ -27,6 +28,7 @@ var mode := Sluice.PRESSURE
 var tide_tick := 0
 var refuge_read := false
 var memorial_requested := false
+var spillway_requested := false
 
 func _init() -> void:
 	player = ENTRY
@@ -73,6 +75,8 @@ func hint() -> String:
 		return "Return bridge: lowered" if shortcut_open else "E / B: Lower the return bridge"
 	if mode == Sluice.DRAINED and player.distance_to(REFUGE) < 29.0:
 		return "E / B: Read the refuge wall"
+	if player.distance_to(SPILLWAY) < 29.0:
+		return "E / B: Enter the spillway refuge"
 	if player.distance_to(OUTLET) < 35.0:
 		return "E / B: Enter the memorial stair"
 	if mode == Sluice.PRESSURE and player.y < 106 and player.x > 187 and player.x < 450:
@@ -90,5 +94,7 @@ func interact() -> void:
 	elif mode == Sluice.DRAINED and player.distance_to(REFUGE) < 29.0:
 		refuge_read = true
 		status = "Someone scratched 41 names here. Not one appears on the royal memorial."
+	elif player.distance_to(SPILLWAY) < 29.0:
+		spillway_requested = true
 	elif player.distance_to(OUTLET) < 35.0:
 		memorial_requested = true

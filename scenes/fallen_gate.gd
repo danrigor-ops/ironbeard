@@ -14,6 +14,7 @@ const Patterns = preload("res://world/emberforge_patternworks.gd")
 const Temper = preload("res://combat/weapon_temper.gd")
 const Furnace = preload("res://world/emberforge_furnace.gd")
 const Memorial = preload("res://world/sunken_memorial.gd")
+const Spillway = preload("res://world/sunken_spillway.gd")
 const Boulevard = preload("res://world/sunken_boulevard.gd")
 const Sluice = preload("res://world/sunken_sluice.gd")
 const Hall = preload("res://world/blackstone_oath_hall.gd")
@@ -205,6 +206,7 @@ func _draw() -> void:
 	var hall := route as Hall
 	var sluice := route as Sluice
 	var boulevard := route as Boulevard
+	var spillway := route as Spillway
 	var memorial := route as Memorial
 	var furnace := route as Furnace
 	var patterns := route as Patterns
@@ -223,6 +225,8 @@ func _draw() -> void:
 		map = Sluice.MAP
 	if boulevard != null:
 		map = Boulevard.MAP
+	if spillway != null:
+		map = Spillway.MAP
 	if memorial != null:
 		map = Memorial.MAP
 	if furnace != null:
@@ -302,6 +306,9 @@ func _draw() -> void:
 				continue
 			if memorial != null:
 				draw_memorial_tile(memorial,t,p,x,y)
+				continue
+			if spillway != null:
+				draw_spillway_tile(spillway,t,p,x,y)
 				continue
 			if boulevard != null:
 				draw_boulevard_tile(boulevard,t,p,x,y)
@@ -439,8 +446,14 @@ func _draw() -> void:
 		if furnace.sparks > 0:
 			draw_furnace_sparks(furnace)
 	elif memorial != null:
+		if memorial.has_wedge:
+			draw_signal_latch(Memorial.WEDGE_POST,memorial.relief_shelf)
 		draw_memorial_tide(memorial)
+	elif spillway != null:
+		draw_signal_latch(Spillway.KEEPER,spillway.shortcut_open)
+		draw_texture_rect(HOME_CITIZEN,Rect2(Spillway.KEEPER-Vector2(28,41),Vector2(50,50)),false,Color("#b2c6b0"))
 	elif boulevard != null:
+		draw_texture(STEP_EXIT,Boulevard.SPILLWAY-Vector2(16,16),Color("#aeb9a0"))
 		draw_signal_latch(Boulevard.BRIDGE_WINCH,boulevard.shortcut_open)
 		for p in [Vector2(444,41),Vector2(505,35),Vector2(566,41)]:
 			draw_texture(BANNER,p,Color("#a19b87"))
@@ -868,6 +881,34 @@ func draw_memorial_tide(memorial: Memorial) -> void:
 	var line_y := zone.end.y if zone.position.y < 100 else zone.position.y
 	draw_line(Vector2(zone.position.x,line_y),Vector2(zone.end.x,line_y),Color("#91ac9b"),1,false)
 
+func draw_spillway_tile(room: Spillway,t: String,p: Vector2,x: int,y: int) -> void:
+	if t == "#":
+		draw_texture(VINES if (x+y*2)%5 == 2 else WALL,p,Color("#709286"))
+		return
+	draw_texture(FLOOR_PLAIN,p,Color("#82918f"))
+	if t == "E":
+		draw_texture(STEP_EXIT,p,Color("#abb99e"))
+	if t == "D":
+		draw_texture(GRATE if room.shortcut_open else RAIL,p,Color("#aaa07f") if room.shortcut_open else Color("#637972"))
+	var tile_box := Rect2(p,Vector2(32,32))
+	for lane in range(2):
+		if not Spillway.LANES[lane].intersects(tile_box):
+			continue
+		draw_rect(Rect2(p+Vector2(0,26),Vector2(32,3)),Color("#486865"))
+		if room.warning(lane):
+			draw_rect(Rect2(p+Vector2(1,1),Vector2(30,30)),Color(0.32,0.56,0.53,0.30))
+			draw_rect(Rect2(p+Vector2(1,1),Vector2(30,30)),Color("#91a981"),false,1)
+			var dir := Vector2.LEFT if lane == 0 else Vector2.DOWN
+			var mark := p+Vector2(16,16)
+			draw_line(mark-dir*6,mark+dir*5,Color("#c6c389"),2,false)
+			draw_line(mark+dir*5,mark-dir*3+dir.orthogonal()*4,Color("#c6c389"),1,false)
+			draw_line(mark+dir*5,mark-dir*3-dir.orthogonal()*4,Color("#c6c389"),1,false)
+		var wash := tile_box.intersection(room.crest(lane))
+		if wash.has_area():
+			draw_rect(wash,Color("#719b94"))
+			var crest_edge := Rect2(wash.position,Vector2(2,wash.size.y)) if lane == 0 else Rect2(wash.position+Vector2(0,wash.size.y-2),Vector2(wash.size.x,2))
+			draw_rect(crest_edge,Color("#c1ded1"))
+
 func draw_boulevard_tile(boulevard: Boulevard, t: String, p: Vector2, x: int, y: int) -> void:
 	if t == "#":
 		draw_texture(WALL if (x*3+y)%7 > 1 else VINES,p,Color("#738d86"))
@@ -1276,6 +1317,8 @@ func hud() -> void:
 		room_title = "SLUICE LANDING"
 	elif route is Boulevard:
 		room_title = "FLOODED BOULEVARD"
+	elif route is Spillway:
+		room_title = "SPILLWAY REFUGE"
 	elif route is Memorial:
 		room_title = "EMPTY MEMORIAL"
 	elif route is Furnace:
@@ -1302,7 +1345,7 @@ func hud() -> void:
 		room_title = "HOLLOW KING"
 	elif route is Home:
 		room_title = "FIRST BELL"
-	draw_string(font,Vector2(14,19),("IRONHOLD  /  " if route is Home else "THRONE BENEATH  /  " if route is Vault or route is Throne else "FORGOTTEN KINGDOM  /  " if route is Works or route is Workshop or route is Warden else "CITADEL OF ASH  /  " if route is Terrace or route is Wings or route is Command else "EMBERFORGE  /  " if route is Furnace or route is Patterns or route is Casting else "SUNKEN HALLS  /  " if route is Sluice or route is Boulevard or route is Memorial else "CASTLE BLACKSTONE  /  " if route is Bastion or route is Cistern or route is Granary or route is Hall else ("HOLLOW MINES  /  " if route is Mine or route is Cable or route is Canal or route is Den or route is Survey else "FALLEN GATE  /  "))+room_title,HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("#e4c8a3"))
+	draw_string(font,Vector2(14,19),("IRONHOLD  /  " if route is Home else "THRONE BENEATH  /  " if route is Vault or route is Throne else "FORGOTTEN KINGDOM  /  " if route is Works or route is Workshop or route is Warden else "CITADEL OF ASH  /  " if route is Terrace or route is Wings or route is Command else "EMBERFORGE  /  " if route is Furnace or route is Patterns or route is Casting else "SUNKEN HALLS  /  " if route is Sluice or route is Boulevard or route is Memorial or route is Spillway else "CASTLE BLACKSTONE  /  " if route is Bastion or route is Cistern or route is Granary or route is Hall else ("HOLLOW MINES  /  " if route is Mine or route is Cable or route is Canal or route is Den or route is Survey else "FALLEN GATE  /  "))+room_title,HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("#e4c8a3"))
 	if route is Throne and route.foe_state != Route.Sentry.DEAD:
 		var king := route as Throne
 		var label := "I : SHELL" if king.act == Throne.Act.SHELL else ("II : BINDING" if king.act == Throne.Act.BINDING else "III : LAST VOICE")
@@ -1363,7 +1406,7 @@ func hud() -> void:
 		draw_rect(Rect2(145,126,350,97),Color(0.10,0.10,0.14,0.96))
 		draw_rect(Rect2(145,126,350,97),Color("#977e60"),false,1)
 		draw_string(font,Vector2(163,164),"Courier’s cache recovered" if route.returned else (Kit.NAMES[route.fighter.kit.id].get_slice(" ",0)+" fell"),HORIZONTAL_ALIGNMENT_LEFT,-1,25,Color("#e4c8a3"))
-		draw_string(font,Vector2(165,197),"Q / START to return to Pumpworks" if route is Survey else "Q / START to return to Signal Gallery" if route is Bell else "Q / START to return to the lift" if route is Brake else "Q / START to return to the vault" if route is Throne else "Q / START to return to the workshop" if route is Warden else "Q / START to return to the wings" if route is Command else "Q / START to return to Emberforge" if route is Terrace else ("Q / START to return to Patternworks" if route is Casting else ("Q / START to return to the memorial" if route is Furnace else ("Q / START to return to the boulevard" if route is Memorial else ("Q / START to return to the granary" if route is Hall else ("Q / START to return to the road" if route is Bastion else ("Q / START to return to the canal" if route is Den else ("Q / START to return to Pumpworks" if route is Cable else ("Q / START to return to Gate Court" if route is Mine else ("Q / START to return to the lift" if route is Court else ("Q / START to return to Ironhold" if expedition.in_gallery else "Q / START to retry or return to the forge")))))))))),HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("#c9b394"))
+		draw_string(font,Vector2(165,197),"Q / START to return to the boulevard" if route is Spillway else "Q / START to return to Pumpworks" if route is Survey else "Q / START to return to Signal Gallery" if route is Bell else "Q / START to return to the lift" if route is Brake else "Q / START to return to the vault" if route is Throne else "Q / START to return to the workshop" if route is Warden else "Q / START to return to the wings" if route is Command else "Q / START to return to Emberforge" if route is Terrace else ("Q / START to return to Patternworks" if route is Casting else ("Q / START to return to the memorial" if route is Furnace else ("Q / START to return to the boulevard" if route is Memorial else ("Q / START to return to the granary" if route is Hall else ("Q / START to return to the road" if route is Bastion else ("Q / START to return to the canal" if route is Den else ("Q / START to return to Pumpworks" if route is Cable else ("Q / START to return to Gate Court" if route is Mine else ("Q / START to return to the lift" if route is Court else ("Q / START to return to Ironhold" if expedition.in_gallery else "Q / START to retry or return to the forge")))))))))),HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("#c9b394"))
 
 
 func draw_survey_warning(survey: Survey) -> void:

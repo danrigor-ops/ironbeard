@@ -33,6 +33,8 @@ After the rescue, a two-bank ferry opens the Lower Canal; the saved hauler or a 
 
 Blackstone now has a different way to approach its rampart: the west courtyard stairs lead into a linked pair of rain cisterns. Expose the lower crossing, then reverse the flow from the middle and take the upper crossing. A pinned counterweight drains both spans and releases a rear stair above the archer's original firing lane. The civilian tally is evidence of who depended on the ration supply, not authority to skip the levy investigation. Matching it with the dispatch marks reveals a physical hatch to the household book. Return the book to Ironhold to open the common oven: household names go on the door, and the player earns 40 XP once for the handover. This is optional and does not lift the Oath Hall scale.
 
+An optional west staircase in the Flooded Boulevard leads to Spillway Refuge. A westbound and a southbound crest move through physically different crossings; warning bands show the direction and only the moving leading edge harms the player. Wait at a dry landing, time a directional brace, or dodge the edge. At the far bank, the stranded keeper secures two dry return grates and offers a wedge. Use it at the Empty Memorial’s south pilaster to raise an extra safe square. Neither the wedge nor the existing refuge names are required for the boss.
+
 ## Campaign spine
 
 | Chapter | Authored reason to explore | Boss |

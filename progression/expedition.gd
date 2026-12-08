@@ -13,6 +13,7 @@ const Casting = preload("res://world/emberforge_casting.gd")
 const Patterns = preload("res://world/emberforge_patternworks.gd")
 const Furnace = preload("res://world/emberforge_furnace.gd")
 const Memorial = preload("res://world/sunken_memorial.gd")
+const Spillway = preload("res://world/sunken_spillway.gd")
 const Boulevard = preload("res://world/sunken_boulevard.gd")
 const Sluice = preload("res://world/sunken_sluice.gd")
 const Hall = preload("res://world/blackstone_oath_hall.gd")
@@ -56,6 +57,7 @@ var bastion_return: Bastion
 var granary_return: Granary
 var hall_return: Hall
 var sluice_return: Sluice
+var spillway_return: Boulevard
 var boulevard_return: Boulevard
 var memorial_return: Memorial
 var furnace_return: Furnace
@@ -102,6 +104,7 @@ func _enter_barracks(practice: bool) -> void:
 	granary_return = null
 	hall_return = null
 	sluice_return = null
+	spillway_return = null
 	boulevard_return = null
 	memorial_return = null
 	furnace_return = null
@@ -147,6 +150,7 @@ func enter_gallery() -> bool:
 	granary_return = null
 	hall_return = null
 	sluice_return = null
+	spillway_return = null
 	boulevard_return = null
 	memorial_return = null
 	furnace_return = null
@@ -571,12 +575,34 @@ func _leave_boulevard() -> void:
 	elif ledger.data.boulevard_bridge:
 		route.status = "The boulevard return bridge is down."
 
+func _enter_spillway(boulevard: Boulevard) -> void:
+	boulevard.spillway_requested = false
+	spillway_return = boulevard
+	var room := Spillway.new()
+	room.fighter = boulevard.fighter
+	if ledger.data.spillway_keeper:
+		room.restore_keeper()
+	route = room
+
+func _leave_spillway() -> void:
+	var room := route as Spillway
+	route = spillway_return
+	spillway_return = null
+	route.player = Boulevard.SPILLWAY
+	if room.fighter.hp <= 0:
+		var ready := _make_fighter()
+		for previous: Route in [route,sluice_return,hall_return,granary_return,bastion_return,den_return,canal_return,cable_return,mine_return,court_return,landing_return,gallery_return]:
+			previous.fighter = ready
+	if ledger.data.spillway_keeper:
+		route.status = "The keeper is safe. The memorial has a south pilaster for the wedge."
+
 func _enter_memorial(boulevard: Boulevard) -> void:
 	boulevard.memorial_requested = false
 	boulevard_return = boulevard
 	var memorial := Memorial.new()
 	memorial.fighter = boulevard.fighter
 	memorial.has_names = ledger.data.refuge_names
+	memorial.has_wedge = ledger.data.spillway_keeper
 	if ledger.data.drowned_king:
 		memorial.restore_victory()
 	route = memorial
@@ -1009,11 +1035,21 @@ func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 		if route.returned:
 			_leave_memorial()
 		return
+	if route is Spillway:
+		if route.claimed and ledger.rescue_spillway_keeper():
+			dirty = true
+			save_pending()
+		if route.returned:
+			_leave_spillway()
+		return
 	if route is Boulevard:
 		var boulevard := route as Boulevard
 		if ledger.capture_boulevard(boulevard.shortcut_open,boulevard.refuge_read):
 			dirty = true
 			save_pending()
+		if boulevard.spillway_requested:
+			_enter_spillway(boulevard)
+			return
 		if boulevard.memorial_requested and ledger.data.hollow_knight:
 			_enter_memorial(boulevard)
 			return
@@ -1278,6 +1314,9 @@ func reset_or_drill() -> void:
 	elif route is Memorial:
 		save_pending()
 		_leave_memorial(true)
+	elif route is Spillway:
+		save_pending()
+		_leave_spillway()
 	elif route is Boulevard:
 		save_pending()
 		_leave_boulevard()

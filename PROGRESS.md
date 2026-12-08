@@ -1,6 +1,6 @@
 # Development tracker
 
-**Phase:** Eight-chapter internal route, now with a saved choice of three dwarves. Private web preview at the lower-mine-rescue checkpoint supports all three dwarves; it does not include the newer audio pass. No public playable release or measured human playtime.
+**Phase:** Eight-chapter internal route, now with a saved choice of three dwarves. Private web preview at the Blackstone ration-contract checkpoint supports all three dwarves and the first field sound effects. No public playable release or measured human playtime.
 
 - **Designed:** 8-chapter campaign spine, Ironhold progression, three different dwarven combat roles, distinct 16-bit silhouette rules and pixel dimensions. Scope targets are not implemented content.
 - **Implemented:** Godot 4 project at 640×360 using nearest filtering and integer scaling. Internal lab with checked keyboard/controller bindings, three authored attack profiles, deterministic weight/stamina windows, frontal guard, perfect block, dodge windows and once-per-swing blocking of duplicate hits.
@@ -121,3 +121,8 @@
 - **Bread Without a Stamp (v37):** Match the Rain Cistern tally to the granary dispatch marks to open a physical north-west bread hatch. Recover the household book and return it to Ironhold. The common oven opens on successful handover and grants 40 XP once. It has its own visual and interactive callback in the epilogue. The main scale and knight still work without the contract.
 - **Tested:** 48 Godot suites (1,389 assertions, including 21 contract checks) plus 578 alternate-route assertions. Four native frames reviewed. No Safari refresh or human timing in this batch.
 - **Next:** Test and package a private Safari refresh of the audio and Blackstone changes; then give the Sunken Halls a second substantial purpose beyond the main crossing.
+
+- **Private playtest refresh:** The existing owner-only Safari deployment now uses the Blackstone/audio checkpoint. Godot Web export, touch-shell press/release, streamed engine validation and a representative v35 checkpoint preserving Durgan, the Crowfoot Hammer and the relief lift passed. Physical iPhone audio and saves remain unverified.
+- **Sunken Halls Spillway Refuge (v38):** The boulevard’s west stair leads to a keeper stranded beyond two different moving surge fronts. Cross at slack or react to the advancing edge with a directional guard or dodge. Freeing the keeper secures the dry return grates and yields a wedge that raises a new south refuge during the Drowned King’s flood. The original names clue and regular fight are unchanged.
+- **Tested:** 49 Godot suites (1,425 assertions, including 36 for the spillway), plus 578 alternate-route assertions. Reviewed four native frames. The phone preview does not yet contain the spillway.
+- **Next:** Follow the keeper’s story into the settlement and give the Sunken Halls a second optional encounter or reward that changes a build.
