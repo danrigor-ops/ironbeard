@@ -80,6 +80,8 @@ func paint(canvas: Node2D,ex: Expedition) -> void:
 	canvas.draw_texture(CUBE,Vector2(335,187))
 	line(canvas,368,193,"Royal Forge Iron  %d" % ex.ledger.iron(),13)
 	line(canvas,368,212,"Blacksteel  %d" % ex.ledger.blacksteel_stock(),13)
+	if ex.ledger.data.bell_restored and not ex.ledger.data.bell_dressing_used:
+		line(canvas,490,212,"DRESSING C / L3",10,GOLD)
 	canvas.draw_rect(Rect2(65,226,510,1),Color("#675349"))
 	if id == Gear.MANTLE:
 		line(canvas,67,249,"UNCOMMON  •  Heavy swings cost 3 less stamina.",14,GOLD)

@@ -23,6 +23,7 @@ const Canal = preload("res://world/mine_lower_canal.gd")
 const Cable = preload("res://world/mine_cable_gallery.gd")
 const Mine = preload("res://world/mine_pumpworks.gd")
 const Court = preload("res://world/gatekeeper_court.gd")
+const Bell = preload("res://world/gate_bellfoundry.gd")
 const Brake = preload("res://world/fallen_brakehouse.gd")
 const Landing = preload("res://world/lift_landing.gd")
 const Gallery = preload("res://world/signal_gallery.gd")
@@ -39,6 +40,7 @@ var drill := false
 var in_gallery := false
 var in_landing := false
 var gallery_return: Gallery
+var bell_return: Gallery
 var brake_return: Landing
 var landing_return: Landing
 var court_return: Court
@@ -72,7 +74,7 @@ func _init(path := "user://ironbeard_checkpoint.json") -> void:
 	at_forge = ledger.data.returned
 	_enter_barracks(false)
 	if at_forge:
-		_offer_brake_reward()
+		_offer_ironhold_rewards()
 
 func _make_fighter() -> Fighter:
 	return Fighter.new(ledger.equipped(),ledger.data.fitting,ledger.data.body_armour,ledger.data.discipline_mask,ledger.data.hero)
@@ -82,6 +84,7 @@ func _enter_barracks(practice: bool) -> void:
 	in_gallery = false
 	in_landing = false
 	gallery_return = null
+	bell_return = null
 	brake_return = null
 	landing_return = null
 	court_return = null
@@ -119,7 +122,7 @@ func _enter_barracks(practice: bool) -> void:
 func enter_gallery() -> bool:
 	if not at_forge or not ledger.data.returned:
 		return false
-	_offer_brake_reward()
+	_offer_ironhold_rewards()
 	var gallery := Gallery.new()
 	gallery.fighter = _make_fighter()
 	if ledger.data.signal:
@@ -196,6 +199,56 @@ func _leave_brake() -> void:
 		gallery_return.fighter = route.fighter
 	if ledger.data.brake_record:
 		route.status = "Take the brake crew's order to the smith."
+
+func _enter_bell(gallery: Gallery) -> void:
+	gallery.bell_requested = false
+	bell_return = gallery
+	var bell := Bell.new()
+	bell.fighter = route.fighter
+	if ledger.data.bell_clapper:
+		bell.restore_contract()
+	route = bell
+	in_gallery = false
+
+func _leave_bell() -> void:
+	var defeated := route.fighter.hp <= 0
+	route = bell_return
+	bell_return = null
+	in_gallery = true
+	route.player = Gallery.BELL_DOOR
+	if defeated:
+		route.fighter = _make_fighter()
+	if ledger.data.bell_clapper:
+		route.status = "Bring the clapper to Ironhold's smith."
+
+func _offer_ironhold_rewards() -> void:
+	var already_has_mantle: bool = ledger.data.brake_mantle
+	_offer_brake_reward()
+	if not at_forge or dirty:
+		return
+	var prior := ledger.snapshot()
+	if not ledger.restore_ironhold_bell():
+		return
+	if not store.save_checkpoint(ledger.snapshot()):
+		ledger.restore(prior)
+		note = store.issue
+		return
+	note = "The smith: The bell is up. I packed a dressing and the crew’s mantle." if not already_has_mantle and ledger.data.brake_mantle else "The smith: Ring it once for me. The infirmary packed you a dressing."
+
+func use_bell_dressing() -> bool:
+	if at_forge or drill or route is Home or route.fighter.hp <= 0 or route.fighter.hp >= 100 or dirty:
+		return false
+	var prior := ledger.snapshot()
+	if not ledger.spend_bell_dressing():
+		return false
+	if not store.save_checkpoint(ledger.snapshot()):
+		ledger.restore(prior)
+		note = store.issue
+		return false
+	note = ""
+	route.fighter.hp = mini(100,route.fighter.hp+30)
+	route.status = "Infirmary dressing used. Recovered up to 30 health."
+	return true
 
 func _offer_brake_reward() -> void:
 	if not at_forge or dirty:
@@ -972,6 +1025,14 @@ func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 		if route.returned:
 			_leave_court()
 		return
+	if route is Bell:
+		if route.claimed and ledger.claim_bell_clapper():
+			dirty = true
+		if dirty:
+			save_pending()
+		if route.returned:
+			_leave_bell()
+		return
 	if route is Brake:
 		if route.claimed and ledger.take_brake_order():
 			dirty = true
@@ -999,6 +1060,9 @@ func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 		if gallery.rail_lit and ledger.capture_signal():
 			dirty = true
 			save_pending()
+		if gallery.bell_requested and ledger.data.signal:
+			_enter_bell(gallery)
+			return
 		if gallery.landing_requested and ledger.data.signal:
 			_enter_landing(gallery)
 			return
@@ -1024,7 +1088,7 @@ func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 					note = "The smith: Sealed at third bell? Then this wasn't an accident."
 				else:
 					note = "Signal relay lit. The lower passage is open." if ledger.data.signal else "Back from the Signal Gallery."
-			_offer_brake_reward()
+			_offer_ironhold_rewards()
 		return
 	if not drill and ledger.capture_route(route.shortcut_open,route.foe_state == Route.Sentry.DEAD,route.claimed,route.returned):
 		dirty = true
@@ -1118,6 +1182,9 @@ func reset_or_drill() -> void:
 	elif route is Court:
 		save_pending()
 		_leave_court(true)
+	elif route is Bell:
+		save_pending()
+		_leave_bell()
 	elif route is Brake:
 		save_pending()
 		_leave_brake()
@@ -1129,7 +1196,7 @@ func reset_or_drill() -> void:
 		at_forge = true
 		if not dirty:
 			note = "Back from the Signal Gallery."
-		_offer_brake_reward()
+		_offer_ironhold_rewards()
 	elif drill:
 		at_forge = true
 		note = "Back from the drill."

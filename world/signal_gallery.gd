@@ -9,10 +9,11 @@ const MAP := [
 	"#....#......##.....#",
 	"#.........###...L..#",
 	"#..######...D......#",
-	"#.P.E.......#......#",
+	"#.P.E.......#..F...#",
 	"####################",
 ]
 const ENTRY := Vector2(80,272)
+const BELL_DOOR := Vector2(496,272)
 const LANDING_DOOR := Vector2(496,80)
 const HATCH := Vector2(144,272)
 const WARDEN := Vector2(464,112)
@@ -22,6 +23,7 @@ const WATCH_HP := 48
 
 var rail_lit := false
 var landing_requested := false
+var bell_requested := false
 
 func _init() -> void:
 	player = ENTRY
@@ -80,6 +82,8 @@ func restore_signal() -> void:
 	status = "The signal is burning. The lower shutter stays open."
 
 func hint() -> String:
+	if rail_lit and player.distance_to(BELL_DOOR) < 33:
+		return "E / B: Enter the Bellfoundry"
 	if fighter.hp <= 0:
 		return "Q / START: Return to Ironhold"
 	if player.distance_to(LATCH) < 34.0:
@@ -91,6 +95,9 @@ func hint() -> String:
 	return ""
 
 func interact() -> void:
+	if fighter.hp > 0 and not returned and rail_lit and player.distance_to(BELL_DOOR) < 33:
+		bell_requested = true
+		return
 	if fighter.hp <= 0 or returned:
 		return
 	if player.distance_to(LATCH) < 34.0:

@@ -2,7 +2,7 @@ extends RefCounted
 ## One-time earned experience derives from persistent expedition facts.
 const CAP := 50
 const XP := {
-	"sentinel":30,"cache":35,"returned":35,"signal":30,"shift_log":20,"gatekeeper":90,
+	"bell_clapper":55,"sentinel":30,"cache":35,"returned":35,"signal":30,"shift_log":20,"gatekeeper":90,
 	"pump_bled":25,"crew_rescued":50,"canal_bridge":20,"freehaul_loot":10,"devourer":100,
 	"blackstone_record":30,"granary_marks":15,"hollow_knight":110,"evacuation_register":20,
 	"refuge_names":25,"drowned_king":120,"tempered_blank":35,"iron_colossus":135,

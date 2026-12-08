@@ -44,6 +44,9 @@ func run() -> void:
 		old.version = 31
 		old.erase("brake_record")
 		old.erase("brake_mantle")
+		old.erase("bell_clapper")
+		old.erase("bell_restored")
+		old.erase("bell_dressing_used")
 		check(Ledger.normalize(old) == data,"valid v31 migration: "+hero)
 		var broken := old.duplicate()
 		broken.forged = true

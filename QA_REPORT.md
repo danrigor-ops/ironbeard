@@ -182,3 +182,7 @@ All 39 Godot 4.7.2 suites passed with 1,031 assertions. Both additional assisted
 ## Optional Brakehouse detour
 
 37 focused assertions cover v32 migration, the shift-log gate, a live walk from Ironhold through the Gallery and Landing to the Brakehouse, the warning/pulse with timed roll and safe crossing, the reachable interlock, separate saved order and reward, failed-write rollback, cold redemption, and the resulting heavy/roll stamina costs. All 41 standard suites passed with 1,106 assertions; 578 additional class route checks passed without needing the detour. Native 640×360 fixture frames were reviewed for warning and isolation. No first-time playtime or updated web build was measured.
+
+## Bellfoundry contract
+
+30 focused checks cover v33 migration, relay gating, live traversal, unguarded first pull and perfect guard on the answer, a no-damage encounter with Thrain's stock maul, separate clapper and restoration facts, contract XP, the one-time treatment and controller-button mapping, write rollback and cold state. The 42 Godot suites passed with 1,136 assertions; 578 alternate class-route assertions passed without this optional annex. Reviewed native 640×360 first/second stroke and forge frames. No human playtime or refreshed web build was validated.
