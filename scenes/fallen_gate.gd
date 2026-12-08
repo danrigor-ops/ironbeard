@@ -446,6 +446,8 @@ func _draw() -> void:
 			draw_den_warning(den)
 	elif canal != null:
 		draw_signal_latch(Canal.RETURN_CRANK,canal.shortcut_open)
+		if canal.preserved_hauler:
+			draw_ratchet(Canal.WEST_WINCH,1 if canal.shortcut_open else 0,canal.shortcut_open)
 		draw_texture(GRATE,Canal.SOUNDING-Vector2(16,15),Color("#a9957e"))
 		draw_line(Canal.SOUNDING+Vector2(-8,3),Canal.SOUNDING+Vector2(8,-12),Color("#ac826c"),3,false)
 		draw_ferry(canal)
@@ -454,6 +456,8 @@ func _draw() -> void:
 			draw_texture(Pack.ARMOUR,Canal.LOCKER-Vector2(10,20),Color("#a5c5bc"))
 	elif cable != null:
 		draw_signal_latch(Cable.ISOLATOR,cable.isolated)
+		if cable.surveyed_service:
+			draw_signal_latch(Cable.SERVICE_RELEASE,cable.isolated)
 		var shelter := Cable.CREW - Vector2(16,19)
 		draw_texture(OPEN_COFFER if cable.claimed else COFFER,shelter,Color("#97a99a"))
 		if not cable.claimed:

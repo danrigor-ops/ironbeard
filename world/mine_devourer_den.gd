@@ -24,6 +24,7 @@ enum Threat { BURST, SLAM }
 var threat := Threat.BURST
 var target := LAIR
 var clue := false
+var reinforced_bait := false
 var bait_ready := false
 var bait_used := false
 var baited_strike := false
@@ -84,9 +85,9 @@ func sentry_step() -> void:
 				result = fighter.take_damage(32 if threat == Threat.BURST else 40,target-player)
 			awaiting_slam = threat == Threat.BURST
 			foe_state = Sentry.STAGGER if baited_strike or result == "perfect" else Sentry.RECOVER
-			foe_ticks = 92 if baited_strike else (52 if threat == Threat.BURST else 45)
+			foe_ticks = (122 if reinforced_bait else 92) if baited_strike else (52 if threat == Threat.BURST else 45)
 			if baited_strike:
-				status = "The rail trapped its jaw. A long opening, not a free kill."
+				status = "The salvaged chain holds. Make the extra opening count." if reinforced_bait else "The rail trapped its jaw. A long opening, not a free kill."
 			else:
 				status = "Its jaw is exposed. Strike now." if result in ["miss","evaded","perfect"] else "The impact landed. Wait for a clean opening."
 		Sentry.RECOVER, Sentry.STAGGER:
@@ -119,7 +120,7 @@ func hint() -> String:
 	if player.distance_to(BAIT) < 31.0 and foe_hp > 0:
 		if bait_ready or bait_used:
 			return "Sounding plate: %s" % ("armed" if bait_ready else "spent")
-		return "E / B: Ring the sounding plate" if clue else "A plate worn by feeding"
+		return ("E / B: Rig the chain bait" if reinforced_bait else "E / B: Ring the sounding plate") if clue else "A plate worn by feeding"
 	if player.distance_to(OUTLET) < 37.0:
 		return "E / B: Take the Blackstone road" if shortcut_open else "The beast blocks the east road"
 	return ""

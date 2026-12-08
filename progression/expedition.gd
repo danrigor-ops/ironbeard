@@ -370,6 +370,7 @@ func _enter_cable(mine: Mine) -> void:
 	mine_return = mine
 	var cable := Cable.new()
 	cable.fighter = mine.fighter
+	cable.surveyed_service = ledger.data.survey_mode != Survey.NONE
 	if ledger.data.crew_rescued:
 		cable.restore_crew(ledger.data.crew_isolated)
 	route = cable
@@ -411,6 +412,7 @@ func _enter_den(canal: Canal) -> void:
 	canal_return = canal
 	var den := Den.new()
 	den.clue = canal.seen_sounding
+	den.reinforced_bait = canal.seen_sounding and not canal.preserved_hauler
 	den.fighter = canal.fighter
 	if ledger.data.devourer:
 		den.restore_victory()
@@ -1144,7 +1146,7 @@ func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 				elif ledger.data.blackstone_record:
 					note = "The smith: All that bread. So the Crown left people hungry to feed the forge."
 				elif ledger.data.crew_rescued:
-					note = "The smith: Mara came back with my punch. She says the machine can be saved, too." if ledger.data.crew_isolated else "The smith: The crew made it. Mara can help rig the lower lift."
+					note = "The smith: Mara can use the saved hauler to lower the west bridge." if ledger.data.crew_isolated else "The smith: Mara salvaged a chain. Ask at the canal sounding rail."
 				elif ledger.data.blacksteel:
 					note = "The smith: Blacksteel. I can fit it for guard work or give your roll more room." if ledger.blacksteel_stock() == 1 else "The smith can refit your blacksteel without spending more."
 				elif ledger.data.shift_log:

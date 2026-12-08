@@ -62,6 +62,11 @@ static func entry(id: String, data: Dictionary) -> Dictionary:
 			return card("The brake crew's order","OPEN","Take the south-east door on Lift Landing.","Time the kick or use the sheltered interlock. Recover the order.")
 	for step: Array in STEP:
 		if not data.get(step[0],false):
+			if step[0] == "crew_rescued" and data.get("survey_mode","none") != "none":
+				return card(step[1],"STORY",step[2],"The survey revealed a disconnect just inside Cable Gallery.")
+			if step[0] == "devourer":
+				var advice := "The saved hauler can lower the bridge from the west." if data.get("crew_isolated",false) else "Read the east sounding rail for Mara's salvaged chain."
+				return card(step[1],"STORY","Cross the Lower Canal and enter the Devourer den.",advice)
 			return card(step[1],"STORY",step[2],step[3])
 	return card("Ironhold endures","DONE","The expedition is complete.","Revisit the courtyard from the forge with H / View.")
 

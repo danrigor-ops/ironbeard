@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Made the Cable Gallery rescue change the Lower Canal and Devourer fight: the intact hauler lowers the bridge from the west, while salvaged chain reinforces the optional boss bait. The survey reveals a nearer disconnect.
+
 - Added Counterload Junction in the Hollow Mines. Ground the rails or open the powered shortcut to face the hauler, then recover a survey plate that opens a one-way Ironhold lift to Pumpworks.
 
 - Added the Ironhold notice board and Field Pack journal, with the next story step and live Bellfoundry/Brakehouse contract states.

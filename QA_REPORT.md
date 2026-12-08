@@ -194,3 +194,7 @@ All 39 Godot 4.7.2 suites passed with 1,031 assertions. Both additional assisted
 ## Counterload Junction and Ironhold relief lift
 
 60 focused checks cover v34 migration, relief-valve gating, both approaches and actual gate collision, different charge damage, two legal stock-axe runs against the hauler, journal state, persisted chosen approach and separate forge commission, save retry, and the real T shortcut preserving valid court and gallery returns. All 44 standard suites passed (1,237 assertions), plus another 578 route assertions; the main route requires neither the survey nor the lift. Three native 640×360 warning and layout fixtures were visually reviewed. No human balance or browser refresh was validated.
+
+## Lower mine rescue outcomes
+
+31 focused assertions cover the surveyed disconnect gate, actual rescue and west bridge deployment, the preserved-hauler route across the span, the spare-winch ride for the combat route, the clue and one-use enhanced opening, and the journal callback. All 45 standard Godot suites passed (1,268 assertions) plus 578 additional route assertions. Three native software-GL fixtures show the disconnect, west-bank bridge and reinforced bait prompt. No human balance time or new browser release was validated.

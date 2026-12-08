@@ -96,7 +96,7 @@ func _initialize() -> void:
 	alt.reset_or_drill()
 	alt.route.player = Gallery.HATCH
 	alt.field_tick(Vector2.ZERO,"interact",false)
-	check(alt.at_forge and alt.note.contains("machine can be saved"),"smith recognizes nonviolent route on return")
+	check(alt.at_forge and alt.note.contains("saved hauler"),"smith recognizes nonviolent route on return")
 	var cold := Expedition.new(root_path+"quiet")
 	bypass = visit(cold)
 	check(bypass.claimed and bypass.isolated and bypass.foe_state == Route.Sentry.DEAD and bypass.walkable(Cable.HATCH),"cold re-entry preserves rescue, choice and hatch")

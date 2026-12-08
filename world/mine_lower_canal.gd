@@ -12,6 +12,7 @@ const MAP := [
 	"#.E....~~~~~.......#",
 	"####################",
 ]
+const WEST_WINCH := Vector2(144,272)
 const DEN_DOOR := Vector2(592,80)
 const ENTRY := Vector2(80,272)
 const WEST := Vector2(208,144)
@@ -83,6 +84,8 @@ func hint() -> String:
 		return "Crossing the canal"
 	if player.distance_to(ENTRY) < 34.0:
 		return "E / B: Back to Cable Gallery"
+	if preserved_hauler and player.distance_to(WEST_WINCH) < 30.0:
+		return "Bridge: latched" if shortcut_open else "E / B: Let the hauler lower the bridge"
 	if player.distance_to(RETURN_CRANK) < 34.0:
 		return "Bridge: latched" if shortcut_open else "E / B: Lower the return bridge"
 	if player.distance_to(DEN_DOOR) < 28.0:
@@ -103,6 +106,10 @@ func interact() -> void:
 		return
 	if player.distance_to(ENTRY) < 34.0:
 		returned = true
+	elif preserved_hauler and player.distance_to(WEST_WINCH) < 30.0:
+		if not shortcut_open:
+			restore_canal()
+			status = "The preserved hauler lowered the bridge from the west bank."
 	elif player.distance_to(RETURN_CRANK) < 34.0:
 		if not shortcut_open:
 			restore_canal()
@@ -111,7 +118,7 @@ func interact() -> void:
 		den_requested = true
 	elif player.distance_to(SOUNDING) < 36.0:
 		seen_sounding = true
-		status = "Fresh scrape marks. The feeding plate echoes the sounding rail."
+		status = "Fresh scrape marks. The feeding plate echoes the sounding rail." if preserved_hauler else "Mara: Use the salvaged chain on the sounding plate. It will hold the jaw longer."
 	elif player.distance_to(LOCKER) < 33.0 and not locker_empty:
 		if shortcut_open:
 			locker_requested = true
