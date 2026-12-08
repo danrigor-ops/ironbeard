@@ -65,7 +65,7 @@ func hint() -> String:
 	if selected != "":
 		return "E / B: Remove the temper" if selected == Temper.NONE else "E / B: Fit "+Temper.label(selected)
 	if player.distance_to(MARK) < 23.0: return "Face right. K / Y: Test the heavy swing"
-	if player.distance_to(OUTLET) < 35.0: return "E / B: Enter the casting chamber"
+	if player.distance_to(OUTLET) < 35.0: return "E / B: Take the east works door"
 	return ""
 
 func interact() -> void:

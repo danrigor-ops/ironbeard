@@ -64,6 +64,8 @@ func check_signatures() -> void:
 		check(not Ledger.valid(copy),"checkpoint rejects missing class prerequisite: "+hero)
 		var v50 := l.snapshot()
 		v50.version = 50
+		for v in range(51,Ledger.VERSION+1):
+			for key in Ledger.ADDITIONS[v]: v50.erase(key)
 		check(Ledger.normalize(v50).is_empty(),"v50 cannot claim a v51 technique: "+hero)
 		v50.discipline_mask = Discipline.prerequisite(hero)
 		var migrated := Ledger.normalize(v50)
@@ -156,6 +158,8 @@ func run() -> void:
 	var v51_path := path+"-signature"
 	var v50 := ledger.snapshot()
 	v50.version = 50
+	for v in range(51,Ledger.VERSION+1):
+		for key in Ledger.ADDITIONS[v]: v50.erase(key)
 	v50.discipline_mask = Discipline.BRACE
 	var seed := FileAccess.open(v51_path,FileAccess.WRITE)
 	seed.store_string(JSON.stringify(v50))

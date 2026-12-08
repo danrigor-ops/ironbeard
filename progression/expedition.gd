@@ -15,6 +15,7 @@ const Triage = preload("res://world/citadel_triage_post.gd")
 const Wings = preload("res://world/citadel_salvage_wings.gd")
 const Terrace = preload("res://world/citadel_ash_terrace.gd")
 const Slag = preload("res://world/emberforge_slag_watch.gd")
+const Pouring = preload("res://world/emberforge_pouring.gd")
 const Casting = preload("res://world/emberforge_casting.gd")
 const Quench = preload("res://world/emberforge_quench.gd")
 const Patterns = preload("res://world/emberforge_patternworks.gd")
@@ -72,6 +73,7 @@ var spillway_return: Boulevard
 var boulevard_return: Boulevard
 var memorial_return: Memorial
 var furnace_return: Furnace
+var pouring_return: Patterns
 var patterns_return: Patterns
 var quench_return: Patterns
 var casting_return: Casting
@@ -125,6 +127,7 @@ func _enter_barracks(practice: bool) -> void:
 	boulevard_return = null
 	memorial_return = null
 	furnace_return = null
+	pouring_return = null
 	patterns_return = null
 	quench_return = null
 	casting_return = null
@@ -176,6 +179,7 @@ func enter_gallery() -> bool:
 	boulevard_return = null
 	memorial_return = null
 	furnace_return = null
+	pouring_return = null
 	patterns_return = null
 	quench_return = null
 	casting_return = null
@@ -803,6 +807,23 @@ func _leave_quench() -> void:
 	(route as Patterns).close_unlocked = ledger.data.quench_pattern
 	route.status = "Close Quench is ready at the west bench." if ledger.data.quench_pattern else "The annex is optional. The casting chamber is to the east."
 
+func _enter_pouring(patterns: Patterns) -> void:
+	patterns.casting_requested = false
+	pouring_return = patterns
+	var pouring := Pouring.new()
+	pouring.fighter = patterns.fighter
+	route = pouring
+
+func _leave_pouring(retry := false) -> void:
+	var pouring := route as Pouring
+	route = pouring_return
+	pouring_return = null
+	route.player = Patterns.OUTLET
+	if retry and pouring.fighter.hp <= 0:
+		var ready := _make_fighter()
+		for room: Route in [route,furnace_return,memorial_return,boulevard_return,sluice_return,hall_return,granary_return,bastion_return,den_return,canal_return,cable_return,mine_return,court_return,landing_return,gallery_return]:
+			room.fighter = ready
+
 func _enter_casting(patterns: Patterns) -> void:
 	patterns.casting_requested = false
 	patterns_return = patterns
@@ -1140,7 +1161,7 @@ func journey_segment() -> int:
 	if route is Vault or route is Throne: return 7
 	if route is Works or route is Workshop or route is NamesArchive or route is Warden: return 6
 	if route is Terrace or route is Wings or route is Triage or route is Command: return 5
-	if route is Furnace or route is Patterns or route is Quench or route is Slag or route is Casting: return 4
+	if route is Furnace or route is Patterns or route is Quench or route is Slag or route is Casting or route is Pouring: return 4
 	if route is Sluice or route is Boulevard or route is Spillway or route is Memorial: return 3
 	if route is Bastion or route is Cistern or route is Granary or route is Hall or route is Loft or route is Quarry: return 2
 	if route is Mine or route is Survey or route is Cable or route is Canal or route is Den: return 1
@@ -1338,6 +1359,19 @@ func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 		if route.returned:
 			_leave_quench()
 		return
+	if route is Pouring:
+		var pouring := route as Pouring
+		if pouring.brake_set and ledger.capture_pouring_brake():
+			dirty = true
+			save_pending()
+		if pouring.casting_requested and ledger.data.pouring_brake:
+			var from := pouring_return
+			pouring_return = null
+			_enter_casting(from)
+			return
+		if route.returned:
+			_leave_pouring()
+		return
 	if route is Patterns:
 		var patterns := route as Patterns
 		if patterns.annex_requested:
@@ -1348,7 +1382,10 @@ func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 			patterns.pending_temper = ""
 			_try_temper(patterns,id)
 		if patterns.casting_requested and ledger.data.tempered_blank:
-			_enter_casting(patterns)
+			if ledger.data.pouring_brake or ledger.data.iron_colossus:
+				_enter_casting(patterns)
+			else:
+				_enter_pouring(patterns)
 			return
 		if route.returned:
 			_leave_patterns()
@@ -1685,6 +1722,9 @@ func reset_or_drill() -> void:
 	elif route is Quench:
 		save_pending()
 		_leave_quench()
+	elif route is Pouring:
+		save_pending()
+		_leave_pouring(true)
 	elif route is Patterns:
 		save_pending()
 		_leave_patterns()

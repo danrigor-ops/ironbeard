@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Added the Pouring Walk between Patternworks and Casting. Time the moving shuttle or skirt it on a lower walk, then pin the brake to open the return shortcut.
 - Added a trained signature for each dwarf: Borin’s parry-to-heavy counter, Durgan’s full-Fury stamina refund, and Thrain’s stronger weapon ward.
 - Furnace pressure wakes a ram on the upper runner. Guard or step off the piston line and counter to vent the runner, or use the lower bridge.
 - Below half health, the Drowned King follows his tide with a separately warned backwash and leaves a longer opening after both waves.

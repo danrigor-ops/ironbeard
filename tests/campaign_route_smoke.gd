@@ -16,6 +16,7 @@ const Hall = preload("res://world/blackstone_oath_hall.gd")
 const Sluice = preload("res://world/sunken_sluice.gd")
 const Boulevard = preload("res://world/sunken_boulevard.gd")
 const Memorial = preload("res://world/sunken_memorial.gd")
+const Pouring = preload("res://world/emberforge_pouring.gd")
 const Furnace = preload("res://world/emberforge_furnace.gd")
 const Patterns = preload("res://world/emberforge_patternworks.gd")
 const Casting = preload("res://world/emberforge_casting.gd")
@@ -304,9 +305,12 @@ func emberforge() -> bool:
 	if not (use(Furnace.OUTLET) and require(expedition.route is Patterns, "stabilize heat to press a blank and enter Patternworks")):
 		return false
 	mark("Emberforge Furnace")
-	if not (use(Patterns.OUTLET) and require(expedition.route is Casting, "enter casting without fitting either temper") ):
+	if not (use(Patterns.OUTLET) and require(expedition.route is Pouring, "enter the first Pouring Walk without fitting either temper")):
 		return false
 	mark("Patternworks")
+	if not (go(Vector2(336,240)) and use(Pouring.BRAKE) and use(Pouring.OUTLET) and require(expedition.route is Casting and expedition.ledger.data.pouring_brake, "pin the far brake via the lower walk and enter the Casting Chamber")):
+		return false
+	mark("Pouring Walk")
 	if not go(Vector2(335,176)):
 		return false
 	var r := expedition.route as Casting

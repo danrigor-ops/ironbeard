@@ -1,5 +1,6 @@
 extends "res://tests/emberforge_patternworks_smoke.gd"
 const Terrace = preload("res://world/citadel_ash_terrace.gd")
+const Pouring = preload("res://world/emberforge_pouring.gd")
 const Casting = preload("res://world/emberforge_casting.gd")
 
 func enter_casting(ex: Expedition) -> Casting:
@@ -7,6 +8,12 @@ func enter_casting(ex: Expedition) -> Casting:
 	if patterns == null: return null
 	patterns.player = Patterns.OUTLET
 	ex.field_tick(Vector2.ZERO,"interact",false)
+	if ex.route is Pouring:
+		var walk := ex.route as Pouring
+		if not walk_to(walk,Vector2(336,240)) or not walk_to(walk,Pouring.BRAKE): return null
+		ex.field_tick(Vector2.ZERO,"interact",false)
+		if not walk_to(walk,Pouring.OUTLET): return null
+		ex.field_tick(Vector2.ZERO,"interact",false)
 	return ex.route as Casting
 
 func set_attack(r: Casting, power: int, offset: Vector2) -> void:

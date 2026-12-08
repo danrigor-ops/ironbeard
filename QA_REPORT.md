@@ -302,3 +302,7 @@ Nine focused assertions cover the dormant state, pressure wake, actual strike li
 ## Private phone preview v8
 
 Exported `287f5a7` with the same mobile controls, URL and checkpoint name. Verified the versioned pack, compressed browser engine, and all 15 simulated touch mappings. 286 assertions passed across the Boulevard, Memorial, Furnace, Training and clean campaign route on the export source. An isolated v50 save retained prior trials and times, its Blackstone branch and an existing training point purchase. It then learned Furnace Blood and restored it after a cold reload without losing Trip Log data. Fixture times are synthetic. Owner-only access was verified after deployment; no physical iPhone result or public release.
+
+## Emberforge Pouring Walk
+
+17 focused checks cover v51 migration, the first required transition, actual gate collision, moving versus stationary contact, reverse travel, one hit per pass, a safe recess, both stock routes, shared-fighter retry, one-time experience, enter Casting, cold shortcut and invalid out-of-order saves. The route fixtures now follow the new first crossing. Updated two older v50 training fixtures to remove newly added fields before migration. All 61 suites passed (1,841 assertions), plus 594 alternate-route assertions. Three native renders reviewed. No phone deployment or measured human duration.
