@@ -298,3 +298,7 @@ Nine focused assertions cover the dormant state, pressure wake, actual strike li
 ## Class signature training
 
 33 added checks cover per-hero requirements and point spending, no duplicate learning, mask validation, v50 migration, a cold reload after a real forge purchase, the locked menu row and actual fighter effects. Reprisal expires and affects only one heavy contact, Furnace Blood gives one refund even across multiple targets, and Deep Inscription still ignores environmental damage and is consumed by one weapon hit. Three native interface captures show locked, available and learned states. All 60 suites (1,820 assertions) and 578 alternate-route checks passed. No hardware or human-duration claim.
+
+## Private phone preview v8
+
+Exported `287f5a7` with the same mobile controls, URL and checkpoint name. Verified the versioned pack, compressed browser engine, and all 15 simulated touch mappings. 286 assertions passed across the Boulevard, Memorial, Furnace, Training and clean campaign route on the export source. An isolated v50 save retained prior trials and times, its Blackstone branch and an existing training point purchase. It then learned Furnace Blood and restored it after a cold reload without losing Trip Log data. Fixture times are synthetic. Owner-only access was verified after deployment; no physical iPhone result or public release.

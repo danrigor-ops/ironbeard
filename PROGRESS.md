@@ -1,6 +1,6 @@
 # Development tracker
 
-**Phase:** Eight-chapter internal route, now with a saved choice of three dwarves. The owner-only web preview includes all three dwarves, both Ironhold trials, the Blackstone branch and the Trip Log. No public playable release or measured human playtime.
+**Phase:** Eight-chapter internal route, now with a saved choice of three dwarves. The owner-only web preview includes all three dwarves, both Ironhold trials, the Blackstone branch, the Trip Log and class signature training. No public playable release or measured human playtime.
 
 - **Designed:** 8-chapter campaign spine, Ironhold progression, three different dwarven combat roles, distinct 16-bit silhouette rules and pixel dimensions. Scope targets are not implemented content.
 - **Implemented:** Godot 4 project at 640×360 using nearest filtering and integer scaling. Internal lab with checked keyboard/controller bindings, three authored attack profiles, deterministic weight/stamina windows, frontal guard, perfect block, dodge windows and once-per-swing blocking of duplicate hits.
@@ -207,3 +207,7 @@
 - **Class signatures (v51):** Each dwarf can now learn one class-specific technique at the forge after a foundational technique. Borin's Iron Reprisal adds 8 damage to the next heavy contact within one second of a perfect guard. Durgan's Furnace Blood refunds 12 stamina after landing a full-Fury heavy. Thrain's Deep Inscription absorbs 14 weapon damage instead of 8 when his ward is active. The Field Pack shows the requirement and the HUD shows the relevant ready state.
 - **Tested:** 60 Godot suites passed (1,820 assertions; 53 focused training checks), plus 578 alternate-route checks. Three 640×360 training frames reviewed. Existing v50 checkpoints retain training with no signature granted; cold Continue preserves a new purchase.
 - **Next:** Refresh the private phone preview with the Sunken Halls updates, the Emberforge ram and class training. This is still four techniques per dwarf, not the planned full skill trees.
+
+- **Private phone preview v8:** The same owner-only link now serves gameplay checkpoint `287f5a7`: Sunken Halls drain jets, the Drowned King's backwash, the Emberforge draft ram and the dwarf-specific Training row. The checkpoint filename and audience are unchanged.
+- **Tested:** 286 focused/clean-route assertions on the exact export source, cache-versioned pack, streamed WASM and all 15 simulated touch inputs. An isolated v50 save kept its dwarf, gear, trial records, Trip Log and Blackstone branch, then acquired and cold-reloaded its class signature. Physical Safari persistence and first-time human playtime remain unverified.
+- **Next:** Expand the main route beyond the forge, preserve both approaches through the Furnace, and continue building out class choices without requiring grind.
