@@ -7,7 +7,7 @@ const MAP := [
 	"#....G...#.........#",
 	"#..G.....#...P....D#",
 	"#.......##.........#",
-	"#...............G..#",
+	"#...............GT.#",
 	"#...##.............#",
 	"#.E.R......####....#",
 	"####################",
@@ -17,6 +17,7 @@ const CRANK := Vector2(144,272)
 const DISPATCH := Vector2(496,48)
 const BREAD_HATCH := Vector2(176,48)
 const RATION_BOOK := Vector2(144,48)
+const WATCH_LOFT := Vector2(560,208)
 const OUTLET := Vector2(592,144)
 const CRATE_START := Vector2i(10,6)
 const WEIGH_CELL := Vector2i(13,4)
@@ -32,6 +33,7 @@ var ration_book := false
 func bread_hatch_open() -> bool:
 	return cistern_tally and inspected
 var hall_requested := false
+var loft_requested := false
 
 func _init() -> void:
 	player = ENTRY
@@ -100,6 +102,8 @@ func hint() -> String:
 		return "E / B: Read the dispatch marks"
 	if player.distance_to(cell_center(crate)) < 36.0 and not shortcut_open:
 		return "E / B: Push the marked crate"
+	if player.distance_to(WATCH_LOFT) < 27.0:
+		return "E / B: East watch loft" if shortcut_open else "Watch loft: balance the scale"
 	if player.distance_to(OUTLET) < 37.0:
 		return "E / B: Enter the oath hall" if shortcut_open else "Inner passage: scale is empty"
 	return ""
@@ -123,5 +127,7 @@ func interact() -> void:
 		status = "The marks match the cistern tally. The north-west bread hatch is open." if cistern_tally else RECEIPT
 	elif player.distance_to(cell_center(crate)) < 36.0 and not shortcut_open:
 		_push()
+	elif shortcut_open and player.distance_to(WATCH_LOFT) < 27.0:
+		loft_requested = true
 	elif player.distance_to(OUTLET) < 37.0 and shortcut_open:
 		hall_requested = true

@@ -24,6 +24,7 @@ const Spillway = preload("res://world/sunken_spillway.gd")
 const Boulevard = preload("res://world/sunken_boulevard.gd")
 const Sluice = preload("res://world/sunken_sluice.gd")
 const Hall = preload("res://world/blackstone_oath_hall.gd")
+const Loft = preload("res://world/blackstone_watch_loft.gd")
 const Granary = preload("res://world/blackstone_granary.gd")
 const Cistern = preload("res://world/blackstone_cistern.gd")
 const Bastion = preload("res://world/blackstone_bastion.gd")
@@ -62,6 +63,7 @@ var den_return: Den
 var cistern_return: Bastion
 var bastion_return: Bastion
 var granary_return: Granary
+var loft_return: Granary
 var hall_return: Hall
 var sluice_return: Sluice
 var spillway_return: Boulevard
@@ -113,6 +115,7 @@ func _enter_barracks(practice: bool) -> void:
 	cistern_return = null
 	bastion_return = null
 	granary_return = null
+	loft_return = null
 	hall_return = null
 	sluice_return = null
 	spillway_return = null
@@ -163,6 +166,7 @@ func enter_gallery() -> bool:
 	cistern_return = null
 	bastion_return = null
 	granary_return = null
+	loft_return = null
 	hall_return = null
 	sluice_return = null
 	spillway_return = null
@@ -590,6 +594,26 @@ func _leave_granary() -> void:
 	route.player = Bastion.EAST_GATE
 	if ledger.data.granary_marks:
 		route.status = "The levy ledger and the crates disagree. Keep the dispatch marks."
+
+func _enter_watch_loft(granary: Granary) -> void:
+	granary.loft_requested = false
+	loft_return = granary
+	var room := Loft.new()
+	room.fighter = granary.fighter
+	if ledger.data.blackstone_exit_order:
+		room.restore_register()
+	route = room
+
+func _leave_watch_loft() -> void:
+	var room := route as Loft
+	route = loft_return
+	loft_return = null
+	route.player = Granary.WATCH_LOFT
+	if room.fighter.hp <= 0:
+		var ready := _make_fighter()
+		for previous: Route in [route,bastion_return,den_return,canal_return,cable_return,mine_return,court_return,landing_return,gallery_return]:
+			previous.fighter = ready
+	route.status = "The order is safe. One sentry tried to get them out." if ledger.data.blackstone_exit_order else "The east watch loft can be tried again."
 
 func _enter_hall(granary: Granary) -> void:
 	granary.hall_requested = false
@@ -1091,7 +1115,7 @@ func journey_segment() -> int:
 	if route is Terrace or route is Wings or route is Triage or route is Command: return 5
 	if route is Furnace or route is Patterns or route is Quench or route is Slag or route is Casting: return 4
 	if route is Sluice or route is Boulevard or route is Spillway or route is Memorial: return 3
-	if route is Bastion or route is Cistern or route is Granary or route is Hall: return 2
+	if route is Bastion or route is Cistern or route is Granary or route is Hall or route is Loft: return 2
 	if route is Mine or route is Survey or route is Cable or route is Canal or route is Den: return 1
 	return 0
 
@@ -1364,6 +1388,14 @@ func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 		if route.returned:
 			_leave_hall()
 		return
+	if route is Loft:
+		if route.claimed and ledger.recover_exit_order():
+			dirty = true
+		if dirty:
+			save_pending()
+		if route.returned:
+			_leave_watch_loft()
+		return
 	if route is Granary:
 		var granary := route as Granary
 		if ledger.capture_granary(route.shortcut_open,granary.inspected):
@@ -1372,6 +1404,9 @@ func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 			dirty = true
 		if dirty:
 			save_pending()
+		if granary.loft_requested and ledger.data.granary_scale:
+			_enter_watch_loft(granary)
+			return
 		if granary.hall_requested and ledger.data.granary_scale:
 			_enter_hall(granary)
 			return
@@ -1629,6 +1664,9 @@ func reset_or_drill() -> void:
 	elif route is Hall:
 		save_pending()
 		_leave_hall(true)
+	elif route is Loft:
+		save_pending()
+		_leave_watch_loft()
 	elif route is Granary:
 		save_pending()
 		_leave_granary()

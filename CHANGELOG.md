@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Added the Blackstone Watch Loft: lure real crossbow bolts into the ropes holding a signed exit order.
 - Added a local, checkpointed Trip Log for first-time campaign timing. Old saves show a partial log; nothing is sent.
 - Added Counterweight, a second post-credits trial. Bait the tram into armed weights and cut both brakes to face the core.
 - The Second Shift board compares local fastest and no-hit clears by weapon and temper.

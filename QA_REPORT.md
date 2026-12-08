@@ -270,3 +270,7 @@ Exported `ddd03f1` with the same mobile controls and save filename. Verified com
 ## Local campaign Trip Log
 
 21 focused assertions passed: timed foreground splits, idle cap, practice exclusion, focus and suspension gaps, locale-independent formatting, explicit partial status, checkpoint persistence, fresh-run isolation and Field Pack controls. All 58 suites passed (1,721 assertions), plus 578 alternate-route assertions. Four native fixture frames checked (displayed sample times are synthetic). This makes first-time measurements easier but is not itself a measured playthrough.
+
+## Blackstone Watch Loft
+
+21 focused assertions cover collision, genuine projectile travel and crossings, clear order of events, taking the first rope from either side, a real damage hit, zero-damage escape, one-time XP, branch return and cold restoration. All 59 Godot suites passed (1,742 assertions), plus 578 alternate-route assertions. Four native fixture frames were reviewed; no human duration or device test.
