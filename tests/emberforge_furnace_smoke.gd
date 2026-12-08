@@ -65,6 +65,47 @@ func _initialize() -> void:
 	exposed.player = CATWALK
 	for i in range(70): exposed.step(Vector2.ZERO)
 	check(exposed.fighter.hp == 64,"standing on stone at the same heat causes no damage")
+	var ram := Furnace.new()
+	check(ram.foe_state == Route.Sentry.DEAD and ram.walkable(Furnace.RAM),"depressurized ram sits below the cold runner")
+	ram.fed = true
+	ram.damper = true
+	ram.heat = 63.0
+	ram.player = Furnace.RAM-Vector2(40,0)
+	ram.step(Vector2.ZERO)
+	ram.step(Vector2.ZERO)
+	check(ram.foe_state == Route.Sentry.WINDUP and ram.ram_lane().has_point(ram.player),"working pressure wakes the ram and marks its actual left strike")
+	ram.resolve_hit(80,true)
+	check(ram.foe_hp == Furnace.RAM_HP,"armour holds until the piston is out")
+	for i in range(5): ram.step(Vector2.UP)
+	check(ram.walkable(ram.player) and not ram.ram_lane().has_point(ram.player),"the narrow edge of the runner is physically reachable")
+	ram.foe_ticks = 1
+	ram.step(Vector2.ZERO)
+	check(ram.foe_state == Route.Sentry.RECOVER and ram.fighter.hp == 100,"leaving the stripe avoids the piston before it retracts")
+	ram.player = Furnace.RAM-Vector2(42,0)
+	var got_perfect := false
+	for i in range(460):
+		if ram.ram_disabled or ram.fighter.hp <= 0: break
+		ram.fighter.aim(Vector2.RIGHT)
+		var block := ram.foe_state == Route.Sentry.WINDUP and ram.foe_ticks <= 3
+		var punish := ram.foe_state in [Route.Sentry.STAGGER,Route.Sentry.RECOVER] and ram.foe_ticks > 19
+		ram.step(Vector2.ZERO,"light" if punish and ram.fighter.phase == Route.Fighter.Phase.IDLE else "",block)
+		got_perfect = got_perfect or ram.foe_state == Route.Sentry.STAGGER
+	check(got_perfect and ram.ram_disabled and ram.fighter.hp == 100,"stock weapon clears the ram unhurt through actual perfect blocks and punishes")
+	ram.damper = false
+	ram.heat = 94.0
+	for i in range(60): ram.step(Vector2.ZERO)
+	check(ram.fighter.hp == 100 and ram.foe_state == Route.Sentry.DEAD,"defeated ram vents only the runner and never reactivates")
+	check(not ram.temperable() and ram.target_heat() == 94.0,"runner vent cannot skip the press heat puzzle")
+	var west := Furnace.new()
+	west.heat = 94.0
+	west.fed = true
+	west.player = Furnace.RAM-Vector2(38,0)
+	west.step(Vector2.ZERO)
+	west.step(Vector2.ZERO)
+	west.heat = Furnace.RAM_WAKE-1
+	west.fed = false
+	west.step(Vector2.ZERO)
+	check(west.foe_state == Route.Sentry.DEAD and west.foe_hp == Furnace.RAM_HP,"cutting heat safely retracts the armed ram without awarding a kill")
 	room.fighter.hp = 0
 	cold.reset_or_drill()
 	check(cold.route is Memorial and cold.route.fighter.hp == 100 and cold.boulevard_return.fighter == cold.route.fighter,"retry refreshes the single shared fighter at the previous doorway")

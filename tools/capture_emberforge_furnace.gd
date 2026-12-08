@@ -15,7 +15,7 @@ func capture() -> void:
 	game.expedition.route = room
 	game.route = room
 	var path := OS.get_cmdline_user_args()[0]
-	for i in range(3):
+	for i in range(5):
 		if i == 0:
 			room.player = Vector2(296,144)
 			room.fed = true
@@ -29,6 +29,19 @@ func capture() -> void:
 			room.player = Furnace.PRESS+Vector2(0,19)
 			room.interact()
 			for j in range(16): room.step(Vector2.ZERO)
+		if i == 3:
+			room = Furnace.new()
+			game.expedition.route = room
+			game.route = room
+			room.player = Furnace.RAM-Vector2(58,0)
+			room.fed = true
+			room.damper = true
+			room.heat = 63.0
+			room.step(Vector2.ZERO)
+			room.step(Vector2.ZERO)
+		if i == 4:
+			room.foe_ticks = 1
+			room.step(Vector2.ZERO)
 		game.clock = i*23
 		game.queue_redraw()
 		await process_frame
@@ -38,5 +51,5 @@ func capture() -> void:
 			printerr("FAIL: native furnace frame ",i)
 			quit(1)
 			return
-	print("Emberforge Furnace: captured 3 native gameplay frames (640x360).")
+	print("Emberforge Furnace: captured 5 native gameplay frames (640x360).")
 	quit()

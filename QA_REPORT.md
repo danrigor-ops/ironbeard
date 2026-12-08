@@ -290,3 +290,7 @@ Nine added checks cover a harmless warning, live damage, once-per-burst contact,
 ## Drowned King backwash
 
 Six added focused assertions verify the first crest respects the original lane, the reverse lane stays fixed, the second warning isn't a punish window, a stationary dwarf in danger takes actual return-wave damage, the king's longer recovery, and safe movement across both warnings. The stock-axe assisted win asserts that the backwash occurred. All 60 suites passed (1,778 assertions, 24 Memorial), plus 578 alternate-route assertions. Four 640×360 fixtures captured, with the reverse warning checked visually. No new phone deployment or human playtime result.
+
+## Emberforge draft ram
+
+Nine focused assertions cover the dormant state, pressure wake, actual strike line, invulnerability during windup, physically reachable narrow footing, stock no-damage clear, runner-only cooling, and safe retraction without a false kill. The previous press and lower-catwalk checks still pass. 60 Godot suites passed (1,787 assertions), plus 578 alternate-route assertions. Five native frames captured; no measured human duration or new phone build.

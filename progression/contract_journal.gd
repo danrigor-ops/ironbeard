@@ -18,7 +18,7 @@ const STEP := [
 	["granary_scale","Open the inner passage","Push the loaded crate onto the granary scale.","The entry winch will reset a bad move."],
 	["hollow_knight","The inner watch","Defeat the Hollow Knight in the Oath Hall.","The dispatch marks can break its echo."],
 	["drowned_king","Cross the Sunken Halls","Brace on the upper span or wait out the lower drain jets.","Climb high stone; the wounded king sends a second wave."],
-	["tempered_blank","Work the Emberforge","Balance the furnace feed and draft, then take a tempered blank.","The lower catwalk bypasses the hot runner."],
+	["tempered_blank","Work the Emberforge","Balance the furnace feed and draft, then take a tempered blank.","Cross cold, use the lower catwalk, or disable the ram."],
 	["iron_colossus","Free the casting chamber","Reach the casting floor through Patternworks.","Punish the Colossus between piston strikes and heat purges."],
 	["ash_general","Break the siege","Cross Siege Terrace and choose a salvage wing.","Read the marked row before the General's formation strikes."],
 	["workshop_seal","Open the first works","Align both relays, then record an echo in the workshop.","Use it to hold the west plate while you reach the east."],

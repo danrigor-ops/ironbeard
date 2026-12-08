@@ -538,6 +538,18 @@ func _draw() -> void:
 	elif furnace != null:
 		draw_signal_latch(Furnace.FEED,furnace.fed)
 		draw_signal_latch(Furnace.DAMPER,furnace.damper)
+		if furnace.foe_state == Route.Sentry.DEAD and not furnace.claimed:
+			draw_texture(GRATE,Furnace.RAM-Vector2(16,16),Color("#80928c") if furnace.ram_disabled else Color("#bb9a75"))
+		if furnace.foe_state == Route.Sentry.WINDUP:
+			var lane := furnace.ram_lane()
+			draw_rect(lane,Color(0.93,0.45,0.20,0.28))
+			draw_rect(lane,Color("#e6ac75"),false,1.0)
+		elif furnace.ram_impact > 0:
+			var reach := roundf(Furnace.RAM_REACH*float(furnace.ram_impact)/12.0)
+			var end := furnace.enemy + furnace.foe_direction*reach
+			draw_line(furnace.enemy.round(),end.round(),Color("#745548"),9,false)
+			draw_line(furnace.enemy.round(),end.round(),Color("#d6ac83"),4,false)
+			draw_rect(Rect2(end.round()-Vector2(3,6),Vector2(6,12)),Color("#eab681"))
 		draw_texture(OPEN_COFFER if furnace.claimed else COFFER,Furnace.PRESS-Vector2(16,16),Color("#e0ac7c"))
 		if furnace.sparks > 0:
 			draw_furnace_sparks(furnace)
@@ -1027,11 +1039,11 @@ func draw_furnace_tile(furnace: Furnace, t: String, p: Vector2, x: int, y: int) 
 	draw_texture(FLOOR if (x+y)%3 == 1 else FLOOR_PLAIN,p,Color("#b19075"))
 	match t:
 		"H":
-			var lit := Color("#ec9262") if furnace.heat >= Furnace.RUNNER_HOT else (Color("#c4a05b") if furnace.heat >= Furnace.RUNNER_WARN else Color("#a08067"))
+			var lit := Color("#8ba9a1") if furnace.ram_disabled else (Color("#ec9262") if furnace.heat >= Furnace.RUNNER_HOT else (Color("#c4a05b") if furnace.heat >= Furnace.RUNNER_WARN else Color("#a08067")))
 			draw_texture(GRATE,p,lit)
 			draw_rect(Rect2(p+Vector2(0,1),Vector2(32,2)),lit)
 			draw_rect(Rect2(p+Vector2(0,29),Vector2(32,2)),lit.darkened(0.31))
-			if furnace.heat >= Furnace.RUNNER_WARN:
+			if not furnace.ram_disabled and furnace.heat >= Furnace.RUNNER_WARN:
 				draw_rect(Rect2(p+Vector2(4,6),Vector2(24,20)),Color(0.74,0.30,0.08,0.22))
 				var q := p+Vector2(posmod(int(clock/3)+x*8,27),8+posmod(-int(clock/4)+x*5,13))
 				draw_rect(Rect2(q,Vector2(2,2)),Color("#f4bd80"))
@@ -1481,6 +1493,11 @@ func draw_foe(p: Vector2) -> void:
 		draw_texture_rect(HAULER,Rect2(p-Vector2(39,64),Vector2(78,78)),false,tone)
 		draw_rect(Rect2(p-Vector2(19,63),Vector2(38,3)),Color("#292427"))
 		draw_rect(Rect2(p-Vector2(19,63),Vector2(roundi(38.0*route.foe_hp/Slag.MAX_HP),3)),Color("#cf886e"))
+		return
+	if route is Furnace:
+		draw_texture_rect(HAULER,Rect2(p-Vector2(28,46),Vector2(56,56)),false,Color("#d8a781") if shade == Color.WHITE else shade)
+		if route.foe_state in [Route.Sentry.RECOVER,Route.Sentry.STAGGER]:
+			draw_rect(Rect2(p-Vector2(6,13),Vector2(12,6)),Color("#d6b067"))
 		return
 	if route is Casting:
 		var tone := Color("#cdb097") if shade == Color.WHITE else shade

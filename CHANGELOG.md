@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Furnace pressure wakes a ram on the upper runner. Guard or step off the piston line and counter to vent the runner, or use the lower bridge.
 - Below half health, the Drowned King follows his tide with a separately warned backwash and leaves a longer opening after both waves.
 - The drained Flooded Boulevard now has two alternating jets and a safe foothold; the upper pressure route still rewards bracing.
 - The Blackstone exit order now opens Quarry Refuge, two permanent spans and an alternate path into the Oath Hall.
