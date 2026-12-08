@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added the Ironhold notice board and Field Pack journal, with the next story step and live Bellfoundry/Brakehouse contract states.
+
 - Added the Bellfoundry contract. Recover Ironhold’s evacuation bell clapper from a two-stroke ringer, restore the bell at the Forge, and take one field dressing into the expedition.
 
 - Added the optional Brakehouse beyond the Lift Landing shift log. Time the brake or take a sheltered route to the interlock, recover the crew order, and receive a stamina-tradeoff mantle at Ironhold.

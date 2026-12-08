@@ -1004,6 +1004,7 @@ func draw_forge() -> void:
 	draw_string(font,Vector2(36,41),"IRONHOLD  /  THE FIRST FORGE",HORIZONTAL_ALIGNMENT_LEFT,-1,24,Color("#f4d9a6"))
 	if expedition.ledger.training_points() > 0 and expedition.ledger.data.discipline_mask != Pack.Discipline.ALL:
 		draw_string(font,Vector2(434,40),"TRAINING   I / R3, THEN J / X",HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color("#deb780"))
+	draw_string(font,Vector2(409,83),"NOTICE BOARD  I / R3, THEN K / Y",HORIZONTAL_ALIGNMENT_LEFT,-1,10,Color("#d6b284"))
 	draw_string(font,Vector2(36,66),"The smith: Brace for the blow, or roll clear?" if fitting_tab else ("The smith: Good iron. You want a wider swing, or a quicker axe?" if expedition.ledger.data.hero == Kit.BORIN else "The smith: Tell me how you fight. Then we can talk about the hammer."),HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("#ddbd96"))
 	var hero: String = expedition.ledger.data.hero
 	if fitting_tab:

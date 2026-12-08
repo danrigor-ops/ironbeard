@@ -186,3 +186,7 @@ All 39 Godot 4.7.2 suites passed with 1,031 assertions. Both additional assisted
 ## Bellfoundry contract
 
 30 focused checks cover v33 migration, relay gating, live traversal, unguarded first pull and perfect guard on the answer, a no-damage encounter with Thrain's stock maul, separate clapper and restoration facts, contract XP, the one-time treatment and controller-button mapping, write rollback and cold state. The 42 Godot suites passed with 1,136 assertions; 578 alternate class-route assertions passed without this optional annex. Reviewed native 640×360 first/second stroke and forge frames. No human playtime or refreshed web build was validated.
+
+## Ironhold notice board and expedition journal
+
+41 focused assertions cover real save-field mappings for eighteen story steps, unlocked/locked/open/return/done notices, consumed treatment display, and text fit at the native width. Mapped button/keyboard tests verify tab switching, row wrap, safe closing, no equipment writes, and no movement or heavy attack through the overlay. All 43 standard suites passed (1,177 assertions) plus 578 alternate class-route checks. Reviewed three software-GL frames from the Forge and live journal. No physical controller or human onboarding playtest was recorded.

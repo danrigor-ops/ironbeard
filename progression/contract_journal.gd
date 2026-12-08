@@ -1,0 +1,58 @@
+extends RefCounted
+## Pure read model over the expedition ledger. Opening the journal never changes a save.
+const MAIN := "main"
+const BELL := "bell"
+const BRAKE := "brake"
+const STEP := [
+	["cache","The missing courier","Read the warning before you strike the sentinel.","Find the courier's cache along the barracks' north wall."],
+	["returned","Back to the First Forge","Deliver the cache at the marked southeast exit.","The smith can turn the courier's iron into a class weapon."],
+	["signal","Raise the signal","Leave Ironhold for Signal Gallery with R / RB.","Defeat the shutter guard, then light the relay."],
+	["gatekeeper","Open the mine stair","From Signal Gallery, cross the Lift Landing and enter Gate Court.","Read the floor and defeat the Gatekeeper."],
+	["pump_bled","Release the pressure","At the Pumpworks, find the relief valve on the far side.","The north catwalk avoids the steam."],
+	["crew_rescued","Bring the lift crew home","Find Mara in the Cable Gallery.","Defeat the hauler or reach the service isolator."],
+	["devourer","Beyond the Lower Canal","Ride the ferry east and follow the track to the Devourer.","Move clear of the marked floor before the beast surfaces."],
+	["blackstone_record","Follow the missing rations","Use Blackstone's pillars for cover and recover the levy record.","The record opens the granary."],
+	["granary_scale","Open the inner passage","Push the loaded crate onto the granary scale.","The entry winch will reset a bad move."],
+	["hollow_knight","The inner watch","Defeat the Hollow Knight in the Oath Hall.","The dispatch marks can break its echo."],
+	["drowned_king","Cross the Sunken Halls","Use a sluice route to the boulevard, then the Empty Memorial.","Leave the channels before the king's surge crests."],
+	["tempered_blank","Work the Emberforge","Balance the furnace feed and draft, then take a tempered blank.","The lower catwalk bypasses the hot runner."],
+	["iron_colossus","Free the casting chamber","Reach the casting floor through Patternworks.","Punish the Colossus between piston strikes and heat purges."],
+	["ash_general","Break the siege","Cross Siege Terrace and choose a salvage wing.","Read the marked row before the General's formation strikes."],
+	["workshop_seal","Open the first works","Align both relays, then record an echo in the workshop.","Use it to hold the west plate while you reach the east."],
+	["ancient_warden","Silence the Warden","Reach its sanctum through the Echo Workshop.","Use the opening in the moving wall."],
+	["hollow_king","The throne beneath","Sever both collars in the Binding Vault.","Watch the king's blade, sigil and floor warnings."],
+	["homecoming_seen","The first bell","Return to Ironhold and ring the bell in the courtyard.","The settlement remembers the records and people you saved."],
+]
+
+static func ids(data: Dictionary) -> Array[String]:
+	var result: Array[String] = [MAIN]
+	if data.get("returned",false):
+		result.append_array([BELL,BRAKE])
+	return result
+
+static func entry(id: String, data: Dictionary) -> Dictionary:
+	match id:
+		BELL:
+			if data.get("bell_restored",false):
+				return card("Ironhold's missing bell","DONE","The evacuation bell is back at the forge.",
+					"The infirmary's dressing has been used." if data.get("bell_dressing_used",false) else "One field dressing ready: C / L3 when wounded.")
+			if data.get("bell_clapper",false):
+				return card("Ironhold's missing bell","RETURN","Bring the clapper to the First Forge.","The smith will restore the bell and arrange a field dressing.")
+			if not data.get("signal",false):
+				return card("Ironhold's missing bell","LOCKED","Light the relay in Signal Gallery to open the foundry.","The smith wants the old evacuation clapper back.")
+			return card("Ironhold's missing bell","OPEN","Take the south-east door in Signal Gallery.","The ringer pulls twice. Retrieve the clapper and return to the forge.")
+		BRAKE:
+			if data.get("brake_mantle",false):
+				return card("The brake crew's order","DONE","The smith recognised the crew's mark.","Brakehand Mantle: cheaper heavy swings, costlier rolls.")
+			if data.get("brake_record",false):
+				return card("The brake crew's order","RETURN","Take the recovered crew order to Ironhold.","The smith at the First Forge will read it.")
+			if not data.get("shift_log",false):
+				return card("The brake crew's order","LOCKED","Read the shift log after balancing the Lift Landing.","The entry record marks the crew's brakehouse.")
+			return card("The brake crew's order","OPEN","Take the south-east door on Lift Landing.","Time the kick or use the sheltered interlock. Recover the order.")
+	for step: Array in STEP:
+		if not data.get(step[0],false):
+			return card(step[1],"STORY",step[2],step[3])
+	return card("Ironhold endures","DONE","The expedition is complete.","Revisit the courtyard from the forge with H / View.")
+
+static func card(title: String, state: String, first: String, second: String) -> Dictionary:
+	return {"title":title,"state":state,"first":first,"second":second}

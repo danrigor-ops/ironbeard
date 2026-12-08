@@ -1,5 +1,7 @@
 extends RefCounted
 ## Small pause overlay with one swappable equipment slot and bound progression materials.
+const Journal = preload("res://progression/contract_journal.gd")
+const SCROLL = preload("res://art/vendor/spritecook/scroll.png")
 const Gear = preload("res://progression/field_gear.gd")
 const Discipline = preload("res://progression/discipline.gd")
 const Expedition = preload("res://progression/expedition.gd")
@@ -14,16 +16,31 @@ const MUTED := Color("#c2aba0")
 var open := false
 var selected := 0
 var training_page := false
+var journal_page := false
+var journal_selection := 0
 var training_selection := 0
 
 func start(ex: Expedition) -> void:
 	open = true
 	training_page = false
+	journal_page = false
 	selected = maxi(0,ex.ledger.body_armour_ids().find(ex.ledger.data.body_armour))
 
 func input(ex: Expedition) -> void:
 	if Input.is_action_just_pressed("light"):
 		training_page = not training_page
+		journal_page = false
+		return
+	if Input.is_action_just_pressed("heavy"):
+		journal_page = not journal_page
+		training_page = false
+		return
+	if journal_page:
+		var count := Journal.ids(ex.ledger.data).size()
+		if Input.is_action_just_pressed("move_up"):
+			journal_selection = posmod(journal_selection-1,count)
+		elif Input.is_action_just_pressed("move_down"):
+			journal_selection = (journal_selection+1)%count
 		return
 	if training_page:
 		if Input.is_action_just_pressed("move_up"):
@@ -53,9 +70,12 @@ func paint(canvas: Node2D,ex: Expedition) -> void:
 	canvas.draw_rect(Rect2(48,34,544,292),Color("#241d22"))
 	canvas.draw_rect(Rect2(48,34,544,292),Color("#8d6e59"),false)
 	canvas.draw_rect(Rect2(52,38,536,284),Color("#4e3d37"),false)
-	line(canvas,67,65,"TRAINING" if training_page else "FIELD PACK",24,GOLD)
-	line(canvas,326,63,"J / X  %s    ·    I / R3  Close" % ("Pack" if training_page else "Training"),14,MUTED)
+	line(canvas,67,65,"JOURNAL" if journal_page else ("TRAINING" if training_page else "FIELD PACK"),24,GOLD)
+	line(canvas,255,63,"J / X  %s   ·   K / Y  %s   ·   I / R3  Close" % ["Pack" if training_page else "Training","Pack" if journal_page else "Journal"],12,MUTED)
 	canvas.draw_rect(Rect2(65,77,510,1),Color("#675349"))
+	if journal_page:
+		paint_journal(canvas,ex)
+		return
 	if training_page:
 		paint_training(canvas,ex)
 		return
@@ -98,6 +118,28 @@ func paint(canvas: Node2D,ex: Expedition) -> void:
 	if not ex.note.is_empty() and (ex.note.contains("checkpoint") or ex.note.contains("Checkpoint")):
 		footer = ex.note
 	line(canvas,67,303,footer,13,MUTED)
+
+
+func paint_journal(canvas: Node2D,ex: Expedition) -> void:
+	var data := ex.ledger.data
+	var entries := Journal.ids(data)
+	journal_selection = clampi(journal_selection,0,entries.size()-1)
+	line(canvas,67,103,"IRONHOLD NOTICE BOARD" if ex.at_forge else "EXPEDITION NOTES",13,GOLD)
+	for i in range(entries.size()):
+		var record := Journal.entry(entries[i],data)
+		var y := 112+i*34
+		var state: String = record.state
+		canvas.draw_rect(Rect2(65,y,510,30),Color("#4d352a") if i == journal_selection else Color("#32292a"))
+		if i == journal_selection:
+			canvas.draw_rect(Rect2(65,y,2,30),GOLD)
+		canvas.draw_texture(SCROLL,Vector2(77,y+5),Color("#9d8d82") if state == "LOCKED" else Color.WHITE)
+		line(canvas,110,y+21,record.title,14,MUTED if state == "LOCKED" else PALE)
+		line(canvas,464,y+20,state,11,Color("#b3c8a1") if state == "DONE" else (MUTED if state == "LOCKED" else GOLD))
+	var chosen := Journal.entry(entries[journal_selection],data)
+	canvas.draw_rect(Rect2(65,226,510,1),Color("#675349"))
+	line(canvas,67,250,chosen.first,14,GOLD)
+	line(canvas,67,271,chosen.second,13,PALE)
+	line(canvas,67,304,"W / S or stick: Read   ·   Optional jobs never block the main route",13,MUTED)
 
 
 func paint_training(canvas: Node2D,ex: Expedition) -> void:
