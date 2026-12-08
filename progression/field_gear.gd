@@ -4,8 +4,10 @@ const NONE := "none"
 const HAUBERK := "gatewatch_hauberk"
 const JACK := "freehaul_jack"
 const MANTLE := "brakehand_mantle"
+const COAT := "sluicekeeper_coat"
 const BODY := {
 	HAUBERK: {"name":"Gatewatch Hauberk","chip_reduction":3,"roll_cost":4,"tier":"UNCOMMON","owned_flag":"gatewatch_loot"},
 	JACK: {"name":"Freehaul Jack","chip_reduction":-2,"roll_cost":-6,"tier":"UNCOMMON","owned_flag":"freehaul_loot"},
-	MANTLE: {"name":"Brakehand Mantle","chip_reduction":0,"roll_cost":2,"heavy_reduction":3,"tier":"UNCOMMON","owned_flag":"brake_mantle"}
+	MANTLE: {"name":"Brakehand Mantle","chip_reduction":0,"roll_cost":2,"heavy_reduction":3,"tier":"UNCOMMON","owned_flag":"brake_mantle"},
+	COAT: {"name":"Sluicekeeper Coat","chip_reduction":0,"roll_cost":0,"heavy_reduction":-4,"evade_refund":10,"tier":"RARE","owned_flag":"keeper_workbench"}
 }

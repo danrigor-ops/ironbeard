@@ -82,16 +82,18 @@ func paint(canvas: Node2D,ex: Expedition) -> void:
 	line(canvas,67,105,"BODY ARMOUR",13,GOLD)
 	line(canvas,335,102,"%s   •   LEVEL %d" % [ex.ledger.Kit.NAMES[ex.ledger.data.hero].get_slice(" ",0).to_upper(),ex.ledger.level()],12,GOLD)
 	for i in range(ids.size()):
-		var y := 112+i*28
+		var compact := ids.size() > 4
+		var y := 111+i*(22 if compact else 28)
+		var height := 20 if compact else 26
 		var worn: bool = ids[i] == ex.ledger.data.body_armour
-		canvas.draw_rect(Rect2(65,y,240,26),Color("#472e28") if i == selected else Color("#30252b"))
+		canvas.draw_rect(Rect2(65,y,240,height),Color("#472e28") if i == selected else Color("#30252b"))
 		if i == selected:
-			canvas.draw_rect(Rect2(65,y,2,26),GOLD)
+			canvas.draw_rect(Rect2(65,y,2,height),GOLD)
 		if ids[i] != Gear.NONE:
-			canvas.draw_texture(ARMOUR,Vector2(75,y+3),Color("#a5c5bc") if ids[i] == Gear.JACK else Color.WHITE)
-		line(canvas,103,y+21,title(ids[i]),14)
+			canvas.draw_texture(ARMOUR,Vector2(75,y+(0 if compact else 3)),Color("#a5c5bc") if ids[i] in [Gear.JACK,Gear.COAT] else Color.WHITE)
+		line(canvas,103,y+height-5,title(ids[i]),14)
 		if worn:
-			line(canvas,253,y+21,"WORN",10,GOLD)
+			line(canvas,253,y+height-5,"WORN",10,GOLD)
 	var id := ids[selected]
 	canvas.draw_texture(AXE,Vector2(333,113))
 	line(canvas,368,128,ex.ledger.equipped().label,14)
@@ -103,7 +105,11 @@ func paint(canvas: Node2D,ex: Expedition) -> void:
 	if ex.ledger.data.bell_restored and not ex.ledger.data.bell_dressing_used:
 		line(canvas,490,212,"DRESSING C / L3",10,GOLD)
 	canvas.draw_rect(Rect2(65,226,510,1),Color("#675349"))
-	if id == Gear.MANTLE:
+	if id == Gear.COAT:
+		var coat: Dictionary = Gear.BODY[id]
+		line(canvas,67,249,"%s  •  Evading a hit refunds %d stamina, once per roll." % [coat.tier,coat.evade_refund],14,GOLD)
+		line(canvas,67,270,"Heavy swings cost %d more stamina. Empty rolls get no refund." % -coat.heavy_reduction,13,MUTED)
+	elif id == Gear.MANTLE:
 		line(canvas,67,249,"UNCOMMON  •  Heavy swings cost 3 less stamina.",14,GOLD)
 		line(canvas,67,270,"Rolls cost 2 more stamina. Guard and light strikes are unchanged.",13,MUTED)
 	elif id != Gear.NONE:
@@ -128,15 +134,20 @@ func paint_journal(canvas: Node2D,ex: Expedition) -> void:
 	for i in range(entries.size()):
 		var record := Journal.entry(entries[i],data)
 		var compact := entries.size() > 4
-		var height := 21 if compact else 26
-		var y := 111+i*(23 if compact else (28 if entries.size() > 3 else 34))
+		var tight := entries.size() > 5
+		var height := 17 if tight else (21 if compact else 26)
+		var y := 111+i*(19 if tight else (23 if compact else (28 if entries.size() > 3 else 34)))
 		var state: String = record.state
 		canvas.draw_rect(Rect2(65,y,510,height),Color("#4d352a") if i == journal_selection else Color("#32292a"))
 		if i == journal_selection:
 			canvas.draw_rect(Rect2(65,y,2,height),GOLD)
-		canvas.draw_texture(SCROLL,Vector2(77,y+(1 if compact else 3)),Color("#9d8d82") if state == "LOCKED" else Color.WHITE)
-		line(canvas,110,y+(16 if compact else 19),record.title,14,MUTED if state == "LOCKED" else PALE)
-		line(canvas,464,y+(15 if compact else 18),state,11,Color("#b3c8a1") if state == "DONE" else (MUTED if state == "LOCKED" else GOLD))
+		var ink := Color("#9d8d82") if state == "LOCKED" else Color.WHITE
+		if tight:
+			canvas.draw_texture_rect(SCROLL,Rect2(77,y,15,17),false,ink)
+		else:
+			canvas.draw_texture(SCROLL,Vector2(77,y+(1 if compact else 3)),ink)
+		line(canvas,110,y+height-5,record.title,13 if tight else 14,MUTED if state == "LOCKED" else PALE)
+		line(canvas,464,y+height-6,state,11,Color("#b3c8a1") if state == "DONE" else (MUTED if state == "LOCKED" else GOLD))
 	var chosen := Journal.entry(entries[journal_selection],data)
 	canvas.draw_rect(Rect2(65,226,510,1),Color("#675349"))
 	line(canvas,67,250,chosen.first,14,GOLD)

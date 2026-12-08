@@ -27,6 +27,8 @@ var swing_hits: Dictionary = {}
 var buffered := -1
 var regen_clock := 0
 var dodge_age := 0
+var evade_refunded := false
+var evade_feedback_ticks := 0
 # Presentation observes resolved blows; ignored and evaded contacts stay silent.
 var defense_count := 0
 var last_defense := ""
@@ -83,6 +85,7 @@ func dodge(direction: Vector2) -> bool:
 		facing = direction.normalized()
 	phase = Phase.DODGE
 	dodge_age = 0
+	evade_refunded = false
 	stamina -= dodge_cost()
 	return true
 
@@ -96,6 +99,7 @@ func move_scale() -> float:
 		_: return 1.0
 
 func step() -> void:
+	evade_feedback_ticks = maxi(0,evade_feedback_ticks-1)
 	match phase:
 		Phase.IDLE:
 			regen_clock = (regen_clock + 1) % 3
@@ -134,6 +138,11 @@ func take_damage(amount: int, source: Vector2) -> String:
 	if amount <= 0 or hp <= 0:
 		return "ignored"
 	if phase == Phase.DODGE and dodge_age >= 2 and dodge_age < (12 if discipline_mask & Discipline.STEP else 10):
+		var refund := int(Gear.BODY.get(body_armour,{}).get("evade_refund",0))
+		if refund > 0 and not evade_refunded:
+			evade_refunded = true
+			stamina = mini(MAX_STAMINA,stamina+refund)
+			evade_feedback_ticks = 44
 		return "evaded"
 	if phase == Phase.GUARD and source.normalized().dot(facing) >= 0.35:
 		if guard_age < PARRY_TICKS+(2 if discipline_mask & Discipline.BRACE else 0):

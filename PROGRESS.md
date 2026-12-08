@@ -126,3 +126,7 @@
 - **Sunken Halls Spillway Refuge (v38):** The boulevard’s west stair leads to a keeper stranded beyond two different moving surge fronts. Cross at slack or react to the advancing edge with a directional guard or dodge. Freeing the keeper secures the dry return grates and yields a wedge that raises a new south refuge during the Drowned King’s flood. The original names clue and regular fight are unchanged.
 - **Tested:** 49 Godot suites (1,425 assertions, including 36 for the spillway), plus 578 alternate-route assertions. Reviewed four native frames. The phone preview does not yet contain the spillway.
 - **Next:** Follow the keeper’s story into the settlement and give the Sunken Halls a second optional encounter or reward that changes a build.
+
+- **The Keeper Above Water (v39):** Return to Ironhold after the spillway rescue to open a repair bench and receive a Sluicekeeper Coat. The coat rewards rolling through an actual hit with 10 stamina, once per roll; heavy attacks cost 4 more. The journal tracks the rescue and handover; the keeper appears in the epilogue. The original boss and main campaign still work without the contract.
+- **Tested:** 50 Godot suites passed (1,448 assertions, including 23 focused checks), plus 578 alternate-route assertions. Reviewed four native frames. No new Safari deployment or human duration validation in this batch.
+- **Next:** Expand Emberforge exploration and link another substantive optional discovery to a forge choice.

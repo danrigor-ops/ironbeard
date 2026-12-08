@@ -7,7 +7,7 @@ const MAP := [
 	"#gg....W...F....ggg#",
 	"#g...............gg#",
 	"#.E...........B....#",
-	"#g......C.........g#",
+	"#g......C.P.......g#",
 	"#ggg...........Oggg#",
 	"#gggg#.......##gggg#",
 	"####################",
@@ -16,6 +16,7 @@ const ENTRY := Vector2(80,176)
 const WITNESS := Vector2(240,112)
 const FORGE := Vector2(368,112)
 const CLINIC := Vector2(272,208)
+const WORKBENCH := Vector2(336,208)
 const OVEN := Vector2(496,240)
 const BELL := Vector2(464,176)
 const LAST_PAGE := 3
@@ -25,6 +26,7 @@ var named_refuge := false
 var recorded_refuge := false
 var royal_record := false
 var common_oven := false
+var keeper_workbench := false
 var salvage := "none"
 var page := -1
 var bell_ticks := 0
@@ -86,6 +88,8 @@ func hint() -> String:
 		return "E / B: Speak with the smith"
 	if player.distance_to(CLINIC) < 29.0:
 		return "E / B: Ask about the infirmary"
+	if keeper_workbench and player.distance_to(WORKBENCH) < 29.0:
+		return "E / B: Speak with the keeper"
 	if common_oven and player.distance_to(OVEN) < 29.0:
 		return "E / B: Visit the common oven"
 	if player.distance_to(BELL) < 31.0:
@@ -103,6 +107,8 @@ func interact() -> void:
 		status = smith_line()
 	elif player.distance_to(CLINIC) < 29.0:
 		status = clinic_line()
+	elif keeper_workbench and player.distance_to(WORKBENCH) < 29.0:
+		status = "KEEPER: The children are building a model floodgate. No locks on theirs."
 	elif common_oven and player.distance_to(OVEN) < 29.0:
 		status = "The first loaves go to the names on the door. Nobody needs a stamp."
 	elif player.distance_to(BELL) < 31.0:

@@ -5,6 +5,7 @@ const BELL := "bell"
 const BRAKE := "brake"
 const SURVEY := "survey"
 const BREAD := "bread"
+const KEEPER := "keeper"
 const STEP := [
 	["cache","The missing courier","Read the warning before you strike the sentinel.","Find the courier's cache along the barracks' north wall."],
 	["returned","Back to the First Forge","Deliver the cache at the marked southeast exit.","The smith can turn the courier's iron into a class weapon."],
@@ -34,10 +35,18 @@ static func ids(data: Dictionary) -> Array[String]:
 		result.append(SURVEY)
 	if data.get("devourer",false):
 		result.append(BREAD)
+	if data.get("hollow_knight",false):
+		result.append(KEEPER)
 	return result
 
 static func entry(id: String, data: Dictionary) -> Dictionary:
 	match id:
+		KEEPER:
+			if data.get("keeper_workbench",false):
+				return card("The keeper above water","DONE","The keeper’s repair bench is open in Ironhold.","Sluicekeeper Coat: evade a blow to recover stamina.")
+			if data.get("spillway_keeper",false):
+				return card("The keeper above water","RETURN","Meet the keeper at the First Forge.","The wedge still works at the memorial’s south pilaster.")
+			return card("The keeper above water","OPEN","Take the west stair from the Flooded Boulevard.","Cross both surges to reach the keeper at the far winch.")
 		BREAD:
 			if data.get("common_oven",false):
 				return card("Bread Without a Stamp","DONE","Ironhold's common oven is lit.","The ration book earned 40 XP when you handed it in.")

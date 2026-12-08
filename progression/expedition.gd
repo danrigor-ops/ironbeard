@@ -237,6 +237,7 @@ func _offer_ironhold_rewards() -> void:
 	_offer_brake_reward()
 	_offer_survey_reward()
 	_offer_oven_reward()
+	_offer_keeper_reward()
 	if not at_forge or dirty:
 		return
 	var prior := ledger.snapshot()
@@ -259,6 +260,18 @@ func _offer_oven_reward() -> void:
 		note = store.issue
 		return
 	note = "The smith: The common oven is lit. The names go on its door. +40 XP."
+
+func _offer_keeper_reward() -> void:
+	if not at_forge or dirty:
+		return
+	var prior := ledger.snapshot()
+	if not ledger.open_keeper_workbench():
+		return
+	if not store.save_checkpoint(ledger.snapshot()):
+		ledger.restore(prior)
+		note = store.issue
+		return
+	note = "The keeper opened a repair bench. Sluicekeeper Coat added to Field Pack."
 
 func _offer_survey_reward() -> void:
 	if not at_forge or dirty:
@@ -864,6 +877,7 @@ func _open_homecoming() -> void:
 	home.royal_record = ledger.data.royal_confession
 	home.salvage = ledger.data.citadel_salvage
 	home.common_oven = ledger.data.common_oven
+	home.keeper_workbench = ledger.data.keeper_workbench
 	home.finished = ledger.data.homecoming_seen
 	# Ending the expedition releases every travel back-reference.
 	_enter_barracks(false)

@@ -1120,6 +1120,9 @@ func draw_forge() -> void:
 		var life := (clock+i*17)%72
 		var spark := Vector2(309 + (i*19)%41-20+life/8,102-life)
 		draw_rect(Rect2(spark,Vector2(2,2)),Color(0.95,0.44,0.20,float(72-life)/90))
+	if expedition.ledger.data.keeper_workbench:
+		draw_texture_rect(Pack.ARMOUR,Rect2(241,71,17,15),false,Color("#a5c5bc"))
+		draw_string(font,Vector2(261,83),"KEEPER’S REPAIR BENCH",HORIZONTAL_ALIGNMENT_LEFT,-1,10,Color("#b8cabd"))
 	if expedition.ledger.data.common_oven:
 		draw_oven(Vector2(118,78))
 	if expedition.ledger.data.bell_restored:
@@ -1389,6 +1392,8 @@ func hud() -> void:
 	draw_rect(Rect2(15,332,route.fighter.hp,3),Color("#c06152"))
 	draw_rect(Rect2(14,342,102,5),Color("#344038"))
 	draw_rect(Rect2(15,343,route.fighter.stamina,3),Color("#a0aa6b"))
+	if route.fighter.evade_feedback_ticks > 0:
+		draw_string(font,Vector2(120-font.get_string_size("SLIP",HORIZONTAL_ALIGNMENT_LEFT,-1,9).x,328),"SLIP",HORIZONTAL_ALIGNMENT_LEFT,-1,9,Color("#c9e4b6"))
 	var kit: Kit = route.fighter.kit
 	var charge := "FURY %d/3" % kit.fury if kit.id == Kit.DURGAN else ("WARD READY" if kit.ward else "WARD EMPTY")
 	if kit.id != Kit.BORIN:
@@ -1716,6 +1721,10 @@ func draw_king_effects(throne: Throne) -> void:
 	draw_arc(c,radius-4,-PI/2,-PI/2+TAU*maxf(0.02,1.0-float(throne.foe_ticks)/44.0),34,Color("#f5ccbe"),1,false)
 
 
+func draw_keeper_bench(at: Vector2) -> void:
+	draw_texture(CRATE,at-Vector2(16,16),Color("#a2bab0"))
+	draw_texture(Pack.ARMOUR,at-Vector2(10,25),Color("#a5c5bc"))
+
 func draw_oven(at: Vector2) -> void:
 	var p := at-Vector2(16,17)
 	draw_texture(WALL,p,Color("#a98c72"))
@@ -1745,6 +1754,9 @@ func draw_home_tile(home: Home,t: String,p: Vector2,x: int,y: int) -> void:
 			draw_texture(AXE_ICON,(p+Vector2(16,9)-AXE_ICON.get_size()/2).floor(),Color("#ead1a9"))
 		"C":
 			draw_texture(CRATE,p,Color("#c2a18c"))
+		"P":
+			if home.keeper_workbench:
+				draw_keeper_bench(p+Vector2(16,16))
 		"O":
 			if home.common_oven:
 				draw_oven(p+Vector2(16,16))
@@ -1762,6 +1774,9 @@ func draw_home_crowd(home: Home) -> void:
 		var tone: Color = [Color("#b8b8a7"),Color("#dec2a3"),Color("#a7b7c3")][i]
 		var nod := int((clock+i*9)/44)%2
 		draw_texture_rect(HOME_CITIZEN,Rect2(p-Vector2(25,43+nod),Vector2(50,50)),false,tone)
+	if home.keeper_workbench:
+		var nod := int(clock/44)%2
+		draw_texture_rect(HOME_CITIZEN,Rect2(Home.WORKBENCH+Vector2(-12,-50-nod),Vector2(50,50)),false,Color("#a5c5bc"))
 	if home.bell_ticks > 0:
 		var age := float(64-home.bell_ticks)
 		draw_arc(Home.BELL-Vector2(0,6),10+age*0.63,PI,TAU,24,Color(0.84,0.66,0.40,float(home.bell_ticks)/105),1,false)

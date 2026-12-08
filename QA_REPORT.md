@@ -214,3 +214,7 @@ All 39 Godot 4.7.2 suites passed with 1,031 assertions. Both additional assisted
 ## Sunken Halls Spillway Refuge
 
 36 focused checks cover warning and orthogonal crest motion, real hazard damage once per pass, timed guard and dodge, both slack-water crossings on foot, real occluding grates, safe return, older saves, and the new refuge changing which points actually take tide damage. All 49 Godot suites passed (1,425 assertions), plus 578 separate alternate class-route assertions. Four native 640×360 software-GL frames reviewed. Human route timing and a mobile refresh of this exact build are pending.
+
+## Ironhold keeper workbench and Sluicekeeper Coat
+
+23 focused assertions cover v38 migration, forged ownership rejection, blocked-write rollback, once-only handover, equipped save reload, light and heavy costs, real dodge contact vs. missed or mistimed rolls, repeat contact protection, stock comparison and the accessible epilogue callback. All 50 Godot suites passed (1,448 assertions), plus 578 separate alternate character-route assertions. Reviewed four native 640×360 fixtures, including the five-item pack and six-entry journal. Phone preview unchanged; no human timing, physical device or hardware validation.
