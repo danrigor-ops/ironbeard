@@ -21,11 +21,13 @@ var training_page := false
 var journal_page := false
 var journal_selection := 0
 var training_selection := 0
+var reset_pending := false
 var clinic_page := false
 var clinic_selection := 0
 
 func start(ex: Expedition) -> void:
 	open = true
+	reset_pending = false
 	journey_page = false
 	training_page = false
 	journal_page = false
@@ -34,6 +36,8 @@ func start(ex: Expedition) -> void:
 	selected = maxi(0,ex.ledger.body_armour_ids().find(ex.ledger.data.body_armour))
 
 func input(ex: Expedition) -> void:
+	if not training_page or Input.is_action_just_pressed("light") or Input.is_action_just_pressed("heavy") or Input.is_action_just_pressed("dodge") or Input.is_action_just_pressed("bell_dressing") or Input.is_action_just_pressed("move_up") or Input.is_action_just_pressed("move_down") or Input.is_action_just_pressed("interact"):
+		reset_pending = false
 	if Input.is_action_just_pressed("dodge"):
 		journey_page = not journey_page
 		training_page = false
@@ -71,7 +75,13 @@ func input(ex: Expedition) -> void:
 			journal_selection = (journal_selection+1)%count
 		return
 	if training_page:
-		if Input.is_action_just_pressed("move_up"):
+		if Input.is_action_just_pressed("guard") and ex.at_forge and ex.ledger.data.discipline_mask != 0:
+			if reset_pending:
+				ex.reset_training()
+				reset_pending = false
+			else:
+				reset_pending = true
+		elif Input.is_action_just_pressed("move_up"):
 			training_selection = posmod(training_selection-1,Discipline.IDS.size())
 		elif Input.is_action_just_pressed("move_down"):
 			training_selection = (training_selection+1)%Discipline.IDS.size()
@@ -252,7 +262,9 @@ func paint_training(canvas: Node2D,ex: Expedition) -> void:
 		footer = "Earn more XP from new victories, discoveries and rescues."
 	if not ex.note.is_empty() and (ex.note.contains("checkpoint") or ex.note.contains("Checkpoint")):
 		footer = ex.note
-	line(canvas,67,303,footer,13,MUTED)
+	if ex.at_forge and ex.ledger.data.discipline_mask != 0:
+		line(canvas,67,289,"L / LB again: Reset all and refund %d points" % Discipline.invested(ex.ledger.data.discipline_mask) if reset_pending else "L / LB: Respec training (free)",12,GOLD)
+	line(canvas,67,310,footer,13,MUTED)
 
 func paint_journey(canvas: Node2D,ex: Expedition) -> void:
 	var times: Array = ex.ledger.data.journey_ms

@@ -542,6 +542,13 @@ func learn(id: int) -> bool:
 	data.discipline_mask |= id
 	return true
 
+func reset_training() -> bool:
+	if data.discipline_mask == 0:
+		return false
+	data.discipline_mask = 0
+	return true
+
+
 func open_cistern() -> bool:
 	if not data.devourer or data.cistern_open:
 		return false

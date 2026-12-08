@@ -312,3 +312,5 @@ Exported `287f5a7` with the same mobile controls, URL and checkpoint name. Verif
 - Private v9: exact export source e764617; 243 focused assertions, versioned pack, streamed engine, 15 simulated touch pairs and v51 slot migration passed. Site verified owner-only.
 
 - Ash General reserve rank: 61 suites, 1,853 assertions; four new checks verify half-health commitment, fixed lanes, complete third warning, damage and delayed recovery. Both existing stock route tests passed. No physical controller or first-time duration test.
+
+- Forge respec: 61/61 suites, 1,861 assertions. Eight new tests verified confirmation/cancellation, failed write rollback, XP invariance, single refund, reallocation and cold reload. Three native Training frames captured and inspected; the confirmation line is inside the panel. Physical iPhone/controller test pending.

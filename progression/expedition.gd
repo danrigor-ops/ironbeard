@@ -1907,3 +1907,18 @@ func learn_discipline(id: int) -> bool:
 	note = ""
 	route.fighter.discipline_mask = ledger.data.discipline_mask
 	return true
+
+func reset_training() -> bool:
+	if not at_forge:
+		return false
+	var prior := ledger.snapshot()
+	if not ledger.reset_training():
+		return false
+	if not store.save_checkpoint(ledger.snapshot()):
+		ledger.restore(prior)
+		note = store.issue
+		return false
+	dirty = false
+	note = ""
+	route.fighter.discipline_mask = 0
+	return true

@@ -222,3 +222,6 @@
 
 - **Ash General reserve rank:** At half health the General announces a third pulse returning to the original fixed lane. The second pulse no longer exposes the boss prematurely; its third warning has the full 32 ticks, followed by a 53-tick punish window. Neither route requires the dressing or early record forecast. No schema change.
 - **Tested:** All 61 Godot headless suites passed (1,853 assertions, 26 Command Hall checks); both stock routes cleared without damage. No new human playtime or native visual test. Owner-only phone preview is still v9.
+
+- **Forge training respec:** From the Training tab use Guard (L / LB), then Guard again to confirm a free reset of all techniques. A changed row, another tab or reopened pack cancels confirmation. All earned XP is kept, invested points are refunded, class prerequisites still apply on retraining, and the active fighter and checkpoint change together. No respec outside the forge or during practice; no schema change.
+- **Tested:** 61 headless suites passed (1,861 assertions; 61 Training checks). Eight new checks cover confirmation, cancellation, forge-only gating, rollback on failed save, exact points, retraining and cold reload. Reviewed three native 640×360 Training frames, including the confirmation. The private phone preview remains v9.

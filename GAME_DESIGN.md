@@ -75,3 +75,6 @@ Nera's service is in the Field Pack (Heal while the pack is open). At Ironhold, 
 ### Forgotten Kingdom: Names Archive
 
 Crossing the First Works seam opens an optional stair. The player can physically trace a beam and turn three reversible mirrors; only current entering the lens from the north releases the archive gate. The beam and door use the same tile trace, so a wrong turn has a visible, recoverable result. The roll recovers the names of people bound to royal work and is acknowledged beside the evidence brought to Ironhold. It does not solve the main Echo Workshop or substitute for the royal confession.
+
+### Training experimentation
+Resetting a build at the forge is free, with an explicit second Guard press. XP stays earned and points are recomputed from the purchased mask; no separate currency refund can be duplicated. Retraining respects the class signature prerequisite. It lets players explore sidegrade mechanics rather than penalizing early mistakes. No respec while an expedition or practice fight is active.
