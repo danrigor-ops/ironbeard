@@ -246,3 +246,7 @@ Godot 4.7.2 Web non-threaded release export from development checkpoint `e36851f
 ## Hollow King witness stone
 
 30 focused checks cover all three acts, real floor access, the archive roll versus the confession, unlit and out-of-range cases, first versus second mark, a missed mark not spending the shelter, exact single-use mitigation and cold attempt reset. All 55 Godot suites passed (1,620 assertions); 578 separate alternate-route assertions passed. Four native frames were rendered and HUD readability checked. No physical-device or human duration result.
+
+## Private phone preview v5
+
+Exported the `073db59` source with the existing phone controls and save filename. Verified the new Web pack, streamed engine gzip/WASM, all 15 simulated button pairs, 309 native focused/reach-credits assertions on the export source and an isolated v40 checkpoint migration. The existing custom owner-only audience and live URL were verified unchanged. This is not a browser end-to-end hardware test, human playtime result or public release.

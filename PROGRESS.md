@@ -1,6 +1,6 @@
 # Development tracker
 
-**Phase:** Eight-chapter internal route, now with a saved choice of three dwarves. Private web preview at the Blackstone ration-contract checkpoint supports all three dwarves and the first field sound effects. No public playable release or measured human playtime.
+**Phase:** Eight-chapter internal route, now with a saved choice of three dwarves. The owner-only web preview includes all three dwarves and the campaign through the Names Archive and witness-stone update. No public playable release or measured human playtime.
 
 - **Designed:** 8-chapter campaign spine, Ironhold progression, three different dwarven combat roles, distinct 16-bit silhouette rules and pixel dimensions. Scope targets are not implemented content.
 - **Implemented:** Godot 4 project at 640×360 using nearest filtering and integer scaling. Internal lab with checked keyboard/controller bindings, three authored attack profiles, deterministic weight/stamina windows, frontal guard, perfect block, dodge windows and once-per-swing blocking of duplicate hits.
@@ -156,3 +156,6 @@
 - **Hollow King witness stone:** Bring the archive roll and speak the names at the stone to prepare one shelter against a second mark in the Last Voice. You still have to reach its lit ring, evade the first mark and win all three acts. Using the stone does not change either the confession opening or the attack cadence. No save version change.
 - **Tested:** All 55 Godot suites passed (1,620 assertions), plus 578 alternate-route assertions. Four native fixture frames reviewed; shortened the HUD cues to clear the boss meter. This is not a first-time human playthrough.
 - **Next:** Refresh the existing owner-only phone preview with Slag Yard, Citadel rescue and clinic, archive and this fight change. Keep the save name and access unchanged.
+
+- **Private phone preview v5:** Updated the existing owner-only link to the `073db59` gameplay checkpoint: Slag Yard, Citadel escort, Nera’s clinic, the Names Archive and the Hollow King witness stone. The same URL, owner audience and save filename were preserved.
+- **Tested:** Godot Web export; full engine decompression and WASM validation; cache-versioned game pack; simulated launch and all 15 touch input pairs. On the export source, 309 scene and clean-slot campaign checks passed. An isolated v40 slot kept its dwarf, fitted weapon and temper, lift, oven, keeper workbench and Quench Annex. Physical iPhone and Safari save persistence remain unverified; no public build was published.
