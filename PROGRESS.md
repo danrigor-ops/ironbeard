@@ -215,3 +215,5 @@
 - **Emberforge Pouring Walk (v52):** The first Casting approach now crosses a separate room. A short rail route has two usable recesses and a moving shuttle; a longer stone catwalk is always safe. The far brake stops the shuttle, opens the actual gate, grants 30 XP once, and opens the direct route for future trips. Old saves that already defeated the Colossus are not rerouted or awarded an invented brake.
 - **Tested:** 61 Godot suites passed (1,841 assertions; 17 Pouring Walk checks), plus 594 alternate-route assertions. Both the timed stock crossing and the longer catwalk passed unhurt. Three native 640×360 frames reviewed. The private phone preview remains v8.
 - **Next:** Give this larger main route a non-mandatory payoff before the Colossus, and keep tool-free stock routes open.
+
+- **Casting service vent:** Optional workers’ slate and north vent extend one purge recovery by 34 ticks; the purge still damages the player and subsequent purges are unchanged. The vent is encounter-local, not persistent loot. All 61 headless suites passed (1,849 assertions, 26 focused Colossus checks); no human or visual QA claimed for this batch.

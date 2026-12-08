@@ -306,3 +306,5 @@ Exported `287f5a7` with the same mobile controls, URL and checkpoint name. Verif
 ## Emberforge Pouring Walk
 
 17 focused checks cover v51 migration, the first required transition, actual gate collision, moving versus stationary contact, reverse travel, one hit per pass, a safe recess, both stock routes, shared-fighter retry, one-time experience, enter Casting, cold shortcut and invalid out-of-order saves. The route fixtures now follow the new first crossing. Updated two older v50 training fixtures to remove newly added fields before migration. All 61 suites passed (1,841 assertions), plus 594 alternate-route assertions. Three native renders reviewed. No phone deployment or measured human duration.
+
+- Casting service vent: 26 focused checks include walkable slate/vent, clue gate, one-use extension while damage remains, unmodified subsequent purge, stock axe victory. Full regression 61 suites / 1,849 checks (Godot 4.7.2).

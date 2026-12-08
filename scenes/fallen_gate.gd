@@ -534,6 +534,7 @@ func _draw() -> void:
 		draw_ash_eye(terrace)
 	elif casting != null:
 		draw_casting_warning(casting)
+		draw_signal_latch(Casting.VENT,casting.vent_armed)
 		draw_texture(STEP_EXIT,Casting.YARD-Vector2(16,16),Color("#c69276"))
 	elif quench != null:
 		draw_quench_props(quench)

@@ -89,3 +89,5 @@
 - Added distinct Fury and Rune Ward mechanics to the internal lab for Durgan and Thrain. No campaign roster change.
 
 - Replaced Durgan and Thrain’s lab debug markers with first-pass original, four-facing runtime atlases.
+
+- Casting Chamber: optional service vent extends the next purge recovery without removing its hazard.

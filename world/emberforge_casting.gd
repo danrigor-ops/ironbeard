@@ -2,7 +2,7 @@ extends "res://world/fallen_route.gd"
 const MAP := [
 	"####################",
 	"#...###.....###...D#",
-	"#.........G........#",
+	"#.......V.G........#",
 	"#..#.............#.#",
 	"#..#.......G.......#",
 	"#.....L.......K....#",
@@ -14,6 +14,8 @@ const MAP := [
 const ENTRY := Vector2(80,272)
 const YARD := Vector2(240,272)
 const CASTING_LOG := Vector2(208,176)
+const VENT := Vector2(272,80)
+const VENT_BONUS := 34
 const COLOSSUS := Vector2(464,176)
 const OUTLET := Vector2(592,48)
 const MAX_HP := 164
@@ -29,6 +31,9 @@ var yard_requested := false
 var attack := Attack.PISTON
 var next_attack := Attack.PISTON
 var spent_heat := 0
+var slate_read := false
+var vent_armed := false
+var vent_spent := false
 
 func _init() -> void:
 	player = ENTRY
@@ -79,8 +84,11 @@ func sentry_step() -> void:
 				spent_heat = 17
 				if threatens(player): fighter.take_damage(24,Vector2.ZERO)
 				foe_state = Sentry.RECOVER
-				foe_ticks = PURGE_OPEN
-				status = "The purge exposes the whole core. Punish it from the rim."
+				foe_ticks = PURGE_OPEN + (VENT_BONUS if vent_armed else 0)
+				status = "Service vent dumps pressure. Longer core opening!" if vent_armed else "The purge exposes the whole core. Punish it from the rim."
+				if vent_armed:
+					vent_armed = false
+					vent_spent = true
 			else:
 				var outcome := fighter.take_damage(33,-toward) if threatens(player) else "miss"
 				foe_state = Sentry.STAGGER if outcome == "perfect" else Sentry.RECOVER
@@ -107,6 +115,7 @@ func restore_victory() -> void:
 	foe_state = Sentry.DEAD
 	foe_hp = 0
 	spent_heat = 0
+	vent_armed = false
 	shortcut_open = true
 	status = "The cast locks fall quiet. The stair to the Citadel of Ash is open."
 
@@ -119,6 +128,10 @@ func hint() -> String:
 		return "E / B: Enter the Slag Yard"
 	if player.distance_to(CASTING_LOG) < 30.0:
 		return "E / B: Read the casting slate"
+	if player.distance_to(VENT) < 29.0:
+		if foe_state == Sentry.DEAD or vent_spent: return "Service vent exhausted"
+		if vent_armed: return "Service vent armed for next purge"
+		return "E / B: Arm service vent" if slate_read else "Inspect the casting slate first"
 	if player.distance_to(OUTLET) < 31.0:
 		return "E / B: Enter the Citadel of Ash" if shortcut_open else "Citadel stair: interlocked"
 	return ""
@@ -131,6 +144,10 @@ func interact() -> void:
 	elif player.distance_to(YARD) < 28.0:
 		yard_requested = true
 	elif player.distance_to(CASTING_LOG) < 30.0:
-		status = "Cold quarters. Empty granaries. New locks every morning."
+		slate_read = true
+		status = "Workers: arm the north service vent before the next purge."
+	elif player.distance_to(VENT) < 29.0 and slate_read and not vent_armed and not vent_spent and foe_state != Sentry.DEAD:
+		vent_armed = true
+		status = "Vent armed. Next purge opens the core longer, but still burns."
 	elif player.distance_to(OUTLET) < 31.0 and shortcut_open:
 		citadel_requested = true

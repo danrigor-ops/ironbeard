@@ -65,6 +65,24 @@ func _initialize() -> void:
 	closed.next_attack = Casting.Attack.PURGE
 	closed.step(Vector2.ZERO)
 	check(closed.foe_ticks == 42 and closed.attack == Casting.Attack.PURGE,"damaged machine purges sooner with the same range")
+	var vent := Casting.new()
+	check(walk_to(vent,Casting.VENT), "service vent is reachable on foot")
+	vent.interact()
+	check(not vent.vent_armed,"unlabelled service vent cannot be armed before reading the slate")
+	check(walk_to(vent,Casting.CASTING_LOG),"casting slate is reachable")
+	vent.interact()
+	check(vent.slate_read and walk_to(vent,Casting.VENT),"workers' slate identifies the north vent")
+	vent.interact()
+	check(vent.vent_armed,"optional action arms one purge")
+	set_attack(vent,Casting.Attack.PURGE,Vector2(-47,0))
+	vent.step(Vector2.ZERO)
+	check(vent.foe_ticks == Casting.PURGE_OPEN+Casting.VENT_BONUS and vent.fighter.hp == 76 and vent.vent_spent and not vent.vent_armed,"armed vent extends recovery once but does not prevent damage")
+	vent.player = Casting.VENT
+	vent.interact()
+	check(not vent.vent_armed,"spent vent cannot be farmed")
+	set_attack(vent,Casting.Attack.PURGE,Vector2(-69,0))
+	vent.step(Vector2.ZERO)
+	check(vent.foe_ticks == Casting.PURGE_OPEN,"later purges use original recovery")
 	var v17 := old_save(17)
 	for key in ["sentinel","cache","returned","signal","shift_log","gatekeeper","pump_bled","crew_rescued","devourer","blackstone_watch","blackstone_record","granary_scale","hollow_knight","drowned_king","tempered_blank"]:
 		v17[key] = true
