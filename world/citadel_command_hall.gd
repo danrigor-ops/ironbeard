@@ -35,6 +35,8 @@ var first_rank := -1
 var echo_rank := -1
 var burst_rank := -1
 var burst_ticks := 0
+var reserve_rank := -1
+var reserve_pending := false
 
 func _init() -> void:
 	player = ENTRY
@@ -82,10 +84,12 @@ func sentry_step() -> void:
 				move = Move.ORDER
 				first_rank = row_of(player)
 				echo_rank = first_rank+1 if first_rank < 5 else first_rank-1
+				reserve_pending = foe_hp <= MAX_HP / 2
+				reserve_rank = first_rank if reserve_pending else -1
 				foe_ticks = RISE_TICKS
 				order_next = false
 				foe_state = Sentry.WINDUP
-				status = "Sealed orders: solid rank first, dashed rank second." if load_id == "records" else "First rank, march! Leave the painted row."
+				status = "Reserve called: first rank will return!" if reserve_pending else ("Sealed orders: solid rank first, dashed rank second." if load_id == "records" else "First rank, march! Leave the painted row.")
 			elif toward.length() <= 56.0:
 				move = Move.CLEAVE
 				foe_state = Sentry.WINDUP
@@ -106,7 +110,13 @@ func sentry_step() -> void:
 					status = "Second rank, march! Dodge clear of the new solid row."
 				Move.ECHO:
 					_pulse(echo_rank)
-					_open(43,false)
+					if reserve_pending:
+						reserve_pending = false
+						echo_rank = reserve_rank
+						foe_ticks = ECHO_TICKS
+						status = "Reserve rank! Return to the clear row before striking."
+						return
+					_open(53 if reserve_rank >= 0 else 43,false)
 					status = "The ranks went past. Strike while he lowers the standard."
 				Move.CLEAVE:
 					var in_arc := toward.length() <= CLEAVE_REACH and toward.normalized().dot(foe_direction) >= CLEAVE_ARC and clear_line(enemy,player)
@@ -133,6 +143,8 @@ func restore_victory() -> void:
 	foe_state = Sentry.DEAD
 	foe_hp = 0
 	burst_ticks = 0
+	reserve_pending = false
+	reserve_rank = -1
 	shortcut_open = true
 	status = "The orders fall silent. A tunnel opens into the Forgotten Kingdom."
 

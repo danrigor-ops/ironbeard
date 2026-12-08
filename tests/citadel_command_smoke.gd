@@ -62,6 +62,23 @@ func _initialize() -> void:
 	orders.foe_ticks = 1
 	orders.step(Vector2.ZERO)
 	check(orders.fighter.hp == 74 and orders.foe_state == Route.Sentry.RECOVER and orders.burst_rank == 4,"only the announced echo row hits and the boss opens afterward")
+	var reserve := Command.new()
+	reserve.foe_hp = Command.MAX_HP / 2
+	reserve.player = reserve.enemy+Vector2(-38,0)
+	reserve.order_next = true
+	reserve.step(Vector2.ZERO)
+	check(reserve.reserve_pending and reserve.reserve_rank == 5, "half-health order announces a fixed return rank")
+	reserve.player.y += 32
+	reserve.foe_ticks = 1
+	reserve.step(Vector2.ZERO)
+	check(reserve.fighter.hp == 100 and reserve.echo_rank == 4, "first reserve warning can be evaded normally")
+	reserve.foe_ticks = 1
+	reserve.step(Vector2.ZERO)
+	check(reserve.foe_state == Route.Sentry.WINDUP and reserve.echo_rank == 5 and reserve.foe_ticks == Command.ECHO_TICKS, "second pulse leaves a full warning for reserve; no premature recovery")
+	reserve.player.y -= 32
+	reserve.foe_ticks = 1
+	reserve.step(Vector2.ZERO)
+	check(reserve.fighter.hp == 74 and reserve.foe_state == Route.Sentry.RECOVER and reserve.foe_ticks == 53, "reserve hits its announced lane and rewards a longer opening")
 	var seed := old_save(20)
 	for key in ["sentinel","cache","returned","signal","shift_log","gatekeeper","pump_bled","crew_rescued","devourer","blackstone_watch","blackstone_record","granary_scale","hollow_knight","drowned_king","tempered_blank","iron_colossus"]:
 		seed[key] = true

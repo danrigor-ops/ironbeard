@@ -310,3 +310,5 @@ Exported `287f5a7` with the same mobile controls, URL and checkpoint name. Verif
 - Casting service vent: 26 focused checks include walkable slate/vent, clue gate, one-use extension while damage remains, unmodified subsequent purge, stock axe victory. Full regression 61 suites / 1,849 checks (Godot 4.7.2).
 
 - Private v9: exact export source e764617; 243 focused assertions, versioned pack, streamed engine, 15 simulated touch pairs and v51 slot migration passed. Site verified owner-only.
+
+- Ash General reserve rank: 61 suites, 1,853 assertions; four new checks verify half-health commitment, fixed lanes, complete third warning, damage and delayed recovery. Both existing stock route tests passed. No physical controller or first-time duration test.
