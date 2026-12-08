@@ -8,10 +8,11 @@ const MAP := [
 	"#.....L.......K....#",
 	"#...##..........#..#",
 	"#.............G....#",
-	"#.E................#",
+	"#.E....A...........#",
 	"####################",
 ]
 const ENTRY := Vector2(80,272)
+const YARD := Vector2(240,272)
 const CASTING_LOG := Vector2(208,176)
 const COLOSSUS := Vector2(464,176)
 const OUTLET := Vector2(592,48)
@@ -24,6 +25,7 @@ const PURGE_OPEN := 48
 enum Attack { PISTON, PURGE }
 
 var citadel_requested := false
+var yard_requested := false
 var attack := Attack.PISTON
 var next_attack := Attack.PISTON
 var spent_heat := 0
@@ -113,6 +115,8 @@ func hint() -> String:
 		return "Q / START: Back to Patternworks"
 	if player.distance_to(ENTRY) < 31.0:
 		return "E / B: Back to Patternworks"
+	if player.distance_to(YARD) < 28.0:
+		return "E / B: Enter the Slag Yard"
 	if player.distance_to(CASTING_LOG) < 30.0:
 		return "E / B: Read the casting slate"
 	if player.distance_to(OUTLET) < 31.0:
@@ -124,6 +128,8 @@ func interact() -> void:
 		return
 	if player.distance_to(ENTRY) < 31.0:
 		returned = true
+	elif player.distance_to(YARD) < 28.0:
+		yard_requested = true
 	elif player.distance_to(CASTING_LOG) < 30.0:
 		status = "Cold quarters. Empty granaries. New locks every morning."
 	elif player.distance_to(OUTLET) < 31.0 and shortcut_open:

@@ -111,3 +111,5 @@ The household book and common oven reuse existing coffer, ration, stone, and scr
 Spillway Refuge reuses previously licensed wall, vine, grate, stair and Ironhold citizen assets. Water fronts and indicators are native-resolution draw operations, not purchased or generated artwork.
 
 The Quench Annex uses existing licensed forge stones, grate, stair, blank and axe sprites. The hot jig, rail inlays, and trough ripples are pixel-aligned engine drawing. No new third-party assets or generation.
+
+The Emberforge Slag Yard reuses licensed forge stone, grate, stairs, coffer and hauler artwork. Scrap impact and attack warnings are engine-drawn; no new third-party assets or generation.

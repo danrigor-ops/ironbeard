@@ -136,3 +136,7 @@
 - **Next:** Expand encounters that reward different weapon choices and make a new private test export for the Sunken Halls and Emberforge changes.
 
 - **Private touch preview refreshed:** The owner-only web preview now runs the v40 Quench Annex checkpoint (`e36851f`), including the Sunken Halls rescue, new Ironhold armour and Emberforge temper. The link and save name are unchanged. Verified Web export, compressed engine loading, the versioned game pack and simulated press/release for all 15 touch actions. In isolated Godot storage a v37 preview save kept its dwarf, equipped weapon and temper, lift and oven. Physical iPhone gameplay and Safari persistence remain unverified.
+
+- **Emberforge Slag Yard (v41):** The optional south stair in Casting leads to a watch whose close fan and fixed scrap lob create different openings. Close Quench fits two lights into a close parry window; Long Arc reaches from beyond normal heavy range after a lob. Stock weapons can still win, and heavy flank hits can interrupt a live telegraph. The crew's old award grants 55 XP once; no changes to the Iron Colossus gate.
+- **Tested:** 52 Godot suites passed (1,494 assertions, including 23 focused checks), plus 578 alternate-route assertions. Reviewed four native frames. The private touch preview remains at the previous Quench Annex build.
+- **Next:** Give the Citadel an additional distinct encounter. Connect an expedition discovery with an Ironhold service.

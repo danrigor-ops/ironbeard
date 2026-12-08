@@ -226,3 +226,7 @@ All 39 Godot 4.7.2 suites passed with 1,031 assertions. Both additional assisted
 ## Private v40 touch preview
 
 Godot 4.7.2 Web non-threaded release export from development checkpoint `e36851f`. The pack contains Quench Annex, Spillway Refuge, Ironhold, field audio and touch controls. Verified the versioned pack request and full streamed WASM decompression/validation, simulated launch and 15 touch press/release actions, plus 205 focused Godot assertions on the website source checkout. A representative v37 slot preserved Durgan, Crowfoot Hammer, Long Arc, the commissioned lift and the common oven without granting new rewards. Owner-only deployment confirmed. The shell simulation does not verify physical iPhone rendering, audio, touch feel or browser save persistence. No public playable release.
+
+## Emberforge Slag Yard
+
+23 focused assertions cover live fan timing, Close Quench versus stock at identical spacing, the short-reach tradeoff, a heavy flank interrupt, fixed lob telegraph, Long Arc versus stock from the rim, v40 save migration, collision and transition, retry, stock-axe victory and one-time 55 XP. All 52 standard Godot suites passed (1,494 assertions), plus 578 alternate-route assertions. Four native 640×360 fixtures reviewed. The phone preview, human timing and physical hardware validation were not updated.

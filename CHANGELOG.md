@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Added the Slag Yard and its watch. Parry the fan for a tight close-range opening, or evade the scrap lob and use a longer weapon from the rim.
 - Added the Quench Annex, an optional Emberforge workshop. Unlatch the short rail and carry a hot jig to the bath to learn Close Quench, a light-attack temper.
 - Added the keeper’s repair bench and the Sluicekeeper Coat. An actual evade refunds stamina once per roll, but heavy swings cost more.
 

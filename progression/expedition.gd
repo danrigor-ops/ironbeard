@@ -9,6 +9,7 @@ const Works = preload("res://world/forgotten_first_works.gd")
 const Command = preload("res://world/citadel_command_hall.gd")
 const Wings = preload("res://world/citadel_salvage_wings.gd")
 const Terrace = preload("res://world/citadel_ash_terrace.gd")
+const Slag = preload("res://world/emberforge_slag_watch.gd")
 const Casting = preload("res://world/emberforge_casting.gd")
 const Quench = preload("res://world/emberforge_quench.gd")
 const Patterns = preload("res://world/emberforge_patternworks.gd")
@@ -65,6 +66,7 @@ var furnace_return: Furnace
 var patterns_return: Patterns
 var quench_return: Patterns
 var casting_return: Casting
+var slag_return: Casting
 var terrace_return: Terrace
 var wings_return: Wings
 var command_return: Command
@@ -113,6 +115,7 @@ func _enter_barracks(practice: bool) -> void:
 	patterns_return = null
 	quench_return = null
 	casting_return = null
+	slag_return = null
 	terrace_return = null
 	wings_return = null
 	command_return = null
@@ -160,6 +163,7 @@ func enter_gallery() -> bool:
 	patterns_return = null
 	quench_return = null
 	casting_return = null
+	slag_return = null
 	terrace_return = null
 	wings_return = null
 	command_return = null
@@ -716,6 +720,26 @@ func _leave_casting(retry := false) -> void:
 		for room: Route in [route,furnace_return,memorial_return,boulevard_return,sluice_return,hall_return,granary_return,bastion_return,den_return,canal_return,cable_return,mine_return,court_return,landing_return,gallery_return]:
 			room.fighter = ready
 
+func _enter_slag(casting: Casting) -> void:
+	casting.yard_requested = false
+	slag_return = casting
+	var slab := Slag.new()
+	slab.fighter = casting.fighter
+	if ledger.data.slag_award:
+		slab.restore_record()
+	route = slab
+
+func _leave_slag(retry := false) -> void:
+	var yard := route as Slag
+	route = slag_return
+	slag_return = null
+	route.player = Casting.YARD
+	if retry and yard.fighter.hp <= 0:
+		var ready := _make_fighter()
+		for room: Route in [route,patterns_return,furnace_return,memorial_return,boulevard_return,sluice_return,hall_return,granary_return,bastion_return,den_return,canal_return,cable_return,mine_return,court_return,landing_return,gallery_return]:
+			room.fighter = ready
+	route.status = "Back at the casting floor. The Citadel stair is to the north-east."
+
 func _enter_terrace(casting: Casting) -> void:
 	casting.citadel_requested = false
 	casting_return = casting
@@ -1028,7 +1052,17 @@ func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 		if route.returned:
 			_leave_terrace()
 		return
+	if route is Slag:
+		if route.claimed and ledger.recover_slag_award():
+			dirty = true
+			save_pending()
+		if route.returned:
+			_leave_slag()
+		return
 	if route is Casting:
+		if (route as Casting).yard_requested:
+			_enter_slag(route as Casting)
+			return
 		if route.foe_state == Route.Sentry.DEAD and ledger.capture_colossus():
 			dirty = true
 			save_pending()
@@ -1347,6 +1381,9 @@ func reset_or_drill() -> void:
 	elif route is Terrace:
 		save_pending()
 		_leave_terrace(true)
+	elif route is Slag:
+		save_pending()
+		_leave_slag(true)
 	elif route is Casting:
 		save_pending()
 		_leave_casting(true)

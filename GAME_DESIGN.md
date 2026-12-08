@@ -61,3 +61,7 @@ Select compatible free SpriteCook packs first, then verified open alternatives. 
 ### Emberforge: optional Quench Annex
 
 The Patternworks has three different approaches to an attack window: Quick Edge shortens heavy commitment, Long Arc buys heavy reach, and Close Quench trims light recovery at the cost of slower startup and a shorter hit. The apprentice's annex makes the player prepare a route before picking up hot work. Follow the long service aisle to the counterweight, then use the straight rail to carry a jig to the bath before it cools. Mistakes cost only a retry; the casting chamber never requires this route.
+
+### Emberforge: Slag Yard
+
+The Casting Chamber's south stair leads to the old scrap impound. Its watch chooses a close sweep or a lob based on distance. A flank heavy can snag the hinge before a strike; a close parry opens a window for two Close Quench lights, a single heavy, or a cheaper stock light. From farther out, approach the fixed lob circle then use Long Arc's extra reach. All are optional; neither temper nor the crew's award is a progression gate.
