@@ -12,8 +12,15 @@ const XP := {
 const BRACE := 1
 const STEP := 2
 const HEW := 4
-const IDS := [BRACE, STEP, HEW]
-const ALL := BRACE | STEP | HEW
+const SIGNATURE := 8
+const IDS := [BRACE, STEP, HEW, SIGNATURE]
+const ALL := BRACE | STEP | HEW | SIGNATURE
+const REQUIREMENTS := {"borin":BRACE,"durgan":STEP,"thrain":HEW}
+const SIGNATURES := {
+	"borin":["Iron Reprisal","Perfect guard empowers your next heavy hit (+8 for 1 second)."],
+	"durgan":["Furnace Blood","Spend full Fury on a heavy hit to recover 12 stamina."],
+	"thrain":["Deep Inscription","An active rune ward absorbs up to 14 weapon damage."]
+}
 const DATA := {
 	BRACE: ["Shield Timing","Perfect guard stays open 2 frames longer."],
 	STEP: ["Late Step","Roll immunity lasts 2 more frames."],
@@ -43,3 +50,12 @@ static func invested(mask: int) -> int:
 		if mask & skill:
 			n += 1
 	return n
+
+static func details(id: int, hero: String) -> Array:
+	return SIGNATURES[hero] if id == SIGNATURE else DATA[id]
+
+static func prerequisite(hero: String) -> int:
+	return int(REQUIREMENTS.get(hero,BRACE))
+
+static func unlocked(id: int, hero: String, mask: int) -> bool:
+	return id != SIGNATURE or (mask & prerequisite(hero)) != 0

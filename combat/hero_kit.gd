@@ -36,7 +36,7 @@ func contact(power: int, base: int) -> int:
 		cue = "Heavy contact inscribed a ward."
 	return base
 
-func unblocked_damage(amount: int, source: Vector2) -> int:
+func unblocked_damage(amount: int, source: Vector2, ward_bonus := 0) -> int:
 	# Radial hazards never give Fury or consume the weapon ward.
 	if source.is_zero_approx():
 		return amount
@@ -44,8 +44,9 @@ func unblocked_damage(amount: int, source: Vector2) -> int:
 		_build_fury()
 	elif id == THRAIN and ward:
 		ward = false
-		cue = "The ward absorbed up to %d damage." % WARD_STRENGTH
-		return maxi(0,amount-WARD_STRENGTH)
+		var strength := WARD_STRENGTH+ward_bonus
+		cue = "The ward absorbed up to %d damage." % strength
+		return maxi(0,amount-strength)
 	return amount
 
 func _build_fury() -> void:

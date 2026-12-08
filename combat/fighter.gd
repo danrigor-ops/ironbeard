@@ -30,6 +30,7 @@ var dodge_age := 0
 var evade_refunded := false
 var evade_feedback_ticks := 0
 # Presentation observes resolved blows; ignored and evaded contacts stay silent.
+var reprisal_ticks := 0
 var defense_count := 0
 var last_defense := ""
 
@@ -100,6 +101,7 @@ func move_scale() -> float:
 
 func step() -> void:
 	evade_feedback_ticks = maxi(0,evade_feedback_ticks-1)
+	reprisal_ticks = maxi(0,reprisal_ticks-1)
 	match phase:
 		Phase.IDLE:
 			regen_clock = (regen_clock + 1) % 3
@@ -132,7 +134,17 @@ func strike(relative: Vector2, target: int) -> int:
 		return 0
 	var first_contact := swing_hits.is_empty()
 	swing_hits[target] = true
-	return kit.contact(power,current.w) if first_contact else current.w
+	if not first_contact:
+		return current.w
+	var full := kit.fury >= HeroKit.FULL_FURY
+	var damage := kit.contact(power,current.w)
+	if discipline_mask & Discipline.SIGNATURE and power == 1:
+		if kit.id == HeroKit.DURGAN and full and kit.fury == 0:
+			stamina = mini(MAX_STAMINA,stamina+12)
+		elif kit.id == HeroKit.BORIN and reprisal_ticks > 0:
+			reprisal_ticks = 0
+			damage += 8
+	return damage
 
 func take_damage(amount: int, source: Vector2) -> String:
 	if amount <= 0 or hp <= 0:
@@ -148,6 +160,8 @@ func take_damage(amount: int, source: Vector2) -> String:
 		if guard_age < PARRY_TICKS+(2 if discipline_mask & Discipline.BRACE else 0):
 			if fitting == Fittings.BRACE:
 				stamina = mini(stamina+Fittings.BRACE_REFUND,MAX_STAMINA)
+			if kit.id == HeroKit.BORIN and discipline_mask & Discipline.SIGNATURE:
+				reprisal_ticks = 60
 			return _record_defense("perfect")
 		var cost := maxi(4, ceili(amount * 0.5))
 		if stamina >= cost:
@@ -157,7 +171,7 @@ func take_damage(amount: int, source: Vector2) -> String:
 			return _record_defense("blocked")
 		stamina = 0
 		phase = Phase.IDLE
-	hp = maxi(0,hp-kit.unblocked_damage(amount,source))
+	hp = maxi(0,hp-kit.unblocked_damage(amount,source,6 if discipline_mask & Discipline.SIGNATURE else 0))
 	return _record_defense("hit")
 
 func _record_defense(outcome: String) -> String:

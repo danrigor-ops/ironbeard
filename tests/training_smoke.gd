@@ -40,7 +40,63 @@ func late_roll(mask: int) -> String:
 		f.step()
 	return f.take_damage(24,Vector2.ZERO)
 
+func heavy_contact(f: Fighter, target := 81) -> int:
+	f.aim(Vector2.RIGHT)
+	if not f.attack(1):
+		return 0
+	for i in range(80):
+		if f.phase == Fighter.Phase.ACTIVE: break
+		f.step()
+	return f.strike(Vector2(24,0),target)
+
+func check_signatures() -> void:
+	for hero: String in Ledger.Kit.IDS:
+		var state := Ledger.new_run(hero)
+		for key in ["sentinel","cache","returned","signal","shift_log","gatekeeper"]:
+			state[key] = true
+		var l := Ledger.new()
+		check(l.restore(state) and l.training_points() == 2,"class starts from the same two earned points: "+hero)
+		check(not l.learn(Discipline.SIGNATURE),"signature is gated by the class prerequisite: "+hero)
+		check(l.learn(Discipline.prerequisite(hero)) and l.learn(Discipline.SIGNATURE) and l.training_points() == 0,"each signature spends a separate point: "+hero)
+		var copy := l.snapshot()
+		check(Ledger.valid(copy) and not l.learn(Discipline.SIGNATURE),"trained class is valid and cannot learn twice: "+hero)
+		copy.discipline_mask = Discipline.SIGNATURE
+		check(not Ledger.valid(copy),"checkpoint rejects missing class prerequisite: "+hero)
+		var v50 := l.snapshot()
+		v50.version = 50
+		check(Ledger.normalize(v50).is_empty(),"v50 cannot claim a v51 technique: "+hero)
+		v50.discipline_mask = Discipline.prerequisite(hero)
+		var migrated := Ledger.normalize(v50)
+		check(not migrated.is_empty() and migrated.version == Ledger.VERSION and migrated.discipline_mask == Discipline.prerequisite(hero),"v50 keeps old training but never grants the signature: "+hero)
+	var reprisal := Fighter.new(Ledger.STOCK,Ledger.Fittings.NONE,Ledger.Gear.NONE,Discipline.SIGNATURE|Discipline.BRACE)
+	reprisal.aim(Vector2.RIGHT)
+	reprisal.guard(true)
+	check(reprisal.take_damage(24,Vector2.RIGHT) == "perfect" and reprisal.reprisal_ticks == 60,"Borin's perfect guard arms the counter")
+	reprisal.guard(false)
+	check(heavy_contact(reprisal) == reprisal.current.w+8 and reprisal.reprisal_ticks == 0 and reprisal.strike(Vector2(24,0),82) == reprisal.current.w,"only the next heavy contact receives reprisal")
+	var late := Fighter.new(Ledger.STOCK,Ledger.Fittings.NONE,Ledger.Gear.NONE,Discipline.SIGNATURE|Discipline.BRACE)
+	late.aim(Vector2.RIGHT)
+	late.guard(true)
+	late.take_damage(24,Vector2.RIGHT)
+	late.guard(false)
+	for i in range(60): late.step()
+	check(heavy_contact(late) == late.current.w,"reprisal is not banked after one second")
+	var fury := Fighter.new(Ledger.STOCKS[Ledger.Kit.DURGAN],Ledger.Fittings.NONE,Ledger.Gear.NONE,Discipline.STEP|Discipline.SIGNATURE,Ledger.Kit.DURGAN)
+	fury.stamina = 72
+	fury.kit.fury = 3
+	var cost := fury.attack_cost(1)
+	check(heavy_contact(fury) == fury.current.w+Ledger.Kit.FURY_BONUS and fury.stamina == 72-cost+12 and fury.kit.fury == 0,"full Fury grants the usual hit and 12 stamina once")
+	fury.strike(Vector2(24,0),82)
+	check(fury.stamina == 72-cost+12,"same swing cannot refund a second target")
+	var ward := Fighter.new(Ledger.STOCKS[Ledger.Kit.THRAIN],Ledger.Fittings.NONE,Ledger.Gear.NONE,Discipline.HEW|Discipline.SIGNATURE,Ledger.Kit.THRAIN)
+	check(heavy_contact(ward) > 0 and ward.kit.ward,"Thrain still has to land a heavy to inscribe the ward")
+	ward.take_damage(7,Vector2.ZERO)
+	check(ward.hp == 93 and ward.kit.ward,"radial hazards still bypass the ward without consuming it")
+	ward.take_damage(18,Vector2.LEFT)
+	check(ward.hp == 89 and not ward.kit.ward,"deep ward absorbs 14 from exactly one weapon hit")
+
 func run() -> void:
+	check_signatures()
 	var ledger := Ledger.new()
 	check(ledger.level() == 1 and ledger.experience() == 0 and ledger.training_points() == 0,"fresh run does not have points")
 	check(not ledger.learn(Discipline.BRACE),"training requires experience")
@@ -83,6 +139,11 @@ func run() -> void:
 	await tap("field_pack")
 	await tap("light")
 	check(game.pack.open and game.pack.training_page and game.expedition.at_forge,"training tab opens without attacking")
+	await tap("move_up")
+	check(game.pack.training_selection == 3,"training can cycle backward to the class row")
+	await tap("interact")
+	check(game.expedition.ledger.training_points() == 2,"locked signature cannot spend a point through the UI")
+	await tap("move_down")
 	await tap("move_down")
 	await tap("interact")
 	check(game.expedition.ledger.training_points() == 1 and game.route.fighter.discipline_mask == Discipline.STEP,"mapped selection buys the requested technique")
@@ -92,6 +153,19 @@ func run() -> void:
 	check(game.expedition.ledger.experience() == 240,"practice start does not add experience")
 	var cold := Expedition.new(path)
 	check(cold.at_forge and cold.route.fighter.discipline_mask == Discipline.STEP and cold.ledger.training_points() == 1,"trained technique survives full reload and restores fighter")
+	var v51_path := path+"-signature"
+	var v50 := ledger.snapshot()
+	v50.version = 50
+	v50.discipline_mask = Discipline.BRACE
+	var seed := FileAccess.open(v51_path,FileAccess.WRITE)
+	seed.store_string(JSON.stringify(v50))
+	seed.close()
+	var signature_run := Expedition.new(v51_path)
+	check(signature_run.at_forge and signature_run.learn_discipline(Discipline.SIGNATURE),"an existing v50 forge save can learn its new signature")
+	var reloaded := Expedition.new(v51_path)
+	check(reloaded.route.fighter.discipline_mask == (Discipline.BRACE|Discipline.SIGNATURE) and reloaded.ledger.training_points() == 0,"cold Continue restores the purchased signature and spent point")
+	for suffix in ["",".previous",".new",".previous.new"]:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(v51_path+suffix))
 	game.queue_free()
 	await process_frame
 	for suffix in ["",".previous",".new",".previous.new"]:

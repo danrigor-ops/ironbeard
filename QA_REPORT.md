@@ -294,3 +294,7 @@ Six added focused assertions verify the first crest respects the original lane, 
 ## Emberforge draft ram
 
 Nine focused assertions cover the dormant state, pressure wake, actual strike line, invulnerability during windup, physically reachable narrow footing, stock no-damage clear, runner-only cooling, and safe retraction without a false kill. The previous press and lower-catwalk checks still pass. 60 Godot suites passed (1,787 assertions), plus 578 alternate-route assertions. Five native frames captured; no measured human duration or new phone build.
+
+## Class signature training
+
+33 added checks cover per-hero requirements and point spending, no duplicate learning, mask validation, v50 migration, a cold reload after a real forge purchase, the locked menu row and actual fighter effects. Reprisal expires and affects only one heavy contact, Furnace Blood gives one refund even across multiple targets, and Deep Inscription still ignores environmental damage and is consumed by one weapon hit. Three native interface captures show locked, available and learned states. All 60 suites (1,820 assertions) and 578 alternate-route checks passed. No hardware or human-duration claim.

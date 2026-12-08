@@ -1697,8 +1697,15 @@ func hud() -> void:
 	if route.fighter.evade_feedback_ticks > 0:
 		draw_string(font,Vector2(120-font.get_string_size("SLIP",HORIZONTAL_ALIGNMENT_LEFT,-1,9).x,328),"SLIP",HORIZONTAL_ALIGNMENT_LEFT,-1,9,Color("#c9e4b6"))
 	var kit: Kit = route.fighter.kit
+	var skilled := (route.fighter.discipline_mask & Pack.Discipline.SIGNATURE) != 0
 	var charge := "FURY %d/3" % kit.fury if kit.id == Kit.DURGAN else ("WARD READY" if kit.ward else "WARD EMPTY")
-	if kit.id != Kit.BORIN:
+	if skilled and kit.id == Kit.DURGAN and kit.fury == Kit.FULL_FURY:
+		charge = "FURY READY / +12"
+	elif skilled and kit.id == Kit.THRAIN and kit.ward:
+		charge = "DEEP WARD READY"
+	elif kit.id == Kit.BORIN:
+		charge = "REPRISAL / HEAVY"
+	if kit.id != Kit.BORIN or route.fighter.reprisal_ticks > 0:
 		draw_string(font,Vector2(14,358),charge,HORIZONTAL_ALIGNMENT_LEFT,-1,9,Color("#e4c8a3"))
 	var stage := Guide.beat(route,expedition.drill)
 	if stage == Guide.Beat.HIDDEN or expedition.dirty:
