@@ -282,3 +282,7 @@ Exported `ddd03f1` with the same mobile controls and save filename. Verified com
 ## Private phone preview v7
 
 Exported `d45c0c0` with the same mobile controls and checkpoint filename. Verified the versioned pack, compressed WASM, and 15 simulated touch press/release mappings. The exact export source passed 249 assertions across the Watch Loft, Quarry Refuge, Trip Log, Counterweight and the clean route. An isolated v47 slot kept Durgan, his fitted weapon and temper, both trial wins and both best times. The Trip Log marked the older run partial without inventing time; later Blackstone facts remained unearned. Verified the live URL and unchanged owner-only audience. This is not a physical iPhone test, verified human duration or a public playable release.
+
+## Flooded Boulevard drain jets
+
+Nine added checks cover a harmless warning, live damage, once-per-burst contact, a new burst, phase offset, the dry center, two stock no-damage crossings and no submerged jet alerts. All 60 suites passed (1,772 checks, 32 Boulevard), plus 578 across four alternate loadouts. Captured five 640×360 native fixtures and reviewed the two new hazard frames. Not a physical device, first-time duration or final artwork result.

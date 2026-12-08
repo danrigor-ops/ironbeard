@@ -551,6 +551,7 @@ func _draw() -> void:
 	elif boulevard != null:
 		draw_texture(STEP_EXIT,Boulevard.SPILLWAY-Vector2(16,16),Color("#aeb9a0"))
 		draw_signal_latch(Boulevard.BRIDGE_WINCH,boulevard.shortcut_open)
+		draw_boulevard_jets(boulevard)
 		for p in [Vector2(444,41),Vector2(505,35),Vector2(566,41)]:
 			draw_texture(BANNER,p,Color("#a19b87"))
 	elif sluice != null:
@@ -1119,6 +1120,24 @@ func draw_spillway_tile(room: Spillway,t: String,p: Vector2,x: int,y: int) -> vo
 			draw_rect(wash,Color("#719b94"))
 			var crest_edge := Rect2(wash.position,Vector2(2,wash.size.y)) if lane == 0 else Rect2(wash.position+Vector2(0,wash.size.y-2),Vector2(wash.size.x,2))
 			draw_rect(crest_edge,Color("#c1ded1"))
+
+func draw_boulevard_jets(boulevard: Boulevard) -> void:
+	if boulevard.mode != Sluice.DRAINED:
+		return
+	for i in range(Boulevard.JETS.size()):
+		var area: Rect2 = Boulevard.JETS[i]
+		var live := boulevard.jet_live(i)
+		var warn := boulevard.jet_warning(i)
+		draw_rect(Rect2(area.position,Vector2(area.size.x,4)),Color("#334f4e"))
+		for x in range(4,int(area.size.x),8):
+			draw_rect(Rect2(area.position+Vector2(x,1),Vector2(3,2)),Color("#b1c8b6") if warn or live else Color("#789586"))
+		if live or warn:
+			draw_rect(area,Color("#739ea1") if live else Color("#a99365"),false,1.0)
+		if live:
+			for j in range(7):
+				var x := 3+posmod(j*11+i*17,int(area.size.x)-6)
+				var y := 4+posmod(j*7+boulevard.jet_tick*2,24)
+				draw_rect(Rect2(area.position+Vector2(x,y),Vector2(2,4)),Color("#b3d3cc"))
 
 func draw_boulevard_tile(boulevard: Boulevard, t: String, p: Vector2, x: int, y: int) -> void:
 	if t == "#":

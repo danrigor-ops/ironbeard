@@ -66,6 +66,43 @@ func _initialize() -> void:
 	alternate.configure(Sluice.DRAINED,false,false)
 	check(walk_to(alternate,SOUTH_SPAN) and walk_to(alternate,Boulevard.OUTLET-Vector2(32,0)),"new drained approach can reach the memorial without a prior bridge or gear")
 	check(not alternate.surging() and alternate.walkable(Boulevard.OUTLET),"drained route has no current and reaches the memorial stair")
+	var jets := Boulevard.new()
+	jets.configure(Sluice.DRAINED,false,false)
+	jets.player = Vector2(252,240)
+	jets.jet_tick = Boulevard.JET_WARN
+	check(jets.jet_warning(0) and not jets.jet_live(0),"visible foam warning precedes lower street damage")
+	jets.step(Vector2.ZERO)
+	check(jets.fighter.hp == 100,"warned drain does not hit early")
+	jets.jet_tick = Boulevard.JET_ON
+	jets.step(Vector2.ZERO)
+	check(jets.fighter.hp == 84 and jets.jet_live(0),"live jet hits a dwarf inside its marked footprint")
+	jets.step(Vector2.ZERO)
+	check(jets.fighter.hp == 84,"stationary dwarf only takes one hit per jet burst")
+	jets.jet_tick = Boulevard.JET_END
+	jets.step(Vector2.ZERO)
+	jets.jet_tick = Boulevard.JET_ON
+	jets.step(Vector2.ZERO)
+	check(jets.fighter.hp == 68,"new cycle restores contact after the vent goes quiet")
+	jets.player = Vector2(312,240)
+	jets.jet_tick = Boulevard.JET_ON-Boulevard.JET_OFFSET[1]
+	jets.step(Vector2.ZERO)
+	check(jets.jet_live(1) and not jets.jet_live(0) and jets.fighter.hp == 68,"second jet is offset; center stone is safe")
+	var crossing := Boulevard.new()
+	crossing.configure(Sluice.DRAINED,false,false)
+	crossing.player = Vector2(229,240)
+	crossing.jet_tick = Boulevard.JET_END
+	for i in range(50):
+		if crossing.player.x >= 310.0: break
+		crossing.step(Vector2.RIGHT)
+	check(crossing.player.x >= 310.0 and crossing.fighter.hp == 100,"stock dwarf crosses first quiet jet to the center stone")
+	crossing.jet_tick = Boulevard.JET_END-Boulevard.JET_OFFSET[1]
+	for i in range(72):
+		if crossing.player.x >= 432.0: break
+		crossing.step(Vector2.RIGHT)
+	check(crossing.player.x >= 432.0 and crossing.fighter.hp == 100,"stock dwarf waits on dry stones then reaches the east bank")
+	crossing.mode = Sluice.PRESSURE
+	crossing.jet_tick = Boulevard.JET_ON
+	check(not crossing.jet_live(0) and not crossing.jet_warning(0),"pressure span never shows submerged drain hazards")
 	var cold := Expedition.new(path)
 	street = enter_boulevard(cold)
 	check(street.mode == Sluice.DRAINED and street.refuge_read and street.shortcut_open and street.tide_tick == 0,"cold return restores only safe persistent facts")

@@ -191,3 +191,7 @@
 - **Private phone preview v7:** The same owner-only link now runs gameplay checkpoint `d45c0c0`. It adds the Watch Loft, Quarry Refuge and the local Trip Log without changing the save filename or access.
 - **Tested:** Godot Web export, cache-versioned pack, streamed engine validation and all 15 simulated touch inputs. The export source passed 249 focused and clean-route assertions. A v47 save kept its dwarf, equipment, Counterweight win and both personal-best records; the Trip Log starts partial with no invented times. Physical iPhone gameplay, Safari saves and first-time duration remain unverified.
 - **Next:** Deepen mandatory mid-campaign play and gather first-time observations on the refreshed preview.
+
+- **Flooded Boulevard lower route:** The exposed street now has two staggered drain jets, with clear warnings and dry stone between them. Time both crossings rather than simply trading the upper current for a free walk. The upper pressure span, refuge-wall clue and earned return bridge remain independent. No save schema change.
+- **Tested:** 60 Godot suites passed (1,772 assertions; 32 Boulevard checks) and 578 alternate-route assertions. The stock dwarf crossed both jets unhurt; an active jet caused one hit per burst, with a second burst able to hit again. Reviewed warning and live-jet frames from the native capture.
+- **Next:** Add more substance to the main route while preserving a safe, readable route on both sides of the sluice choice. Private playtest remains v7.
