@@ -2,7 +2,7 @@ extends "res://world/fallen_route.gd"
 ## The oath repeats the first attack. Testimony can remove that repeat, not the foe.
 const MAP := [
 	"####################",
-	"#..................#",
+	"#.U................#",
 	"#...##...##......#D#",
 	"#..............G...#",
 	"#..##..............#",
@@ -12,6 +12,7 @@ const MAP := [
 	"#.E................#",
 	"####################",
 ]
+const CLERK_ENTRY := Vector2(80,48)
 const ENTRY := Vector2(80,272)
 const WITNESS := Vector2(240,240)
 const KNIGHT := Vector2(464,176)
@@ -20,6 +21,7 @@ const MAX_HP := 128
 
 var sluice_requested := false
 var evidence := false
+var via_clerk := false
 var oath_broken := false
 var echo := false
 var first_parried := false

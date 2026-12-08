@@ -95,6 +95,8 @@ static func entry(id: String, data: Dictionary) -> Dictionary:
 				return card(step[1],"STORY",step[2],"Optional: the west wing leads to the trapped medic.")
 			if step[0] == "iron_colossus" and not data.get("quench_pattern",false):
 				return card(step[1],"STORY",step[2],"Optional: the north-east stair hides a third temper.")
+			if step[0] == "hollow_knight" and data.get("blackstone_exit_order",false) and not data.get("quarry_register",false):
+				return card(step[1],"STORY",step[2],"Optional: use the signed order at the loft's far stair.")
 			if step[0] == "hollow_knight" and not data.get("blackstone_exit_order",false):
 				return card(step[1],"STORY",step[2],"Optional: the east granary stair leads to the watch loft.")
 			if step[0] == "drowned_king":

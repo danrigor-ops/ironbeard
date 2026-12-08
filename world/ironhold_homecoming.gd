@@ -31,6 +31,7 @@ var common_oven := false
 var keeper_workbench := false
 var triage_rescued := false
 var unbound_names := false
+var quarry_register := false
 var salvage := "none"
 var page := -1
 var bell_ticks := 0
@@ -66,6 +67,8 @@ func step(heading: Vector2, action := "", guard := false) -> void:
 	super.step(heading,"interact" if action == "interact" else "",false)
 
 func witness_line() -> String:
+	if quarry_register:
+		return "Thirty-six names from the quarry. This time the sentry signs alongside them."
 	if unbound_names and royal_record:
 		return "The names come first now. The king’s confession is below them."
 	if unbound_names and named_refuge:

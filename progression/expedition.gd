@@ -24,6 +24,7 @@ const Spillway = preload("res://world/sunken_spillway.gd")
 const Boulevard = preload("res://world/sunken_boulevard.gd")
 const Sluice = preload("res://world/sunken_sluice.gd")
 const Hall = preload("res://world/blackstone_oath_hall.gd")
+const Quarry = preload("res://world/blackstone_quarry_refuge.gd")
 const Loft = preload("res://world/blackstone_watch_loft.gd")
 const Granary = preload("res://world/blackstone_granary.gd")
 const Cistern = preload("res://world/blackstone_cistern.gd")
@@ -64,6 +65,7 @@ var cistern_return: Bastion
 var bastion_return: Bastion
 var granary_return: Granary
 var loft_return: Granary
+var quarry_return: Loft
 var hall_return: Hall
 var sluice_return: Sluice
 var spillway_return: Boulevard
@@ -116,6 +118,7 @@ func _enter_barracks(practice: bool) -> void:
 	bastion_return = null
 	granary_return = null
 	loft_return = null
+	quarry_return = null
 	hall_return = null
 	sluice_return = null
 	spillway_return = null
@@ -615,6 +618,29 @@ func _leave_watch_loft() -> void:
 			previous.fighter = ready
 	route.status = "The order is safe. One sentry tried to get them out." if ledger.data.blackstone_exit_order else "The east watch loft can be tried again."
 
+func _enter_quarry(loft: Loft) -> void:
+	loft.refuge_requested = false
+	quarry_return = loft
+	var quarry := Quarry.new()
+	quarry.fighter = loft.fighter
+	quarry.restore_refuge(ledger.data.quarry_anchor,ledger.data.quarry_register)
+	route = quarry
+
+func _leave_quarry() -> void:
+	route = quarry_return
+	quarry_return = null
+	route.player = Loft.REFUGE
+
+func _quarry_to_hall() -> void:
+	var from := loft_return
+	quarry_return = null
+	loft_return = null
+	_enter_hall(from)
+	var hall := route as Hall
+	hall.via_clerk = true
+	hall.player = Hall.CLERK_ENTRY
+	hall.status = "The clerk's passage leaves you at the north balcony."
+
 func _enter_hall(granary: Granary) -> void:
 	granary.hall_requested = false
 	granary_return = granary
@@ -1037,6 +1063,7 @@ func _open_homecoming() -> void:
 	home.keeper_workbench = ledger.data.keeper_workbench
 	home.triage_rescued = ledger.data.triage_rescued
 	home.unbound_names = ledger.data.unbound_names
+	home.quarry_register = ledger.data.quarry_register
 	home.finished = ledger.data.homecoming_seen
 	home.shift_mastered = ledger.data.second_shift
 	home.freight_mastered = ledger.data.counterweight
@@ -1115,7 +1142,7 @@ func journey_segment() -> int:
 	if route is Terrace or route is Wings or route is Triage or route is Command: return 5
 	if route is Furnace or route is Patterns or route is Quench or route is Slag or route is Casting: return 4
 	if route is Sluice or route is Boulevard or route is Spillway or route is Memorial: return 3
-	if route is Bastion or route is Cistern or route is Granary or route is Hall or route is Loft: return 2
+	if route is Bastion or route is Cistern or route is Granary or route is Hall or route is Loft or route is Quarry: return 2
 	if route is Mine or route is Survey or route is Cable or route is Canal or route is Den: return 1
 	return 0
 
@@ -1388,12 +1415,27 @@ func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 		if route.returned:
 			_leave_hall()
 		return
+	if route is Quarry:
+		var quarry := route as Quarry
+		if quarry.pinned and ledger.pin_quarry_anchor():
+			dirty = true
+		if quarry.claimed and ledger.read_quarry_register():
+			dirty = true
+		if dirty:
+			save_pending()
+		if quarry.hall_requested and ledger.data.quarry_register:
+			_quarry_to_hall()
+		elif route.returned:
+			_leave_quarry()
+		return
 	if route is Loft:
 		if route.claimed and ledger.recover_exit_order():
 			dirty = true
 		if dirty:
 			save_pending()
-		if route.returned:
+		if (route as Loft).refuge_requested and ledger.data.blackstone_exit_order:
+			_enter_quarry(route as Loft)
+		elif route.returned:
 			_leave_watch_loft()
 		return
 	if route is Granary:
@@ -1664,6 +1706,9 @@ func reset_or_drill() -> void:
 	elif route is Hall:
 		save_pending()
 		_leave_hall(true)
+	elif route is Quarry:
+		save_pending()
+		_leave_quarry()
 	elif route is Loft:
 		save_pending()
 		_leave_watch_loft()

@@ -274,3 +274,7 @@ Exported `ddd03f1` with the same mobile controls and save filename. Verified com
 ## Blackstone Watch Loft
 
 21 focused assertions cover collision, genuine projectile travel and crossings, clear order of events, taking the first rope from either side, a real damage hit, zero-damage escape, one-time XP, branch return and cold restoration. All 59 Godot suites passed (1,742 assertions), plus 578 alternate-route assertions. Four native fixture frames were reviewed; no human duration or device test.
+
+## Blackstone Quarry Refuge
+
+21 focused assertions verify v49 migration, the signed order prerequisite, closed and moving bridge collision, reversible routing, long-term anchor state, independent 55 XP and register, actual north balcony arrival, the untouched boss and evidence, cleanup of travel references and the witness-wall reaction. All 60 Godot suites passed (1,763 assertions), plus 578 alternate-route assertions. Reviewed five native fixture frames. No human duration validation.

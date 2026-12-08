@@ -183,3 +183,7 @@
 - **Blackstone Watch Loft (v49):** After setting the granary scale, take the optional east stair. Draw fire on the two brass plates and step out of the actual projectile paths. The bolts cut the ropes holding a barred niche, revealing a signed quarry evacuation order for 45 XP. The original hall, dispatch evidence and bread contract are independent.
 - **Tested:** All 59 Godot suites passed (1,742 assertions; 21 Watch Loft checks), plus 578 alternate-route assertions. Four native fixture frames reviewed. A cold return restores the recovered order and both cuts. Private preview remains v6.
 - **Next:** Give the signed order a physical and narrative payoff in an additional Blackstone route, rather than just another collectible.
+
+- **Blackstone Quarry Refuge (v50):** The Watch Loft's signed order opens the quarry stair. Transfer one weight between two real spans, reverse it from the center if needed, and pin both crossings permanently from the far bank. The register names thirty-six evacuees and opens a clerk's stair to the Hall's north balcony. It does not break the Hollow Knight's oath or skip combat. Ironhold's witness wall reflects the discovery.
+- **Tested:** 60 Godot suites (1,763 assertions, 21 focused), plus 578 alternate-route assertions. Five native frames reviewed, with brighter bridge edges to distinguish open spans from gaps. The branch and both pinned crossings persist safely. The private web build is unchanged.
+- **Next:** Refresh the owner-only preview with the Blackstone branch and Trip Log; then deepen another mid-campaign route.

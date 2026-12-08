@@ -9,11 +9,12 @@ const MAP := [
 	"#....#..####.......#",
 	"#..P.............X.#",
 	"#....#........#D####",
-	"#....#........#..C.#",
+	"#....#........#..CQ#",
 	"####################",
 ]
 const ENTRY := Vector2(80,144)
 const GATE := Vector2(496,240)
+const REFUGE := Vector2(592,272)
 const RECEIPT := Vector2(560,272)
 const BAITS := [Vector2(112,112),Vector2(112,208)]
 const LAUNCH := [Vector2(560,112),Vector2(560,208)]
@@ -30,6 +31,7 @@ var cut: Array[bool] = [false,false]
 var settle := 0
 var rope_flash: Array[int] = [0,0]
 var latch_flash := 0
+var refuge_requested := false
 
 func _init() -> void:
 	player = ENTRY
@@ -99,6 +101,8 @@ func hint() -> String:
 		return "Q / START: Back to granary"
 	if player.distance_to(ENTRY) < 26.0:
 		return "E / B: Back to the granary"
+	if player.distance_to(REFUGE) < 24.0 and claimed:
+		return "E / B: Quarry refuge"
 	if shortcut_open and player.distance_to(RECEIPT) < 26.0:
 		return "Exit order recovered" if claimed else "E / B: Take the exit order"
 	if not shortcut_open and player.distance_to(GATE) < 35.0:
@@ -108,6 +112,8 @@ func hint() -> String:
 func interact() -> void:
 	if player.distance_to(ENTRY) < 26.0:
 		returned = true
+	elif claimed and player.distance_to(REFUGE) < 24.0:
+		refuge_requested = true
 	elif shortcut_open and not claimed and player.distance_to(RECEIPT) < 26.0:
 		claimed = true
 		status = "Exit order: let the quarry families go. Beneath it, a second hand: No exceptions."
