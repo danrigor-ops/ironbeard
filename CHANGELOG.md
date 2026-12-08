@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Below half health, the Drowned King follows his tide with a separately warned backwash and leaves a longer opening after both waves.
 - The drained Flooded Boulevard now has two alternating jets and a safe foothold; the upper pressure route still rewards bracing.
 - The Blackstone exit order now opens Quarry Refuge, two permanent spans and an alternate path into the Oath Hall.
 - Added the Blackstone Watch Loft: lure real crossbow bolts into the ropes holding a signed exit order.

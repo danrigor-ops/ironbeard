@@ -1074,9 +1074,12 @@ func draw_memorial_tile(memorial: Memorial, t: String, p: Vector2, x: int, y: in
 
 func draw_memorial_tide(memorial: Memorial) -> void:
 	var rising := memorial.attack == Memorial.Attack.TIDE and memorial.foe_state == Route.Sentry.WINDUP
-	if not rising and memorial.wash == 0:
-		return
-	var zone := memorial.tide
+	if memorial.wash > 0:
+		draw_memorial_lane(memorial,memorial.wash_lane,false,false)
+	if rising:
+		draw_memorial_lane(memorial,memorial.tide,true,memorial.backwash)
+
+func draw_memorial_lane(memorial: Memorial,zone: Rect2,rising: bool,return_wave: bool) -> void:
 	for y in range(int(zone.position.y/32),ceili(zone.end.y/32)):
 		for x in range(int(zone.position.x/32),ceili(zone.end.x/32)):
 			if memorial.tile(Vector2i(x,y)) == "#":
@@ -1086,10 +1089,10 @@ func draw_memorial_tide(memorial: Memorial) -> void:
 			var patch := Rect2(p,Vector2(32,32)).intersection(zone)
 			if not patch.has_area() or memorial.sheltered(p+Vector2(16,16)):
 				continue
-			draw_rect(patch,Color(0.16,0.57,0.57,0.28 if rising else 0.55))
+			draw_rect(patch,Color(0.37,0.60,0.69,0.44) if return_wave else Color(0.16,0.57,0.57,0.28 if rising else 0.55))
 			var phase := posmod(x*11+y*7+clock/(4 if rising else 2),22)
 			var at := patch.position+Vector2(phase+1,floorf(patch.size.y*0.6))
-			draw_rect(Rect2(at,Vector2(7,1)),Color("#799c95") if rising else Color("#b1d2c6"))
+			draw_rect(Rect2(at,Vector2(7,1)),Color("#bcdfeb") if return_wave else (Color("#799c95") if rising else Color("#b1d2c6")))
 	var line_y := zone.end.y if zone.position.y < 100 else zone.position.y
 	draw_line(Vector2(zone.position.x,line_y),Vector2(zone.end.x,line_y),Color("#91ac9b"),1,false)
 

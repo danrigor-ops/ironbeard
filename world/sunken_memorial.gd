@@ -23,6 +23,7 @@ const SIDE_STONE := Rect2(416,128,32,32)
 const NORTH_TIDE := Rect2(288,32,288,144)
 const SOUTH_TIDE := Rect2(288,176,288,112)
 const MAX_HP := 150
+const BACKWASH_WARNING := 44
 
 enum Attack { CLEAVE, TIDE }
 
@@ -35,6 +36,9 @@ var attack := Attack.CLEAVE
 var next_attack := Attack.CLEAVE
 var tide := NORTH_TIDE
 var wash := 0
+var wash_lane := NORTH_TIDE
+var double_tide := false
+var backwash := false
 
 func _init() -> void:
 	player = ENTRY
@@ -58,6 +62,7 @@ func tide_threatens(point: Vector2) -> bool:
 
 func sentry_step() -> void:
 	var toward := player-enemy
+	wash = maxi(0,wash-1)
 	match foe_state:
 		Sentry.WATCH:
 			if toward.length() > 176.0 or not clear_line(enemy,player):
@@ -68,8 +73,11 @@ func sentry_step() -> void:
 				next_attack = Attack.CLEAVE
 				tide = NORTH_TIDE if player.y < 176.0 else SOUTH_TIDE
 				foe_state = Sentry.WINDUP
-				foe_ticks = 48 if foe_hp <= MAX_HP/2 else 59
-				status = "The north channel is filling. Move to high stone." if tide == NORTH_TIDE else "The south channel is filling. Move to high stone."
+				double_tide = foe_hp <= MAX_HP/2
+				backwash = false
+				foe_ticks = 48 if double_tide else 59
+				var name := "North" if tide == NORTH_TIDE else "South"
+				status = name+" flood, then backwash. Watch both channels." if double_tide else name+" channel fills. Move to high stone."
 			elif toward.length() <= 58.0:
 				attack = Attack.CLEAVE
 				next_attack = Attack.TIDE
@@ -85,15 +93,21 @@ func sentry_step() -> void:
 			var outcome := "miss"
 			if attack == Attack.TIDE:
 				wash = 18
+				wash_lane = tide
 				if tide_threatens(player):
-					outcome = fighter.take_damage(27,Vector2.ZERO)
+					outcome = fighter.take_damage(23 if backwash else 27,Vector2.ZERO)
+				if double_tide and not backwash:
+					backwash = true
+					tide = SOUTH_TIDE if tide == NORTH_TIDE else NORTH_TIDE
+					foe_ticks = BACKWASH_WARNING
+					status = "South backwash! Return north or find high stone." if tide == SOUTH_TIDE else "North backwash! Return south or find high stone."
+					return
 			elif toward.length() <= 66.0 and toward.normalized().dot(foe_direction) >= 0.20 and clear_line(enemy,player):
 				outcome = fighter.take_damage(30,-toward)
 			foe_state = Sentry.STAGGER if outcome == "perfect" else Sentry.RECOVER
-			foe_ticks = 50 if outcome == "perfect" else (41 if attack == Attack.TIDE else 32)
-			status = "The crown blade catches on Borin's shield." if outcome == "perfect" else ("The tide crests. The king is open." if attack == Attack.TIDE else "The king has overcommitted to the cut.")
+			foe_ticks = 50 if outcome == "perfect" else ((54 if backwash else 41) if attack == Attack.TIDE else 32)
+			status = "The crown blade catches on your guard." if outcome == "perfect" else ("The water recedes. Strike now." if attack == Attack.TIDE else "The king has overcommitted to the cut.")
 		Sentry.RECOVER, Sentry.STAGGER:
-			wash = maxi(0,wash-1)
 			foe_ticks -= 1
 			if foe_ticks <= 0:
 				foe_state = Sentry.WATCH
@@ -116,6 +130,8 @@ func restore_victory() -> void:
 	foe_state = Sentry.DEAD
 	foe_hp = 0
 	wash = 0
+	backwash = false
+	double_tide = false
 	shortcut_open = true
 	status = "The king falls. Behind the memorial, the old Emberforge stairs open."
 

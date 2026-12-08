@@ -286,3 +286,7 @@ Exported `d45c0c0` with the same mobile controls and checkpoint filename. Verifi
 ## Flooded Boulevard drain jets
 
 Nine added checks cover a harmless warning, live damage, once-per-burst contact, a new burst, phase offset, the dry center, two stock no-damage crossings and no submerged jet alerts. All 60 suites passed (1,772 checks, 32 Boulevard), plus 578 across four alternate loadouts. Captured five 640×360 native fixtures and reviewed the two new hazard frames. Not a physical device, first-time duration or final artwork result.
+
+## Drowned King backwash
+
+Six added focused assertions verify the first crest respects the original lane, the reverse lane stays fixed, the second warning isn't a punish window, a stationary dwarf in danger takes actual return-wave damage, the king's longer recovery, and safe movement across both warnings. The stock-axe assisted win asserts that the backwash occurred. All 60 suites passed (1,778 assertions, 24 Memorial), plus 578 alternate-route assertions. Four 640×360 fixtures captured, with the reverse warning checked visually. No new phone deployment or human playtime result.

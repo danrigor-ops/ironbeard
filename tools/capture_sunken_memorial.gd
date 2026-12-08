@@ -15,7 +15,7 @@ func capture() -> void:
 	game.expedition.route = r
 	game.route = r
 	var path := OS.get_cmdline_user_args()[0]
-	for i in range(3):
+	for i in range(4):
 		if i == 0:
 			r.has_names = true
 			r.player = Memorial.NAMES+Vector2(0,18)
@@ -27,6 +27,15 @@ func capture() -> void:
 		if i == 2:
 			r.foe_ticks = 1
 			r.step(Vector2.ZERO)
+		if i == 3:
+			r.foe_state = Memorial.Sentry.WATCH
+			r.foe_hp = 72
+			r.next_attack = Memorial.Attack.TIDE
+			r.player = Vector2(446,188)
+			r.step(Vector2.ZERO)
+			r.player = Vector2(446,164)
+			r.foe_ticks = 1
+			r.step(Vector2.ZERO)
 		game.clock = i*22
 		game.queue_redraw()
 		await process_frame
@@ -36,5 +45,5 @@ func capture() -> void:
 			printerr("FAIL: native memorial frame ",i)
 			quit(1)
 			return
-	print("Drowned King Memorial: captured 3 native gameplay frames (640x360).")
+	print("Drowned King Memorial: captured 4 native gameplay frames (640x360).")
 	quit()
