@@ -7,6 +7,7 @@ const Warden = preload("res://world/forgotten_warden_sanctum.gd")
 const Workshop = preload("res://world/forgotten_echo_workshop.gd")
 const Works = preload("res://world/forgotten_first_works.gd")
 const Command = preload("res://world/citadel_command_hall.gd")
+const Clinic = preload("res://progression/clinic_kit.gd")
 const Triage = preload("res://world/citadel_triage_post.gd")
 const Wings = preload("res://world/citadel_salvage_wings.gd")
 const Terrace = preload("res://world/citadel_ash_terrace.gd")
@@ -296,6 +297,47 @@ func _offer_survey_reward() -> void:
 		note = store.issue
 		return
 	note = "The survey gave us a relief shaft. T / D-pad Right: take the lift to Pumpworks."
+
+func pack_clinic_kit(id: String) -> bool:
+	if not at_forge or dirty:
+		return false
+	var prior := ledger.snapshot()
+	if not ledger.pack_clinic_kit(id):
+		return false
+	if not store.save_checkpoint(ledger.snapshot()):
+		ledger.restore(prior)
+		note = store.issue
+		return false
+	note = ""
+	return true
+
+func use_field_treatment() -> bool:
+	# The clinic kit takes priority only if it can help. Neither treatment
+	# is consumed on a failed checkpoint write.
+	if at_forge or drill or route is Home or route.fighter.hp <= 0 or dirty:
+		return false
+	var patient := route.fighter
+	var id: String = ledger.data.clinic_kit
+	if not Clinic.ready(ledger.data) or (id == Clinic.WRAP and patient.hp >= 100) or (id == Clinic.SALT and patient.stamina >= Fighter.MAX_STAMINA):
+		return use_bell_dressing()
+	var prior := ledger.snapshot()
+	if not ledger.spend_clinic_kit():
+		return false
+	if not store.save_checkpoint(ledger.snapshot()):
+		ledger.restore(prior)
+		note = store.issue
+		return false
+	note = ""
+	var amount: int = Clinic.AMOUNT[id]
+	if id == Clinic.WRAP:
+		var gained := mini(100-patient.hp,amount)
+		patient.hp += gained
+		route.status = "Red Wrap: +%d health." % gained
+	else:
+		var gained := mini(Fighter.MAX_STAMINA-patient.stamina,amount)
+		patient.stamina += gained
+		route.status = "Ember Salts: +%d stamina." % gained
+	return true
 
 func use_bell_dressing() -> bool:
 	if at_forge or drill or route is Home or route.fighter.hp <= 0 or route.fighter.hp >= 100 or dirty:

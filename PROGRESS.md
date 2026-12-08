@@ -144,3 +144,7 @@
 - **Citadel Triage Post (v42):** Find Nera in the Ash Citadel and lead her through two ward banks with different warning cycles. She follows terrain-safe footsteps and retreats to the alcove if caught; the mission remains retryable. Escort her to the stair for 65 XP and a new Ironhold clinic scene. The record-versus-supplies choice and the Ash General are unchanged.
 - **Tested:** 53 Godot suites passed (1,525 assertions, including 31 focused checks), plus 578 alternate-route assertions. Reviewed four native frames. Private phone preview unchanged.
 - **Next:** Let the rescued medic offer a practical Ironhold service, then expand optional routes in the late game.
+
+- **Nera’s clinic (v43):** After the Citadel rescue, the Field Pack at Ironhold lets you pack either the Red Wrap (health) or Ember Salts (stamina). One shared dose refills after the Ash General and Ancient Warden milestones. Swapping treatments, dying or saving and reloading does not create an extra dose. A Bell dressing is still available when no clinic treatment can help.
+- **Tested:** 54 Godot suites passed (1,546 assertions, including 21 focused checks), plus 578 alternate-route assertions. Reviewed five native frames. Private preview remains at the Quench Annex; no human duration claim.
+- **Next:** Expand the Forgotten Kingdom late-game route and refresh the private preview after testing these new optional encounters.

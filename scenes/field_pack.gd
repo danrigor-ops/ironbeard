@@ -1,5 +1,6 @@
 extends RefCounted
 ## Small pause overlay with one swappable equipment slot and bound progression materials.
+const Clinic = preload("res://progression/clinic_kit.gd")
 const Journal = preload("res://progression/contract_journal.gd")
 const SCROLL = preload("res://art/vendor/spritecook/scroll.png")
 const Gear = preload("res://progression/field_gear.gd")
@@ -19,21 +20,38 @@ var training_page := false
 var journal_page := false
 var journal_selection := 0
 var training_selection := 0
+var clinic_page := false
+var clinic_selection := 0
 
 func start(ex: Expedition) -> void:
 	open = true
 	training_page = false
 	journal_page = false
+	clinic_page = false
+	clinic_selection = maxi(0,Clinic.CHOICES.find(ex.ledger.data.clinic_kit))
 	selected = maxi(0,ex.ledger.body_armour_ids().find(ex.ledger.data.body_armour))
 
 func input(ex: Expedition) -> void:
+	if Input.is_action_just_pressed("bell_dressing") and ex.ledger.data.triage_rescued:
+		clinic_page = not clinic_page
+		training_page = false
+		journal_page = false
+		return
 	if Input.is_action_just_pressed("light"):
+		clinic_page = false
 		training_page = not training_page
 		journal_page = false
 		return
 	if Input.is_action_just_pressed("heavy"):
+		clinic_page = false
 		journal_page = not journal_page
 		training_page = false
+		return
+	if clinic_page:
+		if Input.is_action_just_pressed("move_up") or Input.is_action_just_pressed("move_down") or Input.is_action_just_pressed("move_left") or Input.is_action_just_pressed("move_right"):
+			clinic_selection = 1-clinic_selection
+		elif Input.is_action_just_pressed("interact"):
+			ex.pack_clinic_kit(Clinic.CHOICES[clinic_selection])
 		return
 	if journal_page:
 		var count := Journal.ids(ex.ledger.data).size()
@@ -70,9 +88,12 @@ func paint(canvas: Node2D,ex: Expedition) -> void:
 	canvas.draw_rect(Rect2(48,34,544,292),Color("#241d22"))
 	canvas.draw_rect(Rect2(48,34,544,292),Color("#8d6e59"),false)
 	canvas.draw_rect(Rect2(52,38,536,284),Color("#4e3d37"),false)
-	line(canvas,67,65,"JOURNAL" if journal_page else ("TRAINING" if training_page else "FIELD PACK"),24,GOLD)
+	line(canvas,67,65,"NERA’S CLINIC" if clinic_page else ("JOURNAL" if journal_page else ("TRAINING" if training_page else "FIELD PACK")),24,GOLD)
 	line(canvas,255,63,"J / X  %s   ·   K / Y  %s   ·   I / R3  Close" % ["Pack" if training_page else "Training","Pack" if journal_page else "Journal"],12,MUTED)
 	canvas.draw_rect(Rect2(65,77,510,1),Color("#675349"))
+	if clinic_page:
+		paint_clinic(canvas,ex)
+		return
 	if journal_page:
 		paint_journal(canvas,ex)
 		return
@@ -102,7 +123,9 @@ func paint(canvas: Node2D,ex: Expedition) -> void:
 	canvas.draw_texture(CUBE,Vector2(335,187))
 	line(canvas,368,193,"Royal Forge Iron  %d" % ex.ledger.iron(),13)
 	line(canvas,368,212,"Blacksteel  %d" % ex.ledger.blacksteel_stock(),13)
-	if ex.ledger.data.bell_restored and not ex.ledger.data.bell_dressing_used:
+	if ex.ledger.data.triage_rescued:
+		line(canvas,470,212,"CLINIC  C / L3",10,GOLD)
+	elif ex.ledger.data.bell_restored and not ex.ledger.data.bell_dressing_used:
 		line(canvas,490,212,"DRESSING C / L3",10,GOLD)
 	canvas.draw_rect(Rect2(65,226,510,1),Color("#675349"))
 	if id == Gear.COAT:
@@ -125,6 +148,31 @@ func paint(canvas: Node2D,ex: Expedition) -> void:
 		footer = ex.note
 	line(canvas,67,303,footer,13,MUTED)
 
+
+func paint_clinic(canvas: Node2D,ex: Expedition) -> void:
+	line(canvas,67,103,"ONE SHARED DOSE",13,GOLD)
+	line(canvas,335,103,Clinic.status_label(ex.ledger.data),13,GOLD)
+	for i in Clinic.CHOICES.size():
+		var id: String = Clinic.CHOICES[i]
+		var x := 65+i*255
+		var selected_choice := i == clinic_selection
+		var tone := Color("#e0ae8c") if id == Clinic.WRAP else Color("#bad2af")
+		canvas.draw_rect(Rect2(x,115,246,85),Color("#49362f") if selected_choice else Color("#332a2c"))
+		canvas.draw_rect(Rect2(x,115,246,85),tone if selected_choice else Color("#675349"),false)
+		canvas.draw_texture(CUBE,Vector2(x+10,126),tone)
+		line(canvas,x+36,145,Clinic.LABEL[id],19,tone)
+		var effect := "Restores up to %d %s" % [Clinic.AMOUNT[id],"health" if id == Clinic.WRAP else "stamina"]
+		line(canvas,x+13,170,effect,14)
+		if id == ex.ledger.data.clinic_kit:
+			line(canvas,x+13,187,"PACKED",11,GOLD)
+	canvas.draw_rect(Rect2(65,211,510,1),Color("#675349"))
+	line(canvas,67,235,"Refills after the Ash General and Ancient Warden fights.",14,GOLD)
+	line(canvas,67,256,"C / L3 in the field uses the kit, then falls back to a Bell dressing.",12,PALE)
+	line(canvas,67,278,"Change treatment at Ironhold. Swapping does not refill it.",13,MUTED)
+	var message := "A / D or stick: Select   ·   E / B: Pack   ·   C / L3: Back" if ex.at_forge else "Return to Ironhold’s First Forge to change treatment.   ·   C / L3: Back"
+	if not ex.note.is_empty():
+		message = ex.note
+	line(canvas,67,305,message,12,MUTED)
 
 func paint_journal(canvas: Node2D,ex: Expedition) -> void:
 	var data := ex.ledger.data

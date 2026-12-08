@@ -234,3 +234,7 @@ Godot 4.7.2 Web non-threaded release export from development checkpoint `e36851f
 ## Citadel Triage Post
 
 31 focused assertions cover save migration, staggered pulse warnings and damage, medic fallback, optional entry without selecting a salvage load, actual terrain and on-foot escort through both safe windows, the one-time handover and 65 XP, cold reload and epilogue dialogue. All 53 Godot suites passed (1,525 assertions), plus 578 alternate-route assertions. Four native 640×360 frames reviewed. Phone preview unchanged; human campaign timing unverified.
+
+## Ironhold clinic
+
+21 focused assertions cover v42 migration, invalid dose markers, real keyboard menu and field controls, forge-only recipe swaps, rollback after a failed write, capped healing, exact stamina gain, existing Bell dressing compatibility, cold reload and milestone-only refill. All 54 Godot suites passed (1,546 assertions), plus 578 alternate-route assertions. Five native 640×360 frames reviewed. The private phone build was not updated in this batch.

@@ -121,7 +121,7 @@ func _physics_process(_dt: float) -> void:
 			pack.input(expedition)
 		queue_redraw()
 		return
-	if Input.is_action_just_pressed("bell_dressing") and expedition.use_bell_dressing():
+	if Input.is_action_just_pressed("bell_dressing") and expedition.use_field_treatment():
 		field_audio.play_cue("heal")
 		queue_redraw()
 		return
@@ -1273,6 +1273,8 @@ func draw_forge() -> void:
 	draw_string(font,Vector2(36,41),"IRONHOLD  /  THE FIRST FORGE",HORIZONTAL_ALIGNMENT_LEFT,-1,24,Color("#f4d9a6"))
 	if expedition.ledger.training_points() > 0 and expedition.ledger.data.discipline_mask != Pack.Discipline.ALL:
 		draw_string(font,Vector2(434,40),"TRAINING   I / R3, THEN J / X",HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color("#deb780"))
+	if expedition.ledger.data.triage_rescued:
+		draw_string(font,Vector2(36,310),"CLINIC  I / R3, THEN C / L3",HORIZONTAL_ALIGNMENT_LEFT,-1,10,Color("#bacbb3"))
 	draw_string(font,Vector2(409,83),"NOTICE BOARD  I / R3, THEN K / Y",HORIZONTAL_ALIGNMENT_LEFT,-1,10,Color("#d6b284"))
 	draw_string(font,Vector2(36,66),"The smith: Brace for the blow, or roll clear?" if fitting_tab else ("The smith: Good iron. You want a wider swing, or a quicker axe?" if expedition.ledger.data.hero == Kit.BORIN else "The smith: Tell me how you fight. Then we can talk about the hammer."),HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("#ddbd96"))
 	var hero: String = expedition.ledger.data.hero
@@ -1549,6 +1551,9 @@ func hud() -> void:
 	draw_rect(Rect2(15,332,route.fighter.hp,3),Color("#c06152"))
 	draw_rect(Rect2(14,342,102,5),Color("#344038"))
 	draw_rect(Rect2(15,343,route.fighter.stamina,3),Color("#a0aa6b"))
+	if Pack.Clinic.ready(expedition.ledger.data):
+		var supply := "WRAP C / L3" if expedition.ledger.data.clinic_kit == Pack.Clinic.WRAP else "SALTS C / L3"
+		draw_string(font,Vector2(14,328),supply,HORIZONTAL_ALIGNMENT_LEFT,-1,9,Color("#c9e4b6"))
 	if route.fighter.evade_feedback_ticks > 0:
 		draw_string(font,Vector2(120-font.get_string_size("SLIP",HORIZONTAL_ALIGNMENT_LEFT,-1,9).x,328),"SLIP",HORIZONTAL_ALIGNMENT_LEFT,-1,9,Color("#c9e4b6"))
 	var kit: Kit = route.fighter.kit
