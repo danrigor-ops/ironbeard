@@ -268,3 +268,6 @@
 
 - **Expanded expedition journal:** Five notices now guide the quarry, third temper, trapped medic, return aqueduct and night crew's register. Each appears once its region or entrance is relevant and tracks the earned reward, not just discovery. The journal scrolls through up to eleven entries in a six-row viewport with the story first and a position indicator.
 - **Tested:** 61 Godot headless suites / 2,001 assertions; 63 focused journal assertions include input wrapping, actual late entry conditions, native font-width checks and read-only interaction. No new save format or web deployment. Private preview remains v12.
+
+- **Class mastery (v60):** An eighth training choice follows each signature. Borin can cash in his reprisal on a quick light hit; Durgan builds Fury on a perfect block; Thrain recovers stamina when a weapon spends his ward. The prerequisite footer names the hero's signature. Existing saves keep their former skills without granting mastery.
+- **Tested:** 61 Godot headless suites / 2,028 assertions; 109 training assertions cover prerequisite, purchase, legacy rejection, class combat effects, real menu input and font width. No new phone deployment; private preview remains v12.

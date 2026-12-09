@@ -49,6 +49,10 @@ func unblocked_damage(amount: int, source: Vector2, ward_bonus := 0) -> int:
 		return maxi(0,amount-strength)
 	return amount
 
+func perfect_guard() -> void:
+	if id == DURGAN:
+		_build_fury()
+
 func _build_fury() -> void:
 	if fury < FULL_FURY:
 		fury += 1

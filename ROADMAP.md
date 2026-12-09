@@ -15,3 +15,4 @@ The Forgotten Kingdom now has a linked optional Archive → Return Aqueduct → 
 The Return Aqueduct now has a route-exclusive gear reward and a safe fitting point; the next content expansion should add an authored combat encounter with its own decision.
 The Return Aqueduct supports an optional two-mode riveter encounter with a persistent, one-time win. Later content should add enemies with reusable authored behaviours and varied arena layouts, not require repeated fights on the same route.
 The Journal now tracks five previously hidden side routes and supports a scrollable six-row layout. Remaining content priorities are broader authored dungeon routes, distinct enemies, class progression, and an observed first-time playtest.
+The eighth training choice is class-specific and introduces a different combat decision for each dwarf. Full three-branch trees remain outstanding.

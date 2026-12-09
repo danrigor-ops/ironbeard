@@ -97,8 +97,51 @@ func check_signatures() -> void:
 	ward.take_damage(18,Vector2.LEFT)
 	check(ward.hp == 89 and not ward.kit.ward,"deep ward absorbs 14 from exactly one weapon hit")
 
+func check_masteries() -> void:
+	for hero: String in Ledger.Kit.IDS:
+		var state := Ledger.new_run(hero)
+		for key in ["sentinel","cache","returned","signal","shift_log","gatekeeper","pump_bled","crew_rescued","devourer"]:
+			state[key] = true
+		var l := Ledger.new()
+		check(l.restore(state) and l.training_points() == 3,"campaign level four opens the third point: "+hero)
+		check(not l.learn(Discipline.MASTERY),"mastery requires the class signature")
+		check(l.learn(Discipline.prerequisite(hero)) and not l.learn(Discipline.MASTERY) and l.learn(Discipline.SIGNATURE) and l.learn(Discipline.MASTERY) and l.training_points() == 0,"mastery spends a point after signature: "+hero)
+		var save := l.snapshot()
+		check(Ledger.valid(save),"mastery is valid with the earned points and prerequisite")
+		save.version = 59
+		check(Ledger.normalize(save).is_empty(),"v59 cannot contain mastery: "+hero)
+		save.discipline_mask &= ~Discipline.MASTERY
+		check(Ledger.normalize(save).get("discipline_mask",-1) == save.discipline_mask,"v59 keeps the earlier signature")
+		check(ThemeDB.fallback_font.get_string_size(Discipline.details(Discipline.MASTERY,hero)[1],HORIZONTAL_ALIGNMENT_LEFT,-1,14).x <= 505,"mastery description fits the native panel")
+	var borin := Fighter.new(Ledger.STOCK,Ledger.Fittings.NONE,Ledger.Gear.NONE,Discipline.BRACE|Discipline.SIGNATURE|Discipline.MASTERY)
+	borin.aim(Vector2.RIGHT)
+	borin.guard(true)
+	borin.take_damage(24,Vector2.RIGHT)
+	borin.guard(false)
+	borin.attack(0)
+	for i in range(40):
+		if borin.phase == Fighter.Phase.ACTIVE: break
+		borin.step()
+	check(borin.strike(Vector2(24,0),101) == borin.current.w+5 and borin.reprisal_ticks == 0 and borin.strike(Vector2(24,0),102) == borin.current.w,"Borin spends reprisal once on the fast counter")
+	var durgan := Fighter.new(Ledger.STOCKS[Ledger.Kit.DURGAN],Ledger.Fittings.NONE,Ledger.Gear.NONE,Discipline.STEP|Discipline.SIGNATURE|Discipline.MASTERY,Ledger.Kit.DURGAN)
+	durgan.aim(Vector2.RIGHT)
+	durgan.guard(true)
+	check(durgan.take_damage(24,Vector2.RIGHT) == "perfect" and durgan.kit.fury == 1 and durgan.hp == 100,"Durgan earns Fury from a perfect block rather than taking the hit")
+	for i in range(10): durgan.step()
+	check(durgan.take_damage(24,Vector2.RIGHT) == "blocked" and durgan.kit.fury == 1,"ordinary blocks do not also build Fury")
+	var thrain := Fighter.new(Ledger.STOCKS[Ledger.Kit.THRAIN],Ledger.Fittings.NONE,Ledger.Gear.NONE,Discipline.HEW|Discipline.SIGNATURE|Discipline.MASTERY,Ledger.Kit.THRAIN)
+	heavy_contact(thrain)
+	var stamina := thrain.stamina
+	thrain.take_damage(7,Vector2.ZERO)
+	check(thrain.kit.ward and thrain.stamina == stamina,"environmental hits cannot spend the ward or grant stamina")
+	thrain.take_damage(18,Vector2.LEFT)
+	check(not thrain.kit.ward and thrain.hp == 89 and thrain.stamina == stamina+10,"ward absorption still works and restores stamina once")
+	thrain.take_damage(9,Vector2.LEFT)
+	check(thrain.stamina == stamina+10,"a second hit cannot refund the spent ward")
+
 func run() -> void:
 	check_signatures()
+	check_masteries()
 	var stone := Fighter.new(Ledger.STOCK,Ledger.Fittings.NONE,Ledger.Gear.NONE,Discipline.BRACE|Discipline.STONE_GUARD)
 	var stock_guard := Fighter.new(Ledger.STOCK)
 	stone.guard(true)
@@ -225,9 +268,9 @@ func run() -> void:
 	await tap("light")
 	check(game.pack.open and game.pack.training_page and game.expedition.at_forge,"training tab opens without attacking")
 	await tap("move_up")
-	check(game.pack.training_selection == 6,"training can cycle backward to the stone guard row")
+	check(game.pack.training_selection == 7,"training can cycle backward to the class mastery row")
 	await tap("interact")
-	check(game.expedition.ledger.training_points() == 2,"locked breath cannot spend a point through the UI")
+	check(game.expedition.ledger.training_points() == 2,"locked class mastery cannot spend a point through the UI")
 	await tap("move_down")
 	await tap("move_down")
 	await tap("interact")

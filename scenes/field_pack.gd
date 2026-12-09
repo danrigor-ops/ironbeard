@@ -274,7 +274,7 @@ func paint_training(canvas: Node2D,ex: Expedition) -> void:
 		canvas.draw_rect(Rect2(67,y,505,20),Color("#472e28") if i == training_selection else Color("#30252b"))
 		if i == training_selection:
 			canvas.draw_rect(Rect2(67,y,2,20),GOLD)
-		var badge := [SHIELD,ARMOUR,AXE,AXE,ARMOUR,ARMOUR,SHIELD][i] as Texture2D
+		var badge := [SHIELD,ARMOUR,AXE,AXE,ARMOUR,ARMOUR,SHIELD,CUBE][i] as Texture2D
 		canvas.draw_texture(badge,Vector2(78,y+2))
 		line(canvas,110,y+16,Discipline.details(id,ex.ledger.data.hero)[0],15)
 		var unlocked := Discipline.unlocked(id,ex.ledger.data.hero,ex.ledger.data.discipline_mask)
@@ -284,7 +284,7 @@ func paint_training(canvas: Node2D,ex: Expedition) -> void:
 	line(canvas,67,271,Discipline.details(selected,ex.ledger.data.hero)[1],14,PALE)
 	var footer := "W / S or stick: Select   ·   E / B: Learn at the forge" if ex.at_forge else "Train with the smith at Ironhold."
 	if not Discipline.unlocked(selected,ex.ledger.data.hero,ex.ledger.data.discipline_mask):
-		footer = "First learn "+Discipline.DATA[Discipline.required(selected,ex.ledger.data.hero)][0]+"."
+		footer = "First learn "+Discipline.details(Discipline.required(selected,ex.ledger.data.hero),ex.ledger.data.hero)[0]+"."
 	elif int(ex.ledger.data.discipline_mask) == Discipline.ALL:
 		footer = "All current techniques learned."
 	elif points == 0:

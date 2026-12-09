@@ -144,6 +144,9 @@ func strike(relative: Vector2, target: int) -> int:
 		elif kit.id == HeroKit.BORIN and reprisal_ticks > 0:
 			reprisal_ticks = 0
 			damage += 8
+	elif power == 0 and kit.id == HeroKit.BORIN and discipline_mask & Discipline.MASTERY and reprisal_ticks > 0:
+		reprisal_ticks = 0
+		damage += 5
 	return damage
 
 func normal_guard_cost(amount: int) -> int:
@@ -165,6 +168,8 @@ func take_damage(amount: int, source: Vector2) -> String:
 				stamina = mini(stamina+Fittings.BRACE_REFUND,MAX_STAMINA)
 			if kit.id == HeroKit.BORIN and discipline_mask & Discipline.SIGNATURE:
 				reprisal_ticks = 60
+			if discipline_mask & Discipline.MASTERY:
+				kit.perfect_guard()
 			return _record_defense("perfect")
 		var cost := normal_guard_cost(amount)
 		if stamina >= cost:
@@ -174,7 +179,10 @@ func take_damage(amount: int, source: Vector2) -> String:
 			return _record_defense("blocked")
 		stamina = 0
 		phase = Phase.IDLE
+	var ward_active := kit.ward
 	hp = maxi(0,hp-kit.unblocked_damage(amount,source,6 if discipline_mask & Discipline.SIGNATURE else 0))
+	if hp > 0 and discipline_mask & Discipline.MASTERY and ward_active and not kit.ward:
+		stamina = mini(MAX_STAMINA,stamina+10)
 	return _record_defense("hit")
 
 func _record_defense(outcome: String) -> String:

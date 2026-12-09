@@ -16,13 +16,19 @@ const SIGNATURE := 8
 const BREATH := 16
 const RETURN_STEP := 32
 const STONE_GUARD := 64
-const IDS := [BRACE, STEP, HEW, SIGNATURE, BREATH, RETURN_STEP, STONE_GUARD]
-const ALL := BRACE | STEP | HEW | SIGNATURE | BREATH | RETURN_STEP | STONE_GUARD
+const MASTERY := 128
+const IDS := [BRACE, STEP, HEW, SIGNATURE, BREATH, RETURN_STEP, STONE_GUARD, MASTERY]
+const ALL := BRACE | STEP | HEW | SIGNATURE | BREATH | RETURN_STEP | STONE_GUARD | MASTERY
 const REQUIREMENTS := {"borin":BRACE,"durgan":STEP,"thrain":HEW}
 const SIGNATURES := {
 	"borin":["Iron Reprisal","Perfect guard empowers your next heavy hit (+8 for 1 second)."],
 	"durgan":["Furnace Blood","Spend full Fury on a heavy hit to recover 12 stamina."],
 	"thrain":["Deep Inscription","An active rune ward absorbs up to 14 weapon damage."]
+}
+const MASTERIES := {
+	"borin":["Quick Reprisal","After a perfect guard, a light hit can spend reprisal for +5 damage."],
+	"durgan":["Fury from Stone","A perfect guard builds one Fury without taking a hit."],
+	"thrain":["Runic Rebound","When a weapon breaks your rune ward, recover 10 stamina."]
 }
 const DATA := {
 	STONE_GUARD: ["Stone Guard","Normal frontal blocks let 2 less damage through."],
@@ -58,14 +64,16 @@ static func invested(mask: int) -> int:
 	return n
 
 static func details(id: int, hero: String) -> Array:
+	if id == MASTERY: return MASTERIES[hero]
 	return SIGNATURES[hero] if id == SIGNATURE else DATA[id]
 
 static func prerequisite(hero: String) -> int:
 	return int(REQUIREMENTS.get(hero,BRACE))
 
 static func unlocked(id: int, hero: String, mask: int) -> bool:
-	return (mask & required(id,hero)) != 0 if id in [SIGNATURE,BREATH,RETURN_STEP,STONE_GUARD] else true
+	return (mask & required(id,hero)) != 0 if id in [SIGNATURE,BREATH,RETURN_STEP,STONE_GUARD,MASTERY] else true
 
 static func required(id: int, hero: String) -> int:
+	if id == MASTERY: return SIGNATURE
 	if id == STONE_GUARD: return BRACE
 	return STEP if id == RETURN_STEP else (HEW if id == BREATH else prerequisite(hero))
