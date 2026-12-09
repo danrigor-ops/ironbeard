@@ -99,6 +99,29 @@ func check_signatures() -> void:
 
 func run() -> void:
 	check_signatures()
+	var stone := Fighter.new(Ledger.STOCK,Ledger.Fittings.NONE,Ledger.Gear.NONE,Discipline.BRACE|Discipline.STONE_GUARD)
+	var stock_guard := Fighter.new(Ledger.STOCK)
+	stone.guard(true)
+	stock_guard.guard(true)
+	for i in range(12):
+		stone.step()
+		stock_guard.step()
+	check(stone.take_damage(25,Vector2.DOWN) == "blocked" and stock_guard.take_damage(25,Vector2.DOWN) == "blocked","stone guard applies only on normal frontal blocks")
+	check(stone.hp == 97 and stock_guard.hp == 95 and stone.stamina == stock_guard.stamina,"stone guard reduces chip by two without changing block stamina")
+	stone.take_damage(10,Vector2.UP)
+	stock_guard.take_damage(10,Vector2.UP)
+	check(stone.hp == 87 and stock_guard.hp == 85,"rear hits receive no stone guard protection")
+	var defense_ledger := Ledger.new()
+	defense_ledger.capture_route(true,true,true,true)
+	defense_ledger.capture_signal()
+	defense_ledger.capture_shift_log()
+	defense_ledger.capture_gatekeeper()
+	check(not defense_ledger.learn(Discipline.STONE_GUARD) and defense_ledger.learn(Discipline.BRACE) and defense_ledger.learn(Discipline.STONE_GUARD),"stone guard needs shield timing and a second point")
+	var old_stone := defense_ledger.snapshot()
+	old_stone.version = 55
+	check(Ledger.normalize(old_stone).is_empty(),"older checkpoints cannot claim stone guard")
+	old_stone.discipline_mask = Discipline.BRACE
+	check(Ledger.normalize(old_stone).get("discipline_mask") == Discipline.BRACE,"v55 preserves earlier shield timing")
 	var return_step := Fighter.new(Ledger.STOCK,Ledger.Fittings.NONE,Ledger.Gear.NONE,Discipline.STEP|Discipline.RETURN_STEP)
 	check(return_step.dodge(Vector2.DOWN),"return step begins a paid roll")
 	return_step.step()
@@ -193,7 +216,7 @@ func run() -> void:
 	await tap("light")
 	check(game.pack.open and game.pack.training_page and game.expedition.at_forge,"training tab opens without attacking")
 	await tap("move_up")
-	check(game.pack.training_selection == 5,"training can cycle backward to the return step row")
+	check(game.pack.training_selection == 6,"training can cycle backward to the stone guard row")
 	await tap("interact")
 	check(game.expedition.ledger.training_points() == 2,"locked breath cannot spend a point through the UI")
 	await tap("move_down")

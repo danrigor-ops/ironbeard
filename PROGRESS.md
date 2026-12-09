@@ -243,3 +243,6 @@
 
 - **Return Step (v55):** Sixth training choice for all three dwarves; requires Late Step and a second earned point. A successful dodge returns six stamina once per roll, stacking with compatible gear but never multiplying on repeated contacts. Six compact training rows; v54 checkpoints retain earlier training and cannot claim the new technique.
 - **Tested:** 61 Godot headless suites / 1,897 assertions; 76 focused training checks. Native visual and human gameplay validation remain pending; phone preview remains v10.
+
+- **Stone Guard (v56):** Seventh training choice for all three dwarves. After Shield Timing, a second point reduces chip damage from normal frontal blocks by two, without changing stamina expenditure or mitigating rear hits. The seven techniques now scroll through a six-row viewport with a position indicator. v55 saves preserve prior training and cannot claim Stone Guard.
+- **Tested:** 61 headless suites / 1,903 assertions, including 82 focused training checks. Native visual, physical phone, and first-time duration remain unverified; private preview remains v10.

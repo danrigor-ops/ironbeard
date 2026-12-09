@@ -99,3 +99,5 @@
 - Added rare Ashworks Plate as a Slag Yard reward, with a normal-guard stamina discount and costlier dodges; compatible with legitimately earned older awards.
 
 - Added Return Step, a second-tier evasion technique; checkpoint schema 55.
+
+- Stone Guard defense training and scrolling training list; save schema 56.

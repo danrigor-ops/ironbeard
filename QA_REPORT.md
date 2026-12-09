@@ -325,3 +325,5 @@ Exported `287f5a7` with the same mobile controls, URL and checkpoint name. Verif
 - Comparison panel layout: all six body armour comparison strings fit within 505 pixels at the actual 12px font size. 61 headless suites / 1,888 assertions. Native capture attempted but this session has no X11/Wayland display or xvfb-run; no rendered frame claimed.
 
 - Return Step: all 61 headless suites passed (1,897 assertions), covering roll cost, one refund per successful dodge, prerequisite, legacy rejection and six-row selection. Native visual and physical iPhone validation pending.
+
+- Stone Guard: 61 suites / 1,903 assertions passed. Verified normal block chip reduction, unchanged stamina cost, rear hits, prerequisite and v55 migration. Training cursor wraps to seventh row; visual scrolling review pending.

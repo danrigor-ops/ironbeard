@@ -169,7 +169,7 @@ func take_damage(amount: int, source: Vector2) -> String:
 		var cost := normal_guard_cost(amount)
 		if stamina >= cost:
 			stamina -= cost
-			var reduction := int(Gear.BODY.get(body_armour,{}).get("chip_reduction",0))
+			var reduction := int(Gear.BODY.get(body_armour,{}).get("chip_reduction",0))+(2 if discipline_mask & Discipline.STONE_GUARD else 0)
 			hp = maxi(0,hp-maxi(0,floori(amount*0.2)-reduction))
 			return _record_defense("blocked")
 		stamina = 0

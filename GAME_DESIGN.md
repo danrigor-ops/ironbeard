@@ -86,3 +86,5 @@ The optional yard watch guards more than a ledger entry: the locker earns Ashwor
 Measured Breath extends the heavy-attack economy branch: after Economy of Iron, another earned point improves ready-state stamina recovery without allowing regeneration during attacks, rolls or guard. It is an optional commitment to frequent heavy swings; a player can instead invest in defense or a class signature, and freely respec at the forge.
 
 Return Step gives the evasion branch a stamina-management payoff: the first successful evasion in a roll refunds six stamina. Empty rolls cost the full amount, and multiple hits during a single roll do not multiply the refund.
+
+Stone Guard rewards a defensive build with lower chip damage, rather than cheaper blocking. Shield Timing remains a prerequisite, so players can specialize in defense, evasion or attack economy. Armour and skills remain independent choices.
