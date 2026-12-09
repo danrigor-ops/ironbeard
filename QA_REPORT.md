@@ -321,3 +321,4 @@ Exported `287f5a7` with the same mobile controls, URL and checkpoint name. Verif
 
 ### Field Pack comparison
 61 headless suites / 1,881 assertions passed. Three new checks verify current/selected roll and heavy costs and that preview does not mutate the active fighter. No visual or human QA claimed.
+- Guard comparison: 61 suites, 1,882 assertions; normal guard costs use the same combat routine and a clearly labelled 24-damage sample.

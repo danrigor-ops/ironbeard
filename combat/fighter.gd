@@ -146,6 +146,9 @@ func strike(relative: Vector2, target: int) -> int:
 			damage += 8
 	return damage
 
+func normal_guard_cost(amount: int) -> int:
+	return maxi(4,ceili(amount * 0.5)-int(Gear.BODY.get(body_armour,{}).get("guard_discount",0)))
+
 func take_damage(amount: int, source: Vector2) -> String:
 	if amount <= 0 or hp <= 0:
 		return "ignored"
@@ -163,7 +166,7 @@ func take_damage(amount: int, source: Vector2) -> String:
 			if kit.id == HeroKit.BORIN and discipline_mask & Discipline.SIGNATURE:
 				reprisal_ticks = 60
 			return _record_defense("perfect")
-		var cost := maxi(4, ceili(amount * 0.5)-int(Gear.BODY.get(body_armour,{}).get("guard_discount",0)))
+		var cost := normal_guard_cost(amount)
 		if stamina >= cost:
 			stamina -= cost
 			var reduction := int(Gear.BODY.get(body_armour,{}).get("chip_reduction",0))

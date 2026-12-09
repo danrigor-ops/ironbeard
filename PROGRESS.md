@@ -236,3 +236,5 @@
 
 - **Live gear comparison:** Field Pack now compares currently equipped and selected body armour for actual dodge and heavy-swing stamina costs, including equipped weapon, fitting and learned techniques. Preview creates isolated fighters and never changes live equipment or stamina. Existing armour descriptions still cover conditional effects.
 - **Tested:** 61 headless suites / 1,881 assertions, including three new comparison and no-mutation checks. Native visual review and physical phone testing remain pending. Private preview remains v10.
+
+- **Guard comparison:** Field Pack now adds the normal-block stamina cost of a labelled 24-damage example. The actual combat routine and preview share exactly the same cost calculation; perfect guards are excluded. All 61 headless suites passed (1,882 assertions), including the Ashworks Plate's 12-to-7 stamina comparison. Native visual review pending; v10 phone preview unchanged.
