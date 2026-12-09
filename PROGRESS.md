@@ -251,3 +251,6 @@
 
 - **Binding Vault service hatch (v57):** Bleed the west bypass and reach the east vent before pressure returns to open an optional crew room. Normal walking is sufficient, and expiry is harmless. Reading the workers' register grants 60 XP once, retains the hatch and adds an Ironhold witness-wall entry. The main route and royal slate remain independent.
 - **Tested:** 61 Godot headless suites / 1,918 assertions, including 36 focused Binding Vault checks. Durgan and Thrain also cleared the full assisted stock and forged routes separately. No new web deployment; private preview remains v11. Native visual review and first-time human duration remain pending.
+
+- **Crew brake:** Discovering the night crew's register now unlocks a one-use brake in the Hollow King arena. Get to it during the second mark in the final phase to extend the next punish window by 25 ticks. The mark itself still hits normally. Unmarked and spent brakes are visibly distinct from the lit brake. No new save format.
+- **Tested:** 61 Godot headless suites (1,929 assertions), including 41 Hollow King assertions and a successful walking approach and escape. No native visual review or new phone deploy; private preview v11 remains unchanged.

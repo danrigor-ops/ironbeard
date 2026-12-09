@@ -8,7 +8,7 @@ const MAP := [
 	"#....#.............#",
 	"#.E..L.......K.....#",
 	"#....#....W........#",
-	"#..........S.......#",
+	"#..........S..B....#",
 	"#......##..........#",
 	"####################",
 ]
@@ -19,6 +19,8 @@ const WITNESS_RADIUS := 14.0
 const THRONE := Vector2(432,176)
 const NORTH_LINK := Vector2(368,112)
 const SOUTH_LINK := Vector2(368,240)
+const CREW_BRAKE := Vector2(464,240)
+const BRAKE_REOPEN_TICKS := 25
 const OUTLET := Vector2(560,48)
 const SHELL_HP := 92
 const LAST_HP := 110
@@ -45,6 +47,9 @@ var names_read := false
 var shelter_spent := false
 var shelter_flash := false
 var home_requested := false
+var crew_brake_known := false
+var crew_brake_spent := false
+var crew_brake_pending := false
 
 func _init() -> void:
 	player = ENTRY
@@ -76,6 +81,9 @@ func _call_sigil() -> void:
 
 func witness_ready() -> bool:
 	return act == Act.LAST and names_read and not shelter_spent
+
+func crew_brake_ready() -> bool:
+	return crew_brake_known and not crew_brake_spent and act == Act.LAST and attack == Attack.REPLY and foe_state == Sentry.WINDUP
 
 func _fire_mark() -> void:
 	flash_radius = mark_radius()
@@ -129,8 +137,12 @@ func sentry_step() -> void:
 					foe_ticks = 37
 					status = "Second mark! Leave the circle or shelter on the lit stone." if witness_ready() else "It repeats the order on fresh ground. Keep moving."
 				else:
-					_recover(40 if act == Act.BINDING else 49)
-					if shelter_flash:
+					var hold := crew_brake_pending and attack == Attack.REPLY
+					crew_brake_pending = false
+					_recover(40 if act == Act.BINDING else 49+(BRAKE_REOPEN_TICKS if hold else 0))
+					if hold:
+						status = "The crew brake holds the Crown open. Strike now."
+					elif shelter_flash:
 						status = "The named dead refuse the order. One opening. Take it."
 					else:
 						status = "Cut the two live collars, not the king." if act == Act.BINDING else "The order has spent itself. The Crown is open."
@@ -179,6 +191,7 @@ func step(heading: Vector2, action := "", guard := false) -> void:
 		status = "The last voice breaks loose. A royal order now strikes twice."
 
 func restore_victory() -> void:
+	crew_brake_pending = false
 	act = Act.RELEASED
 	foe_hp = 0
 	flash_ticks = 0
@@ -195,6 +208,12 @@ func hint() -> String:
 		return "E / B: Back to the vault"
 	if act == Act.SHELL and confession_known and not words_spoken and player.distance_to(LECTERN) < 29.0:
 		return "E / B: Read his last entry aloud"
+	if player.distance_to(CREW_BRAKE) < 27.0 and act != Act.RELEASED:
+		if not crew_brake_known:
+			return "Unmarked brake casing"
+		if crew_brake_spent:
+			return "Crew brake spent"
+		return "E / B: Pull the crew brake" if crew_brake_ready() else "Crew brake: wait for the second mark"
 	if player.distance_to(WITNESS) < 27.0 and act != Act.RELEASED:
 		if not names_known:
 			return "Names scraped away"
@@ -220,6 +239,10 @@ func interact() -> void:
 	elif act == Act.SHELL and confession_known and not words_spoken and player.distance_to(LECTERN) < 29.0:
 		words_spoken = true
 		status = "BORIN: No one made you shut the doors. Those are your own words."
+	elif crew_brake_ready() and player.distance_to(CREW_BRAKE) < 27.0:
+		crew_brake_spent = true
+		crew_brake_pending = true
+		status = "Brake caught. The mark still lands. Step clear."
 	elif names_known and not names_read and act != Act.RELEASED and player.distance_to(WITNESS) < 27.0:
 		names_read = true
 		status = "Names, not numbers. This stone can defy one echoed order."

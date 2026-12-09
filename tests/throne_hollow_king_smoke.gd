@@ -75,8 +75,57 @@ func check_witness() -> void:
 	witness_impact(named,Throne.Attack.REPLY,Throne.WITNESS,Throne.WITNESS)
 	check(named.fighter.hp == 16 and not named.shelter_flash,"the next mark connects after the witness stone is spent")
 
+func check_crew_brake() -> void:
+	var r := Throne.new()
+	r.player = Throne.CREW_BRAKE
+	check(r.walkable(r.player) and r.hint() == "Unmarked brake casing","unmarked brake is accessible but unusable")
+	r.crew_brake_known = true
+	r.interact()
+	check(not r.crew_brake_spent and not r.crew_brake_ready(),"the shell phase cannot spend the crew brake")
+	r.act = Throne.Act.LAST
+	r.attack = Throne.Attack.SIGIL
+	r.foe_state = Route.Sentry.WINDUP
+	r.foe_ticks = 20
+	r.interact()
+	check(not r.crew_brake_spent,"the first mark cannot spend the crew brake")
+	r.attack = Throne.Attack.REPLY
+	r.mark = r.player
+	var fixed := r.mark
+	r.player = Throne.CREW_BRAKE+Vector2(-48,0)
+	r.interact()
+	check(r.crew_brake_ready() and not r.crew_brake_spent,"reply interaction still requires reaching the casing")
+	r.player = Throne.CREW_BRAKE
+	r.interact()
+	check(r.crew_brake_spent and r.crew_brake_pending and r.mark == fixed and r.foe_ticks == 20,"pulling the brake neither moves nor shortens the live mark")
+	r.foe_ticks = 1
+	r.step(Vector2.ZERO)
+	check(r.fighter.hp == 72 and r.foe_state == Route.Sentry.RECOVER and r.foe_ticks == 74,"taking the mark still deals full damage; the opening lasts 25 ticks longer")
+	check(not r.crew_brake_pending and not r.shelter_spent,"the brake is consumed independently of witness shelter")
+	r.attack = Throne.Attack.REPLY
+	r.foe_state = Route.Sentry.WINDUP
+	r.foe_ticks = 1
+	r.mark = Vector2(250,176)
+	r.interact()
+	r.step(Vector2.ZERO)
+	check(r.foe_ticks == 49 and r.fighter.hp == 72 and not r.crew_brake_ready(),"the next reply has the normal opening")
+
+	var timed := Throne.new()
+	timed.crew_brake_known = true
+	timed.act = Throne.Act.LAST
+	timed.player = Throne.CREW_BRAKE-Vector2(48,0)
+	timed.mark = timed.player
+	timed.attack = Throne.Attack.REPLY
+	timed.foe_state = Route.Sentry.WINDUP
+	timed.foe_ticks = 37
+	for tick in range(26):
+		timed.step(Vector2.RIGHT,"interact" if tick == 15 else "")
+	for tick in range(11):
+		timed.step(Vector2.ZERO)
+	check(timed.fighter.hp == 100 and timed.foe_ticks == 74 and timed.crew_brake_spent,"normal walking can reach the brake and leave the live mark before impact")
+
 func _initialize() -> void:
 	check_witness()
+	check_crew_brake()
 	var shell := Throne.new()
 	shell.resolve_hit(999,true)
 	check(shell.foe_hp == Throne.SHELL_HP,"an inactive shell rejects attacks until an opening")
@@ -134,16 +183,20 @@ func _initialize() -> void:
 	complete_seed.hollow_king = false
 	complete_seed.royal_confession = true
 	complete_seed.unbound_names = true
+	complete_seed.vault_crew_register = true
 	write_seed(alt_path,complete_seed)
 	var alt := Expedition.new(alt_path)
 	r = enter_throne(alt,enter_vault(alt))
+	check(r.crew_brake_known and not r.crew_brake_spent,"the saved crew register unlocks the casing on connected entry")
 	check(r.confession_known and walk_to(r,Throne.LECTERN),"optional knowledge unlocks the live lectern")
 	alt.field_tick(Vector2.ZERO,"interact",false)
 	check(r.words_spoken and r.names_known and walk_to(r,Throne.WITNESS),"saved independent discoveries unlock both interactions across actual flooring")
 	alt.field_tick(Vector2.ZERO,"interact",false)
 	check(r.names_read and r.words_spoken and not alt.dirty,"reading the roll does not write transient encounter state")
+	r.crew_brake_spent = true
 	var reentry := Expedition.new(alt_path)
 	var fresh := enter_throne(reentry,enter_vault(reentry))
+	check(fresh.crew_brake_known and not fresh.crew_brake_spent,"cold re-entry resets the brake but keeps the crew note")
 	check(fresh.names_known and not fresh.names_read and not fresh.shelter_spent,"cold re-entry keeps the record, not a previous attempt's shelter")
 	check(r.words_spoken and clear_king(alt,r),"speaking the recorded words changes the opening but still requires an assisted full clear")
 	var invalid := alt.ledger.snapshot()

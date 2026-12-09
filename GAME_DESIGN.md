@@ -91,3 +91,5 @@ Stone Guard rewards a defensive build with lower chip damage, rather than cheape
 
 ### Binding Vault: night-crew service hatch
 After severing the main collars, players can leave for the throne immediately or explore the service corridor. Bleed pressure at the west bypass, then reach the east vent before it returns. The valve lamps show pressure dropping; waiting too long resets the attempt without damage or a trap. The vent opens a real hatch to the north. The night crew's register earns 60 XP once and puts the people who kept the last hatch open on Ironhold's witness wall. The king's slate remains independent.
+
+The register also identifies the throne room's south service brake. It lights during the Last Voice's second mark. A single pull adds 25 ticks to the next punish window without cancelling, moving or weakening the live mark. Bait the circle west of the casing and keep walking east past its edge. The crew trick is separate from the optional witness shelter and the confession.

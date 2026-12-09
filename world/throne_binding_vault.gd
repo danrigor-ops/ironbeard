@@ -152,6 +152,6 @@ func interact() -> void:
 			status = "The vent is locked by pressure. Bleed the west bypass."
 	elif service_open and player.distance_to(REGISTER) < 23.0:
 		register_saved = true
-		status = "CREW REGISTER: Leave the last hatch open. We go out together."
+		status = "CREW REGISTER: South brake catches the second call. Leave the last hatch open."
 	elif shortcut_open and player.distance_to(OUTLET) < 35.0:
 		throne_requested = true

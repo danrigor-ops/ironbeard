@@ -2101,6 +2101,10 @@ func draw_throne_tile(throne: Throne,t: String,p: Vector2,x: int,y: int) -> void
 		"W":
 			draw_texture(GRATE,p,Color("#a28793"))
 			draw_texture(ASH_EYE,p+Vector2(0,-3),Color("#a19374") if throne.names_known else Color("#71616a"))
+		"B":
+			draw_texture(GRATE,p,Color("#a28793"))
+			var tone := Color("#f6d397") if throne.crew_brake_ready() else (Color("#af9f7f") if throne.crew_brake_known and not throne.crew_brake_spent else Color("#71616a"))
+			draw_texture(ASH_EYE,p+Vector2(0,-3),tone)
 		"D":
 			draw_texture(STEP_EXIT if throne.shortcut_open else RAIL,p,Color("#d1abb4"))
 
