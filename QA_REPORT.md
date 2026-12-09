@@ -327,3 +327,5 @@ Exported `287f5a7` with the same mobile controls, URL and checkpoint name. Verif
 - Return Step: all 61 headless suites passed (1,897 assertions), covering roll cost, one refund per successful dodge, prerequisite, legacy rejection and six-row selection. Native visual and physical iPhone validation pending.
 
 - Stone Guard: 61 suites / 1,903 assertions passed. Verified normal block chip reduction, unchanged stamina cost, rear hits, prerequisite and v55 migration. Training cursor wraps to seventh row; visual scrolling review pending.
+
+- Private web preview v11: 258 exact-export-source assertions, 15 simulated touch mappings and complete streamed WASM passed. Migrated v53 save preserved previously earned facts and accepted new training. Owner-only deployment verified; no physical iPhone or human duration test.

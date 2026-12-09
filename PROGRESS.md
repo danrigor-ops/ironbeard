@@ -246,3 +246,5 @@
 
 - **Stone Guard (v56):** Seventh training choice for all three dwarves. After Shield Timing, a second point reduces chip damage from normal frontal blocks by two, without changing stamina expenditure or mitigating rear hits. The seven techniques now scroll through a six-row viewport with a position indicator. v55 saves preserve prior training and cannot claim Stone Guard.
 - **Tested:** 61 headless suites / 1,903 assertions, including 82 focused training checks. Native visual, physical phone, and first-time duration remain unverified; private preview remains v10.
+
+- **Private phone preview v11:** exact public gameplay checkpoint 03f27f4 (schema 56), deployed owner-only to the same playtest URL. Includes Measured Breath, Return Step, Stone Guard and live gear cost comparisons. Exact export-source checks: 147 route + 82 training + 29 field pack assertions; streamed WASM and all 15 simulated touch mappings passed. A schema-53 Durgan save retains prior equipment, signature, trials, quarry and trip time; Return Step can be purchased, then armour and respec survive cold reload. Physical iPhone and human duration unverified.
