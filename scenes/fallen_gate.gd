@@ -2029,6 +2029,10 @@ func draw_warden_warning(warden: Warden) -> void:
 
 
 func draw_vault_tile(vault: Vault,t: String,p: Vector2,x: int,y: int) -> void:
+	if not vault.service_open and Vector2i(x,y) == Vector2i((Vault.SERVICE_GATE/32.0).floor()):
+		draw_texture(FLOOR_PLAIN,p,Color("#ac9591"))
+		draw_texture(RAIL,p,Color("#acb697"))
+		return
 	if t == "#":
 		draw_texture(ASH_WALL if (x*2+y)%6 == 0 else WALL,p,Color("#997e8a"))
 		return
@@ -2043,6 +2047,18 @@ func draw_vault_tile(vault: Vault,t: String,p: Vector2,x: int,y: int) -> void:
 			draw_texture(SCROLL_ICON,(p+Vector2(16,11)-SCROLL_ICON.get_size()/2).floor(),Color("#c9acb1") if vault.slate_saved else Color("#f3d6aa"))
 		"X":
 			draw_texture(STEP_EXIT if vault.shortcut_open else RAIL,p,Color("#aa8e98"))
+
+		"W", "V":
+			var lit := vault.bleed_ticks > 0 or vault.service_open
+			draw_texture(COFFER,p,Color("#c4e1c3") if lit else Color("#af896b"))
+			if vault.bleed_ticks > 0:
+				draw_rect(Rect2(p+Vector2(3,27),Vector2(26,2)),Color("#382e35"))
+				draw_rect(Rect2(p+Vector2(3,27),Vector2(ceilf(26.0*vault.bleed_ticks/Vault.BLEED_WINDOW),2)),Color("#d1e4a7"))
+		"G":
+			draw_texture(STEP_EXIT,p,Color("#a5c19e"))
+		"M":
+			draw_texture(OPEN_COFFER if vault.register_saved else COFFER,p,Color("#bfa399"))
+			draw_texture(SCROLL_ICON,(p+Vector2(16,11)-SCROLL_ICON.get_size()/2).floor(),Color("#f3d6aa"))
 
 func draw_vault_collars(vault: Vault) -> void:
 	for i in range(2):

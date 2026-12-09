@@ -88,3 +88,6 @@ Measured Breath extends the heavy-attack economy branch: after Economy of Iron, 
 Return Step gives the evasion branch a stamina-management payoff: the first successful evasion in a roll refunds six stamina. Empty rolls cost the full amount, and multiple hits during a single roll do not multiply the refund.
 
 Stone Guard rewards a defensive build with lower chip damage, rather than cheaper blocking. Shield Timing remains a prerequisite, so players can specialize in defense, evasion or attack economy. Armour and skills remain independent choices.
+
+### Binding Vault: night-crew service hatch
+After severing the main collars, players can leave for the throne immediately or explore the service corridor. Bleed pressure at the west bypass, then reach the east vent before it returns. The valve lamps show pressure dropping; waiting too long resets the attempt without damage or a trap. The vent opens a real hatch to the north. The night crew's register earns 60 XP once and puts the people who kept the last hatch open on Ironhold's witness wall. The king's slate remains independent.

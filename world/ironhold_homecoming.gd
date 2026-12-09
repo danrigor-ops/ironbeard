@@ -27,6 +27,7 @@ var rescued_by_isolator := false
 var named_refuge := false
 var recorded_refuge := false
 var royal_record := false
+var vault_crew_register := false
 var common_oven := false
 var keeper_workbench := false
 var triage_rescued := false
@@ -67,6 +68,8 @@ func step(heading: Vector2, action := "", guard := false) -> void:
 	super.step(heading,"interact" if action == "interact" else "",false)
 
 func witness_line() -> String:
+	if vault_crew_register:
+		return "WITNESS WALL: The night crew left the hatch open. Ironhold names them."
 	if quarry_register:
 		return "Thirty-six names from the quarry. This time the sentry signs alongside them."
 	if unbound_names and royal_record:

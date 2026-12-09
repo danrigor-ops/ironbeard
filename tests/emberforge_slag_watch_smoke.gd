@@ -117,6 +117,7 @@ func _initialize() -> void:
 	check(Gear.PLATE in cold.ledger.body_armour_ids() and cold.ledger.data.body_armour == Gear.NONE,"earned plate available after reload, not auto-equipped")
 	var old := cold.ledger.snapshot()
 	old.version = 52
+	old.erase("vault_crew_register")
 	check(Gear.PLATE not in Ledger.new().body_armour_ids(),"fresh hero does not own plate")
 	check(not Ledger.normalize(old).is_empty(),"v52 earned slag award migrates")
 	old.body_armour = Gear.PLATE

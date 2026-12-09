@@ -2,10 +2,10 @@ extends "res://world/fallen_route.gd"
 ## The throne draws on two conduits, each briefly bare while the other carries the load.
 const MAP := [
 	"####################",
-	"#...#....##........#",
-	"#.....N..##...##...#",
-	"#...#....##.###....#",
-	"#.....#..##......#.#",
+	"#...#....##...#..M.#",
+	"#.....N..##...##G###",
+	"#...#....##.W##....#",
+	"#.....#..##......V.#",
 	"#.E......DR........#",
 	"#.....#..##...#....#",
 	"#.....S..##.......X#",
@@ -17,6 +17,11 @@ const NORTH := Vector2(208,80)
 const SOUTH := Vector2(208,240)
 const LOCK := Vector2(304,176)
 const SLATE := Vector2(336,176)
+const BYPASS := Vector2(400,112)
+const VENT := Vector2(560,144)
+const SERVICE_GATE := Vector2(528,80)
+const REGISTER := Vector2(560,48)
+const BLEED_WINDOW := 230
 const OUTLET := Vector2(592,240)
 const CYCLE := 204
 const WINDOW := 74
@@ -34,6 +39,9 @@ var south_severed := false
 var slate_saved := false
 var slate_page := 0
 var throne_requested := false
+var bleed_ticks := 0
+var service_open := false
+var register_saved := false
 var sparks := [0,0]
 var flash_block := [0,0]
 
@@ -47,7 +55,11 @@ func tile(c: Vector2i) -> String:
 	if c.y < 0 or c.y >= MAP.size() or c.x < 0 or c.x >= MAP[c.y].length():
 		return "#"
 	var t: String = MAP[c.y][c.x]
-	return ("." if shortcut_open else "#") if t == "X" else t
+	if t == "X":
+		return "." if shortcut_open else "#"
+	if t == "G" and not service_open:
+		return "#"
+	return t
 
 func severed(index: int) -> bool:
 	return north_severed if index == 0 else south_severed
@@ -74,6 +86,10 @@ func step(heading: Vector2, action := "", guard := false) -> void:
 	super.step(heading,action,guard)
 	if returned or fighter.hp <= 0:
 		return
+	if bleed_ticks > 0:
+		bleed_ticks -= 1
+		if bleed_ticks == 0 and not service_open:
+			status = "Pressure returned. Reopen the west bypass and try again."
 	for index in range(2):
 		sparks[index] = maxi(0,sparks[index]-1)
 		flash_block[index] = maxi(0,flash_block[index]-1)
@@ -99,6 +115,12 @@ func hint() -> String:
 		return "E / B: Back to the sanctum"
 	if shortcut_open and player.distance_to(SLATE) < NEAR_SLATE:
 		return "E / B: Next entry" if slate_page > 0 and slate_page < CONFESSION.size() else "E / B: Read the royal slate"
+	if player.distance_to(BYPASS) < 24.0:
+		return "E / B: Bleed pressure for the east vent" if not service_open else "Service line isolated"
+	if player.distance_to(VENT) < 24.0:
+		return "E / B: Pull the vent" if bleed_ticks > 0 else ("Service hatch open" if service_open else "Open the west bypass first")
+	if service_open and player.distance_to(REGISTER) < 23.0:
+		return "E / B: Read the crew register"
 	for i in range(2):
 		if player.distance_to(NORTH if i == 0 else SOUTH) < 71.0:
 			if severed(i): return "Collar cut"
@@ -118,5 +140,18 @@ func interact() -> void:
 		slate_page += 1
 		if slate_page == CONFESSION.size():
 			slate_saved = true
+	elif shortcut_open and player.distance_to(BYPASS) < 24.0 and not service_open:
+		bleed_ticks = BLEED_WINDOW
+		status = "Pressure is falling. Reach the east vent before it returns."
+	elif shortcut_open and player.distance_to(VENT) < 24.0 and not service_open:
+		if bleed_ticks > 0:
+			service_open = true
+			bleed_ticks = 0
+			status = "The service hatch released. The crew room is north."
+		else:
+			status = "The vent is locked by pressure. Bleed the west bypass."
+	elif service_open and player.distance_to(REGISTER) < 23.0:
+		register_saved = true
+		status = "CREW REGISTER: Leave the last hatch open. We go out together."
 	elif shortcut_open and player.distance_to(OUTLET) < 35.0:
 		throne_requested = true

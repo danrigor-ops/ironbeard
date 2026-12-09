@@ -7,7 +7,7 @@ const XP := {
 	"blackstone_record":30,"blackstone_exit_order":45,"quarry_register":55,"granary_marks":15,"common_oven":40,"hollow_knight":110,"evacuation_register":20,
 	"slag_award":55,"refuge_names":25,"drowned_king":120,"tempered_blank":35,"pouring_brake":30,"iron_colossus":135,
 	"ash_eye_unbound":25,"triage_rescued":65,"ash_general":150,"first_works_rubbing":20,"unbound_names":55,"workshop_seal":35,
-	"ancient_warden":160,"royal_confession":45,"hollow_king":200
+	"ancient_warden":160,"vault_crew_register":60,"royal_confession":45,"hollow_king":200
 }
 const BRACE := 1
 const STEP := 2

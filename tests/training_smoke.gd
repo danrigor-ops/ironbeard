@@ -119,6 +119,7 @@ func run() -> void:
 	check(not defense_ledger.learn(Discipline.STONE_GUARD) and defense_ledger.learn(Discipline.BRACE) and defense_ledger.learn(Discipline.STONE_GUARD),"stone guard needs shield timing and a second point")
 	var old_stone := defense_ledger.snapshot()
 	old_stone.version = 55
+	old_stone.erase("vault_crew_register")
 	check(Ledger.normalize(old_stone).is_empty(),"older checkpoints cannot claim stone guard")
 	old_stone.discipline_mask = Discipline.BRACE
 	check(Ledger.normalize(old_stone).get("discipline_mask") == Discipline.BRACE,"v55 preserves earlier shield timing")
@@ -142,6 +143,7 @@ func run() -> void:
 	check(not r.learn(Discipline.RETURN_STEP) and r.learn(Discipline.STEP) and r.learn(Discipline.RETURN_STEP),"return step requires late step and a second point")
 	var old_return := r.snapshot()
 	old_return.version = 54
+	old_return.erase("vault_crew_register")
 	check(Ledger.normalize(old_return).is_empty(),"v54 cannot claim return step")
 	old_return.discipline_mask = Discipline.STEP
 	check(Ledger.normalize(old_return).get("discipline_mask") == Discipline.STEP,"v54 retains existing late step")
@@ -167,6 +169,7 @@ func run() -> void:
 	check(not b.learn(Discipline.BREATH) and b.learn(Discipline.HEW) and b.learn(Discipline.BREATH),"breath requires heavy economy and a second point")
 	var v53 := b.snapshot()
 	v53.version = 53
+	v53.erase("vault_crew_register")
 	check(Ledger.normalize(v53).is_empty(),"legacy save cannot claim new technique")
 	v53.discipline_mask = Discipline.HEW
 	check(Ledger.normalize(v53).get("discipline_mask") == Discipline.HEW,"v53 keeps old skill")

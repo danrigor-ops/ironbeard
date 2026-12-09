@@ -1043,6 +1043,8 @@ func _enter_binding_vault(sanctum: Warden) -> void:
 	vault.fighter = sanctum.fighter
 	vault.restore_cuts(ledger.data.north_binding_cut,ledger.data.south_binding_cut)
 	vault.slate_saved = ledger.data.royal_confession
+	vault.register_saved = ledger.data.vault_crew_register
+	vault.service_open = vault.register_saved
 	route = vault
 
 func _leave_binding_vault() -> void:
@@ -1079,6 +1081,7 @@ func _open_homecoming() -> void:
 	home.named_refuge = ledger.data.refuge_names
 	home.recorded_refuge = ledger.data.evacuation_register
 	home.royal_record = ledger.data.royal_confession
+	home.vault_crew_register = ledger.data.vault_crew_register
 	home.salvage = ledger.data.citadel_salvage
 	home.common_oven = ledger.data.common_oven
 	home.keeper_workbench = ledger.data.keeper_workbench
@@ -1227,6 +1230,8 @@ func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 	if route is Vault:
 		var vault := route as Vault
 		if ledger.capture_binding_cuts(vault.north_severed,vault.south_severed):
+			dirty = true
+		if vault.register_saved and ledger.capture_vault_crew_register():
 			dirty = true
 		if vault.slate_saved and ledger.capture_royal_confession():
 			dirty = true

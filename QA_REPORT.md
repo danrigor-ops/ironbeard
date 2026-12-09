@@ -329,3 +329,6 @@ Exported `287f5a7` with the same mobile controls, URL and checkpoint name. Verif
 - Stone Guard: 61 suites / 1,903 assertions passed. Verified normal block chip reduction, unchanged stamina cost, rear hits, prerequisite and v55 migration. Training cursor wraps to seventh row; visual scrolling review pending.
 
 - Private web preview v11: 258 exact-export-source assertions, 15 simulated touch mappings and complete streamed WASM passed. Migrated v53 save preserved previously earned facts and accepted new training. Owner-only deployment verified; no physical iPhone or human duration test.
+
+## Binding Vault service hatch
+36 focused assertions passed: physical gate, harmless expiry, accessible on foot, save and reload, one-time 60 XP, late-stage witness-wall response and schema-56 migration that rejects a prematurely claimed register. All 61 suites passed (1,918 assertions); four additional assisted Durgan/Thrain stock/forged routes reached credits (148–149 checks each). No graphical, physical-device or human playtime verification in this batch.
