@@ -22,6 +22,7 @@ const Quench = preload("res://world/emberforge_quench.gd")
 const Patterns = preload("res://world/emberforge_patternworks.gd")
 const Furnace = preload("res://world/emberforge_furnace.gd")
 const Memorial = preload("res://world/sunken_memorial.gd")
+const Bellway = preload("res://world/sunken_bellway.gd")
 const Spillway = preload("res://world/sunken_spillway.gd")
 const Boulevard = preload("res://world/sunken_boulevard.gd")
 const Sluice = preload("res://world/sunken_sluice.gd")
@@ -71,6 +72,7 @@ var quarry_return: Loft
 var hall_return: Hall
 var sluice_return: Sluice
 var spillway_return: Boulevard
+var bellway_return: Spillway
 var boulevard_return: Boulevard
 var memorial_return: Memorial
 var furnace_return: Furnace
@@ -126,6 +128,7 @@ func _enter_barracks(practice: bool) -> void:
 	hall_return = null
 	sluice_return = null
 	spillway_return = null
+	bellway_return = null
 	boulevard_return = null
 	memorial_return = null
 	furnace_return = null
@@ -179,6 +182,7 @@ func enter_gallery() -> bool:
 	hall_return = null
 	sluice_return = null
 	spillway_return = null
+	bellway_return = null
 	boulevard_return = null
 	memorial_return = null
 	furnace_return = null
@@ -727,6 +731,25 @@ func _leave_spillway() -> void:
 	if ledger.data.spillway_keeper:
 		route.status = "The keeper is safe. The memorial has a south pilaster for the wedge."
 
+func _enter_bellway(spillway: Spillway) -> void:
+	spillway.bellway_requested = false
+	bellway_return = spillway
+	var room := Bellway.new()
+	room.fighter = spillway.fighter
+	route = room
+
+func _leave_bellway() -> void:
+	route = bellway_return
+	bellway_return = null
+	route.player = Spillway.BELLWAY
+
+func _enter_memorial_from_bellway() -> void:
+	var boulevard := spillway_return
+	bellway_return = null
+	spillway_return = null
+	_enter_memorial(boulevard)
+	route.status = "The bellway joins the memorial. The keeper's wedge fits the south pilaster."
+
 func _enter_memorial(boulevard: Boulevard) -> void:
 	boulevard.memorial_requested = false
 	boulevard_return = boulevard
@@ -1196,7 +1219,7 @@ func journey_segment() -> int:
 	if route is Works or route is Workshop or route is NamesArchive or route is Aqueduct or route is Warden: return 6
 	if route is Terrace or route is Wings or route is Triage or route is Command: return 5
 	if route is Furnace or route is Patterns or route is Quench or route is Slag or route is Casting or route is Pouring: return 4
-	if route is Sluice or route is Boulevard or route is Spillway or route is Memorial: return 3
+	if route is Sluice or route is Boulevard or route is Spillway or route is Bellway or route is Memorial: return 3
 	if route is Bastion or route is Cistern or route is Granary or route is Hall or route is Loft or route is Quarry: return 2
 	if route is Mine or route is Survey or route is Cable or route is Canal or route is Den: return 1
 	return 0
@@ -1473,10 +1496,21 @@ func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 		if route.returned:
 			_leave_memorial()
 		return
+	if route is Bellway:
+		var bellway := route as Bellway
+		if bellway.memorial_requested and ledger.data.spillway_keeper:
+			_enter_memorial_from_bellway()
+			return
+		if bellway.returned:
+			_leave_bellway()
+		return
 	if route is Spillway:
 		if route.claimed and ledger.rescue_spillway_keeper():
 			dirty = true
 			save_pending()
+		if route.bellway_requested and ledger.data.spillway_keeper:
+			_enter_bellway(route as Spillway)
+			return
 		if route.returned:
 			_leave_spillway()
 		return
@@ -1800,6 +1834,9 @@ func reset_or_drill() -> void:
 	elif route is Memorial:
 		save_pending()
 		_leave_memorial(true)
+	elif route is Bellway:
+		save_pending()
+		_leave_bellway()
 	elif route is Spillway:
 		save_pending()
 		_leave_spillway()

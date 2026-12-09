@@ -1,4 +1,5 @@
 extends "res://tests/sunken_boulevard_smoke.gd"
+const Bellway = preload("res://world/sunken_bellway.gd")
 const Spillway = preload("res://world/sunken_spillway.gd")
 const Memorial = preload("res://world/sunken_memorial.gd")
 const Journal = preload("res://progression/contract_journal.gd")
@@ -9,6 +10,51 @@ func time_after_crest(room: Spillway, lane: int) -> void:
 		if room.rhythm(lane) == Spillway.END+2:
 			return
 		room.step(Vector2.ZERO)
+
+func check_bellway(ex: Expedition, b: Boulevard) -> void:
+	if not walk_to(b,Boulevard.SPILLWAY):
+		check(false,"reach the keeper's west stair")
+		return
+	ex.field_tick(Vector2.ZERO,"interact",false)
+	var refuge := ex.route as Spillway
+	if refuge == null or not walk_to(refuge,Spillway.BELLWAY):
+		check(false,"reach the bellway sign after rescue")
+		return
+	ex.field_tick(Vector2.ZERO,"interact",false)
+	var room := ex.route as Bellway
+	if room == null:
+		check(false,"keeper's stair links to the bellway")
+		return
+	check(room.fighter == b.fighter and room.fighter == refuge.fighter,"the expedition carries the same fighter through the forward route")
+	for row: String in Bellway.MAP:
+		check(row.length() == 20,"bellway fits the native viewport")
+	check(room.walkable(Bellway.NORTH_BRIDGE) and not room.walkable(Bellway.SOUTH_BRIDGE) and not walk_to(room,Bellway.OUTLET),"only the north gangway is down; the exit cannot be reached directly")
+	check(walk_to(room,Bellway.WEST_WHEEL),"west wheel is reachable from entrance")
+	ex.field_tick(Vector2.ZERO,"interact",false)
+	check(not room.walkable(Bellway.NORTH_BRIDGE) and not walk_to(room,Bellway.MID_WHEEL),"raising the north gangway closes actual collision")
+	ex.field_tick(Vector2.ZERO,"interact",false)
+	check(walk_to(room,Bellway.MID_WHEEL),"west wheel can restore access to the island")
+	ex.field_tick(Vector2.ZERO,"interact",false)
+	check(room.walkable(Bellway.SOUTH_BRIDGE) and walk_to(room,Bellway.EAST_WHEEL),"center wheel gives the east route")
+	ex.field_tick(Vector2.ZERO,"interact",false)
+	check(not walk_to(room,Bellway.MID_WHEEL),"east can close the south gangway without an invisible crossing")
+	ex.field_tick(Vector2.ZERO,"interact",false)
+	check(walk_to(room,Bellway.MID_WHEEL),"east wheel provides a safe return to the island")
+	ex.field_tick(Vector2.ZERO,"interact",false)
+	check(walk_to(room,Bellway.ENTRY),"middle wheel opens the original shore again")
+	ex.field_tick(Vector2.ZERO,"interact",false)
+	check(ex.route == refuge and refuge.player == Spillway.BELLWAY,"backtracking exits at the sign, not the first surge")
+	ex.field_tick(Vector2.ZERO,"interact",false)
+	room = ex.route as Bellway
+	if room == null: return
+	check(walk_to(room,Bellway.MID_WHEEL),"repeat crossing starts north-down")
+	ex.field_tick(Vector2.ZERO,"interact",false)
+	check(walk_to(room,Bellway.OUTLET),"north entry to south exit is continuous without combat")
+	ex.field_tick(Vector2.ZERO,"interact",false)
+	var memorial := ex.route as Memorial
+	check(memorial != null and memorial.has_wedge and memorial.fighter == b.fighter and not ex.ledger.data.drowned_king,"real memorial fight is intact with no invented victory")
+	ex.reset_or_drill()
+	check(ex.route == b and b.player == Boulevard.OUTLET,"memorial retreat lands at the usual boulevard door")
 
 func _initialize() -> void:
 	var r := Spillway.new()
@@ -77,6 +123,9 @@ func _initialize() -> void:
 	check(walk_to(r,Vector2(336,112)),"cross the sheltered platform to second staging point")
 	time_after_crest(r,1)
 	check(walk_to(r,Vector2(464,112)) and r.fighter.hp == 100,"walk second channel at slack without damage")
+	check(walk_to(r,Spillway.BELLWAY),"unrescued route can see the way forward")
+	ex.field_tick(Vector2.ZERO,"interact",false)
+	check(ex.route == r,"keeper's bellway stays locked until rescue")
 	check(walk_to(r,Spillway.KEEPER),"the keeper is reachable by real movement on stock gear")
 	ex.field_tick(Vector2.ZERO,"interact",false)
 	check(r.claimed and r.walkable(Vector2(208,240)) and not r.warning(0) and not r.crest(1).has_area(),"keeper drains both fronts and pins solid return grates")
@@ -104,6 +153,8 @@ func _initialize() -> void:
 	check(hall.relief_shelf and hall.sheltered(Memorial.SOUTH_REFUGE.get_center()) and not hall.side_stone,"deployed wedge creates independent south refuge")
 	hall.tide = Memorial.SOUTH_TIDE
 	check(not hall.tide_threatens(Memorial.SOUTH_REFUGE.get_center()) and hall.tide_threatens(Memorial.SOUTH_REFUGE.get_center()+Vector2(40,0)),"shelf changes actual damaging tide boundaries, not just visuals")
+	cold.reset_or_drill()
+	check_bellway(cold,b)
 	_finish()
 
 func _finish() -> void:

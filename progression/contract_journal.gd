@@ -88,7 +88,7 @@ static func entry(id: String, data: Dictionary) -> Dictionary:
 			if data.get("keeper_workbench",false):
 				return card("The keeper above water","DONE","The keeper’s repair bench is open in Ironhold.","Sluicekeeper Coat: evade a blow to recover stamina.")
 			if data.get("spillway_keeper",false):
-				return card("The keeper above water","RETURN","Meet the keeper at the First Forge.","The wedge still works at the memorial’s south pilaster.")
+				return card("The keeper above water","RETURN","Meet the keeper at the First Forge.","The bellway beyond the keeper leads to the memorial.")
 			return card("The keeper above water","OPEN","Take the west stair from the Flooded Boulevard.","Cross both surges to reach the keeper at the far winch.")
 		BREAD:
 			if data.get("common_oven",false):

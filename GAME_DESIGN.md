@@ -104,3 +104,6 @@ The empty east maintenance alcove contains a riveter that only wakes when challe
 Journal notices for the quarry, quench pattern, medic, aqueduct and night crew appear as their access routes become relevant. They name a room and landmark rather than replacing navigation, then report the change the player actually earned. The story entry stays first; the journal shows six rows and scrolls to the selected notice.
 
 Class mastery follows the signature as a separate paid training choice. Borin may spend the same reprisal on a quicker, lighter counter instead of saving it for a heavy hit. Durgan can build Fury through timing a perfect guard rather than taking damage or landing light swings. Thrain gets stamina when a weapon consumes his ward; environmental damage neither consumes it nor pays out. Existing earned skills are unchanged unless the new mastery is trained.
+
+### Sunken Halls: Bellway
+The rescued keeper opens a forward path from the far spillway bank. A counterweight can lower either the north gangway from the west bank to the central island or the south gangway from the island to the east bank. Three dry-land wheels make both directions recoverable. The far stair takes the player to the real memorial with the keeper's wedge, without requiring a return through the boulevard or bypassing the boss. The original boulevard route remains independent.

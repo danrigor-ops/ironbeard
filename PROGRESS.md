@@ -271,3 +271,6 @@
 
 - **Class mastery (v60):** An eighth training choice follows each signature. Borin can cash in his reprisal on a quick light hit; Durgan builds Fury on a perfect block; Thrain recovers stamina when a weapon spends his ward. The prerequisite footer names the hero's signature. Existing saves keep their former skills without granting mastery.
 - **Tested:** 61 Godot headless suites / 2,028 assertions; 109 training assertions cover prerequisite, purchase, legacy rejection, class combat effects, real menu input and font width. No new phone deployment; private preview remains v12.
+
+- **Sunken Bellway:** The rescued spillway keeper opens a forward connection to the Drowned King's memorial. A three-landing counterweight puzzle alternates two real collision-bearing gangways. The original boulevard approach and memorial fight remain intact; the wedge is retained. No new save fields.
+- **Tested:** Godot editor import and 61 headless suites / 2,054 assertions, including 62 focused spillway and bellway tests. Forward route, reversible crossings, actual collision and the uncleared boss handoff were verified. Private preview v12 unchanged; no new physical or visual playtest.

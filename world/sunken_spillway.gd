@@ -8,13 +8,14 @@ const MAP := [
 	"#.....#........#...#",
 	"#.....#.....#......#",
 	"#...........#...K..#",
-	"#.....#.....#......#",
+	"#.....#.....#.....X#",
 	"#.E...D.....D......#",
 	"#.....#.....#......#",
 	"####################",
 ]
 const ENTRY := Vector2(80,240)
 const KEEPER := Vector2(528,176)
+const BELLWAY := Vector2(592,208)
 const LANES := [Rect2(160,128,96,96),Rect2(352,64,96,96)]
 const PERIOD := 180
 const WARN := 35
@@ -24,6 +25,7 @@ const OFFSET := [0,88]
 
 var flow_clock := 0
 var was_contact := [false,false]
+var bellway_requested := false
 
 func _init() -> void:
 	player = ENTRY
@@ -90,6 +92,8 @@ func hint() -> String:
 		return "Q / START: Back to the boulevard"
 	if player.distance_to(ENTRY) < 31.0:
 		return "E / B: Back to the boulevard"
+	if player.distance_to(BELLWAY) < 25.0:
+		return "E / B: Enter the bellway" if shortcut_open else "The keeper knows this route"
 	if player.distance_to(KEEPER) < 31.0:
 		return "E / B: Speak with the keeper" if shortcut_open else "E / B: Free the spillway keeper"
 	return ""
@@ -99,6 +103,8 @@ func interact() -> void:
 		return
 	if player.distance_to(ENTRY) < 31.0:
 		returned = true
+	elif shortcut_open and player.distance_to(BELLWAY) < 25.0:
+		bellway_requested = true
 	elif player.distance_to(KEEPER) < 31.0:
 		if shortcut_open:
 			status = "KEEPER: The south pilaster can carry a refuge shelf. Use my wedge."
