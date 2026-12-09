@@ -19,7 +19,7 @@ func _initialize() -> void:
 	invalid = migrated.duplicate()
 	invalid.body_armour = Gear.COAT
 	check(not Ledger.valid(invalid),"the coat cannot be equipped until the bench is open")
-	check(Journal.ids(migrated).size() == 6 and Journal.entry(Journal.KEEPER,migrated).state == "RETURN","journal includes the sixth entry and correct handover task")
+	check(Journal.ids(migrated).size() == 7 and Journal.ids(migrated)[5] == Journal.KEEPER and Journal.entry(Journal.KEEPER,migrated).state == "RETURN","journal keeps the keeper sixth with the correct handover task")
 	var s := Store.new(path)
 	check(s.save_checkpoint(migrated),"prepare a rescued keeper checkpoint")
 	var staged := ProjectSettings.globalize_path(path+".new")

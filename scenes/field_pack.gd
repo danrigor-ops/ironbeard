@@ -219,17 +219,24 @@ func paint_clinic(canvas: Node2D,ex: Expedition) -> void:
 		message = ex.note
 	line(canvas,67,305,message,12,MUTED)
 
+static func journal_range(count: int, selection: int) -> Vector2i:
+	var first := clampi(selection-5,0,maxi(0,count-6))
+	return Vector2i(first,mini(first+6,count))
+
 func paint_journal(canvas: Node2D,ex: Expedition) -> void:
 	var data := ex.ledger.data
 	var entries := Journal.ids(data)
 	journal_selection = clampi(journal_selection,0,entries.size()-1)
 	line(canvas,67,103,"IRONHOLD NOTICE BOARD" if ex.at_forge else "EXPEDITION NOTES",13,GOLD)
-	for i in range(entries.size()):
+	var visible := journal_range(entries.size(),journal_selection)
+	if entries.size() > 6:
+		line(canvas,501,103,"%d / %d" % [journal_selection+1,entries.size()],11,MUTED)
+	for i in range(visible.x,visible.y):
 		var record := Journal.entry(entries[i],data)
 		var compact := entries.size() > 4
 		var tight := entries.size() > 5
 		var height := 17 if tight else (21 if compact else 26)
-		var y := 111+i*(19 if tight else (23 if compact else (28 if entries.size() > 3 else 34)))
+		var y := 111+(i-visible.x)*(19 if tight else (23 if compact else (28 if entries.size() > 3 else 34)))
 		var state: String = record.state
 		canvas.draw_rect(Rect2(65,y,510,height),Color("#4d352a") if i == journal_selection else Color("#32292a"))
 		if i == journal_selection:

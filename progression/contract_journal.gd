@@ -6,6 +6,11 @@ const BRAKE := "brake"
 const SURVEY := "survey"
 const BREAD := "bread"
 const KEEPER := "keeper"
+const QUARRY := "quarry"
+const QUENCH := "quench"
+const TRIAGE := "triage"
+const AQUEDUCT := "aqueduct"
+const NIGHT_CREW := "night_crew"
 const STEP := [
 	["cache","The missing courier","Read the warning before you strike the sentinel.","Find the courier's cache along the barracks' north wall."],
 	["returned","Back to the First Forge","Deliver the cache at the marked southeast exit.","The smith can turn the courier's iron into a class weapon."],
@@ -37,10 +42,48 @@ static func ids(data: Dictionary) -> Array[String]:
 		result.append(BREAD)
 	if data.get("hollow_knight",false):
 		result.append(KEEPER)
+	if data.get("granary_scale",false):
+		result.append(QUARRY)
+	if data.get("tempered_blank",false):
+		result.append(QUENCH)
+	if data.get("iron_colossus",false):
+		result.append(TRIAGE)
+	if data.get("first_works_seam",false):
+		result.append(AQUEDUCT)
+	if data.get("north_binding_cut",false) and data.get("south_binding_cut",false):
+		result.append(NIGHT_CREW)
 	return result
 
 static func entry(id: String, data: Dictionary) -> Dictionary:
 	match id:
+		QUARRY:
+			if data.get("quarry_register",false):
+				return card("The quarry's last shift","DONE","The quarry register is out of the refuge.","The names can be read in Ironhold after the expedition.")
+			if data.get("quarry_anchor",false):
+				return card("The quarry's last shift","OPEN","The refuge approach is clear.","Recover the workers' register beyond the anchor.")
+			if data.get("blackstone_exit_order",false):
+				return card("The quarry's last shift","OPEN","Use the signed exit order at the loft's far stair.","The order opens the way down to the quarry refuge.")
+			return card("The quarry's last shift","OPEN","Take the granary's east stair to the watch loft.","Find a signed order for the workers who left.")
+		QUENCH:
+			if data.get("quench_pattern",false):
+				return card("The third temper","DONE","Close Quench is available at the Emberforge bench.","It favours light strikes at close range.")
+			return card("The third temper","OPEN","Take the north-east stair in the Patternworks.","Find the old pattern beyond the quench beds.")
+		TRIAGE:
+			if data.get("triage_rescued",false):
+				return card("The medic in the ash","DONE","Nera's clinic is now open at the First Forge.","Pack a field treatment before your next expedition.")
+			return card("The medic in the ash","OPEN","Take the west wing's north passage in the Salvage Wings.","Find Nera and escort her away from the bombardment.")
+		AQUEDUCT:
+			if not data.get("unbound_names",false):
+				return card("The return aqueduct","OPEN","The Names Archive stair is across the First Works seam.","Read the names, then take the stair beside their record.")
+			if data.get("aqueduct_harness",false) and data.get("aqueduct_riveter",false):
+				return card("The return aqueduct","DONE","Harness recovered; riveter stilled.","The aqueduct still connects the archive and workshop.")
+			if data.get("aqueduct_harness",false):
+				return card("The return aqueduct","OPEN","The harness is in your Field Pack.","Optional: challenge the riveter in the east alcove.")
+			return card("The return aqueduct","OPEN","Take the archive's far stair to the aqueduct.","Ground the bridge to open the rack by the dry stair.")
+		NIGHT_CREW:
+			if data.get("vault_crew_register",false):
+				return card("The night crew's register","DONE","The crew's register is in your keeping.","In the last phase, pull the south brake on the second mark.")
+			return card("The night crew's register","OPEN","Look for the service hatch past the Binding Vault collars.","Bleed the west bypass, then reach the east vent.")
 		KEEPER:
 			if data.get("keeper_workbench",false):
 				return card("The keeper above water","DONE","The keeper’s repair bench is open in Ironhold.","Sluicekeeper Coat: evade a blow to recover stamina.")
