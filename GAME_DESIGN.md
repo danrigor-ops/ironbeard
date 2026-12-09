@@ -82,3 +82,5 @@ Resetting a build at the forge is free, with an explicit second Guard press. XP 
 ### Slag Yard equipment reward
 
 The optional yard watch guards more than a ledger entry: the locker earns Ashworks Plate, a rare body sidegrade. Normal blocks cost up to five less stamina (minimum four), while dodges cost five more. Chip damage and perfect guards are unchanged. The existing earned crew award is the ownership fact; previous explorers retain their reward rather than fight it again. The stock path remains viable.
+
+Measured Breath extends the heavy-attack economy branch: after Economy of Iron, another earned point improves ready-state stamina recovery without allowing regeneration during attacks, rolls or guard. It is an optional commitment to frequent heavy swings; a player can instead invest in defense or a class signature, and freely respec at the forge.

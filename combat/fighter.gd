@@ -104,7 +104,7 @@ func step() -> void:
 	reprisal_ticks = maxi(0,reprisal_ticks-1)
 	match phase:
 		Phase.IDLE:
-			regen_clock = (regen_clock + 1) % 3
+			regen_clock = (regen_clock + 1) % (2 if discipline_mask & Discipline.BREATH else 3)
 			if regen_clock == 0:
 				stamina = mini(stamina + 1, MAX_STAMINA)
 		Phase.GUARD:

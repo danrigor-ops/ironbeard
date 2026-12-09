@@ -99,6 +99,31 @@ func check_signatures() -> void:
 
 func run() -> void:
 	check_signatures()
+	var breath := Fighter.new(Ledger.STOCK,Ledger.Fittings.NONE,Ledger.Gear.NONE,Discipline.HEW|Discipline.BREATH)
+	var plain := Fighter.new(Ledger.STOCK)
+	breath.stamina = 40
+	plain.stamina = 40
+	for i in range(6):
+		breath.step()
+		plain.step()
+	check(breath.stamina == 43 and plain.stamina == 42,"measured breath restores one extra stamina per six ready ticks")
+	breath.guard(true)
+	for i in range(6): breath.step()
+	check(breath.stamina == 43,"measured breath does not regenerate while guarding")
+	var b := Ledger.new()
+	b.capture_route(true,true,true,true)
+	b.capture_signal()
+	b.capture_shift_log()
+	b.capture_gatekeeper()
+	check(not b.learn(Discipline.BREATH) and b.learn(Discipline.HEW) and b.learn(Discipline.BREATH),"breath requires heavy economy and a second point")
+	var v53 := b.snapshot()
+	v53.version = 53
+	check(Ledger.normalize(v53).is_empty(),"legacy save cannot claim new technique")
+	v53.discipline_mask = Discipline.HEW
+	check(Ledger.normalize(v53).get("discipline_mask") == Discipline.HEW,"v53 keeps old skill")
+	var invalid_breath := b.snapshot()
+	invalid_breath.discipline_mask = Discipline.BREATH
+	check(not Ledger.valid(invalid_breath),"breath without prerequisite rejected")
 	var ledger := Ledger.new()
 	check(ledger.level() == 1 and ledger.experience() == 0 and ledger.training_points() == 0,"fresh run does not have points")
 	check(not ledger.learn(Discipline.BRACE),"training requires experience")
@@ -142,9 +167,9 @@ func run() -> void:
 	await tap("light")
 	check(game.pack.open and game.pack.training_page and game.expedition.at_forge,"training tab opens without attacking")
 	await tap("move_up")
-	check(game.pack.training_selection == 3,"training can cycle backward to the class row")
+	check(game.pack.training_selection == 4,"training can cycle backward to the breath row")
 	await tap("interact")
-	check(game.expedition.ledger.training_points() == 2,"locked signature cannot spend a point through the UI")
+	check(game.expedition.ledger.training_points() == 2,"locked breath cannot spend a point through the UI")
 	await tap("move_down")
 	await tap("move_down")
 	await tap("interact")
