@@ -7,6 +7,7 @@ const Throne = preload("res://world/throne_hollow_king.gd")
 const Vault = preload("res://world/throne_binding_vault.gd")
 const Warden = preload("res://world/forgotten_warden_sanctum.gd")
 const Workshop = preload("res://world/forgotten_echo_workshop.gd")
+const Aqueduct = preload("res://world/forgotten_return_aqueduct.gd")
 const NamesArchive = preload("res://world/forgotten_names_archive.gd")
 const Works = preload("res://world/forgotten_first_works.gd")
 const Command = preload("res://world/citadel_command_hall.gd")
@@ -240,6 +241,7 @@ func _draw() -> void:
 	var wings := route as Wings
 	var command := route as Command
 	var archive := route as NamesArchive
+	var aqueduct := route as Aqueduct
 	var works := route as Works
 	var shop := route as Workshop
 	var warden := route as Warden
@@ -289,6 +291,8 @@ func _draw() -> void:
 		map = Warden.MAP
 	elif shop != null:
 		map = Workshop.MAP
+	elif aqueduct != null:
+		map = Aqueduct.MAP
 	elif archive != null:
 		map = NamesArchive.MAP
 	elif works != null:
@@ -340,6 +344,9 @@ func _draw() -> void:
 				continue
 			if shop != null:
 				draw_workshop_tile(shop,t,p,x,y)
+				continue
+			if aqueduct != null:
+				draw_aqueduct_tile(aqueduct,t,p,x,y)
 				continue
 			if archive != null:
 				draw_names_tile(archive,t,p,x,y)
@@ -1667,6 +1674,8 @@ func hud() -> void:
 		room_title = "SALVAGE WINGS"
 	elif route is Command:
 		room_title = "COMMAND HALL"
+	elif route is Aqueduct:
+		room_title = "RETURN AQUEDUCT"
 	elif route is NamesArchive:
 		room_title = "NAMES ARCHIVE"
 	elif route is Works:
@@ -1685,7 +1694,7 @@ func hud() -> void:
 		room_title = "SECOND SHIFT"
 	elif route is Home:
 		room_title = "FIRST BELL"
-	draw_string(font,Vector2(14,19),("IRONHOLD  /  " if route is Home or route is Shift or route is Freight else "THRONE BENEATH  /  " if route is Vault or route is Throne else "FORGOTTEN KINGDOM  /  " if route is Works or route is Workshop or route is Warden or route is NamesArchive else "CITADEL OF ASH  /  " if route is Terrace or route is Wings or route is Command or route is Triage else "EMBERFORGE  /  " if route is Furnace or route is Pouring or route is Patterns or route is Casting or route is Quench or route is Slag else "SUNKEN HALLS  /  " if route is Sluice or route is Boulevard or route is Memorial or route is Spillway else "CASTLE BLACKSTONE  /  " if route is Bastion or route is Cistern or route is Granary or route is Hall or route is Loft or route is Quarry else ("HOLLOW MINES  /  " if route is Mine or route is Cable or route is Canal or route is Den or route is Survey else "FALLEN GATE  /  "))+room_title,HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("#e4c8a3"))
+	draw_string(font,Vector2(14,19),("IRONHOLD  /  " if route is Home or route is Shift or route is Freight else "THRONE BENEATH  /  " if route is Vault or route is Throne else "FORGOTTEN KINGDOM  /  " if route is Works or route is Workshop or route is Warden or route is NamesArchive or route is Aqueduct else "CITADEL OF ASH  /  " if route is Terrace or route is Wings or route is Command or route is Triage else "EMBERFORGE  /  " if route is Furnace or route is Pouring or route is Patterns or route is Casting or route is Quench or route is Slag else "SUNKEN HALLS  /  " if route is Sluice or route is Boulevard or route is Memorial or route is Spillway else "CASTLE BLACKSTONE  /  " if route is Bastion or route is Cistern or route is Granary or route is Hall or route is Loft or route is Quarry else ("HOLLOW MINES  /  " if route is Mine or route is Cable or route is Canal or route is Den or route is Survey else "FALLEN GATE  /  "))+room_title,HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("#e4c8a3"))
 	if route is Shift and (route as Shift).active:
 		var shift := route as Shift
 		draw_string(font,Vector2(439,18),"ROUND %d/2   %s" % [shift.wave+1,Shift.Records.label(shift.trial_ticks)],HORIZONTAL_ALIGNMENT_RIGHT,185,13,Color("#e8c295"))
@@ -1885,11 +1894,34 @@ func draw_names_tile(room: NamesArchive,t: String,p: Vector2,x: int,y: int) -> v
 				draw_rect(Rect2(p+Vector2(3,24),Vector2(26,2)),Color("#8f9b86"))
 		"E":
 			draw_texture(STEP_EXIT,p,Color("#b0b99c"))
+		"X":
+			draw_texture(STEP_EXIT if room.claimed else RAIL,p,Color("#bac5a3"))
 		"C":
 			draw_texture(OPEN_COFFER if room.claimed else COFFER,p,Color("#cdb699"))
 			draw_texture(SCROLL_ICON,p+Vector2(5,3),Color("#dfc9ac"))
 		"R":
 			draw_texture(GRATE,p,Color("#a4cbae") if room.receiver_reached else Color("#948473"))
+
+func draw_aqueduct_tile(room: Aqueduct,t: String,p: Vector2,x: int,y: int) -> void:
+	if t == "#":
+		draw_texture(ASH_WALL if (x*3+y)%4 == 0 else WALL,p,Color("#7e948d"))
+		return
+	draw_texture(FLOOR if (x+y*3)%6 < 2 else FLOOR_PLAIN,p,Color("#879880"))
+	match t:
+		"E","X":
+			draw_texture(STEP_EXIT,p,Color("#bac5a3"))
+		"G":
+			draw_texture(COFFER,p,Color("#b7cdaa") if room.discharged else Color("#a38f66"))
+		"~":
+			draw_texture(GRATE,p,Color("#edbd88") if room.warning() else Color("#a7c9ae"))
+			if room.live():
+				draw_rect(Rect2(p+Vector2(0,4),Vector2(32,24)),Color("#dfbc7799"))
+				for lane in range(3):
+					var z := fposmod(float(room.ticks*3+x*7+lane*11),32.0)
+					draw_line(p+Vector2(z,6),p+Vector2(minf(32,z+8),26),Color("#fff2bb"),1.0)
+			elif room.warning():
+				draw_rect(Rect2(p+Vector2(0,5),Vector2(32,2)),Color("#eac382"))
+				draw_rect(Rect2(p+Vector2(0,25),Vector2(32,2)),Color("#eac382"))
 
 func draw_names_trace(room: NamesArchive) -> void:
 	var tone := Color("#bde1b7")

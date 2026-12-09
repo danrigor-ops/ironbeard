@@ -1,4 +1,6 @@
 extends "res://tests/forgotten_first_works_smoke.gd"
+const Aqueduct = preload("res://world/forgotten_return_aqueduct.gd")
+const AqueductWorkshop = preload("res://world/forgotten_echo_workshop.gd")
 const Names = preload("res://world/forgotten_names_archive.gd")
 const Home = preload("res://world/ironhold_homecoming.gd")
 
@@ -8,6 +10,54 @@ func visit_archive(ex: Expedition) -> Names:
 		return null
 	ex.field_tick(Vector2.ZERO,"interact",false)
 	return ex.route as Names
+
+func test_aqueduct(ex: Expedition, a: Names) -> void:
+	for row: String in Aqueduct.MAP:
+		check(row.length() == 20,"aqueduct fits the native grid")
+	check(walk_to(a,Names.AQUEDUCT_STAIR),"the archive record leads to an actual stair")
+	ex.field_tick(Vector2.ZERO,"interact",false)
+	var r := ex.route as Aqueduct
+	if r == null:
+		check(false,"archive stair reaches the return aqueduct")
+		return
+	check(r.fighter == a.fighter and r.player == Aqueduct.ENTRY,"entry transfer preserves fighter")
+	check(not r.walkable(Vector2(304,144)) and not r.clear_line(Vector2(240,144),Vector2(400,144)),"solid separator limits cross-room travel to the authored crossings")
+	check(walk_to(r,Vector2(240,80)),"west landing reaches the bridge approach")
+	r.ticks = 0
+	check(walk_to(r,Vector2(400,80)) and r.fighter.hp == 100,"normal walking can use the quiet bridge without damage")
+	r.player = Vector2(304,80)
+	r.ticks = Aqueduct.WARNING-1
+	ex.field_tick(Vector2.ZERO,"",false)
+	check(r.warning() and r.fighter.hp == 100,"amber warning does no damage")
+	r.ticks = Aqueduct.LIVE-1
+	ex.field_tick(Vector2.ZERO,"",false)
+	check(r.live() and r.fighter.hp == 82,"live surge damages the occupied grate")
+	for tick in range(38): ex.field_tick(Vector2.ZERO,"",false)
+	check(r.fighter.hp == 82,"a single pulse cannot deal repeated damage")
+	check(walk_to(r,Aqueduct.SHOE),"east shoe is reachable")
+	ex.field_tick(Vector2.ZERO,"interact",false)
+	check(r.discharged and not r.live() and not r.warning(),"east shoe grounds the bridge")
+	check(walk_to(r,Aqueduct.ENTRY),"grounded bridge stays traversable west")
+	ex.field_tick(Vector2.ZERO,"interact",false)
+	check(ex.route == a and a.player == Names.AQUEDUCT_STAIR and a.fighter.hp == 82,"ordinary return reconnects the correct arch without healing")
+	ex.field_tick(Vector2.ZERO,"interact",false)
+	r = ex.route as Aqueduct
+	if r == null:
+		check(false,"the reopened stair still enters")
+		return
+	r.fighter.hp = 0
+	ex.reset_or_drill()
+	check(ex.route == a and a.fighter.hp == 100 and a.fighter == ex.archive_return.fighter,"defeat recovery renews the shared fighter")
+	ex.field_tick(Vector2.ZERO,"interact",false)
+	r = ex.route as Aqueduct
+	if r == null:
+		check(false,"recovery keeps the stair accessible")
+		return
+	check(walk_to(r,Vector2(80,272)) and walk_to(r,Vector2(464,272)) and walk_to(r,Aqueduct.OUTLET) and r.fighter.hp == 100,"dry stair reaches the outlet without crossing the active grate")
+	ex.field_tick(Vector2.ZERO,"interact",false)
+	check(ex.route is AqueductWorkshop and ex.route.fighter == a.fighter and not ex.ledger.data.workshop_seal,"outlet joins the real workshop without skipping its puzzle")
+	ex.reset_or_drill()
+	check(ex.route is Works and ex.route.player == Works.OUTLET,"workshop's usual exit returns to the connected First Works")
 
 func _initialize() -> void:
 	var a := Names.new()
@@ -60,6 +110,7 @@ func _initialize() -> void:
 	var cold := Expedition.new(path)
 	a = visit_archive(cold)
 	check(a != null and a.claimed and a.shortcut_open and a.receiver_reached,"cold reload restores the powered door")
+	test_aqueduct(cold,a)
 	cold._open_homecoming()
 	var home := cold.route as Home
 	check(home.unbound_names and walk_to(home,Home.WITNESS),"the later witness wall is reachable")

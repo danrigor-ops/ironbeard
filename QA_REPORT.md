@@ -332,3 +332,6 @@ Exported `287f5a7` with the same mobile controls, URL and checkpoint name. Verif
 
 ## Binding Vault service hatch
 36 focused assertions passed: physical gate, harmless expiry, accessible on foot, save and reload, one-time 60 XP, late-stage witness-wall response and schema-56 migration that rejects a prematurely claimed register. All 61 suites passed (1,918 assertions); four additional assisted Durgan/Thrain stock/forged routes reached credits (148–149 checks each). No graphical, physical-device or human playtime verification in this batch.
+
+## Return Aqueduct
+Godot project import and 61 headless suites passed (1,955 assertions). 87 focused archive/route assertions include state timings, no repeated damage within a pulse, both physical pathways, grounding, returning, shared fighter replacement on defeat, and forwarding into the uncleared Echo Workshop. No graphical/device or human pacing claim.

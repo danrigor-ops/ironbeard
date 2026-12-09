@@ -7,6 +7,7 @@ const Throne = preload("res://world/throne_hollow_king.gd")
 const Vault = preload("res://world/throne_binding_vault.gd")
 const Warden = preload("res://world/forgotten_warden_sanctum.gd")
 const Workshop = preload("res://world/forgotten_echo_workshop.gd")
+const Aqueduct = preload("res://world/forgotten_return_aqueduct.gd")
 const NamesArchive = preload("res://world/forgotten_names_archive.gd")
 const Works = preload("res://world/forgotten_first_works.gd")
 const Command = preload("res://world/citadel_command_hall.gd")
@@ -84,6 +85,7 @@ var triage_return: Wings
 var command_return: Command
 var works_return: Works
 var archive_return: Works
+var aqueduct_return: NamesArchive
 var workshop_return: Workshop
 var warden_return: Warden
 var vault_return: Vault
@@ -138,6 +140,7 @@ func _enter_barracks(practice: bool) -> void:
 	command_return = null
 	works_return = null
 	archive_return = null
+	aqueduct_return = null
 	workshop_return = null
 	warden_return = null
 	vault_return = null
@@ -190,6 +193,7 @@ func enter_gallery() -> bool:
 	command_return = null
 	works_return = null
 	archive_return = null
+	aqueduct_return = null
 	workshop_return = null
 	warden_return = null
 	vault_return = null
@@ -1001,6 +1005,30 @@ func _leave_names_archive() -> void:
 	route.player = Works.ARCHIVE_STAIR
 	route.status = "Back at the First Works. The lower workshop is north-east."
 
+func _enter_aqueduct(archive: NamesArchive) -> void:
+	archive.aqueduct_requested = false
+	aqueduct_return = archive
+	var aqueduct := Aqueduct.new()
+	aqueduct.fighter = archive.fighter
+	route = aqueduct
+
+func _leave_aqueduct() -> void:
+	route = aqueduct_return
+	aqueduct_return = null
+	route.player = NamesArchive.AQUEDUCT_STAIR
+	if route.fighter.hp <= 0:
+		var ready := _make_fighter()
+		for room: Route in [route,archive_return,command_return,wings_return,terrace_return,casting_return,patterns_return,furnace_return,memorial_return,boulevard_return,sluice_return,hall_return,granary_return,bastion_return,den_return,canal_return,cable_return,mine_return,court_return,landing_return,gallery_return]:
+			if room != null: room.fighter = ready
+		route.status = "Back at the archive stair. The south route avoids the surge."
+
+func _enter_workshop_from_aqueduct() -> void:
+	var works := archive_return
+	archive_return = null
+	aqueduct_return = null
+	_enter_workshop(works)
+	route.status = "The aqueduct joins the lower workshop. First Works is behind you."
+
 func _enter_workshop(works: Works) -> void:
 	works.workshop_requested = false
 	works_return = works
@@ -1163,7 +1191,7 @@ func journey_segment() -> int:
 		return 8
 	if route is Home: return 8
 	if route is Vault or route is Throne: return 7
-	if route is Works or route is Workshop or route is NamesArchive or route is Warden: return 6
+	if route is Works or route is Workshop or route is NamesArchive or route is Aqueduct or route is Warden: return 6
 	if route is Terrace or route is Wings or route is Triage or route is Command: return 5
 	if route is Furnace or route is Patterns or route is Quench or route is Slag or route is Casting or route is Pouring: return 4
 	if route is Sluice or route is Boulevard or route is Spillway or route is Memorial: return 3
@@ -1267,10 +1295,20 @@ func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 		if route.returned:
 			_leave_workshop()
 		return
+	if route is Aqueduct:
+		if route.workshop_requested and ledger.data.unbound_names:
+			_enter_workshop_from_aqueduct()
+			return
+		if route.returned:
+			_leave_aqueduct()
+		return
 	if route is NamesArchive:
 		if route.claimed and ledger.read_unbound_names():
 			dirty = true
 			save_pending()
+		if route.aqueduct_requested and ledger.data.unbound_names:
+			_enter_aqueduct(route as NamesArchive)
+			return
 		if route.returned:
 			_leave_names_archive()
 		return
@@ -1701,6 +1739,9 @@ func reset_or_drill() -> void:
 	elif route is Workshop:
 		save_pending()
 		_leave_workshop()
+	elif route is Aqueduct:
+		save_pending()
+		_leave_aqueduct()
 	elif route is NamesArchive:
 		save_pending()
 		_leave_names_archive()

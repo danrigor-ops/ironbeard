@@ -254,3 +254,6 @@
 
 - **Crew brake:** Discovering the night crew's register now unlocks a one-use brake in the Hollow King arena. Get to it during the second mark in the final phase to extend the next punish window by 25 ticks. The mark itself still hits normally. Unmarked and spent brakes are visibly distinct from the lit brake. No new save format.
 - **Tested:** 61 Godot headless suites (1,929 assertions), including 41 Hollow King assertions and a successful walking approach and escape. No native visual review or new phone deploy; private preview v11 remains unchanged.
+
+- **Return Aqueduct:** The Names Archive now has a forward route to the Echo Workshop. Cross the timed north grate, or take the longer dry stair; the east grounding shoe allows a safe return during that visit. The existing direct workshop route remains unchanged and the echo puzzle is never bypassed. The archive reward and save format are unchanged.
+- **Tested:** project import plus 61 Godot headless suites / 1,955 assertions. The 87 focused archive assertions include live damage, an undamaged walking crossing, safe alternate, defeat recovery and workshop link. Phone preview remains v11; human duration and native visual review remain pending.

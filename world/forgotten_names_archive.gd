@@ -10,7 +10,7 @@ const MAP := [
 	"#.S...M...#.....#..#",
 	"#......#........#..#",
 	"#.E....#.....R..D.C#",
-	"#...............#..#",
+	"#...............#.X#",
 	"####################",
 ]
 const ENTRY := Vector2(80,240)
@@ -18,11 +18,13 @@ const SOURCE := Vector2i(2,5)
 const MIRRORS := [Vector2i(6,5),Vector2i(6,2),Vector2i(13,2)]
 const RECEIVER := Vector2i(13,7)
 const ARCHIVE := Vector2(592,240)
+const AQUEDUCT_STAIR := Vector2(592,272)
 const CACHE_DOOR := Vector2(528,240)
 
 var surface: Array[bool] = [false,false,true]
 var trace: Array[Vector2i] = []
 var receiver_reached := false
+var aqueduct_requested := false
 
 func _init() -> void:
 	player = ENTRY
@@ -90,6 +92,8 @@ func hint() -> String:
 		return "E / B: Turn the mirror"
 	if player.distance_to(center(RECEIVER)) < 26.0:
 		return "Receiver powered" if shortcut_open else "Receiver needs current from the north"
+	if claimed and player.distance_to(AQUEDUCT_STAIR) < 15.0:
+		return "E / B: Take the return aqueduct"
 	if player.distance_to(ARCHIVE) < 28.0:
 		return "Names recovered" if claimed else "E / B: Read the unbound names"
 	return ""
@@ -97,6 +101,8 @@ func hint() -> String:
 func interact() -> void:
 	if player.distance_to(ENTRY) < 28.0:
 		returned = true
+	elif claimed and player.distance_to(AQUEDUCT_STAIR) < 15.0:
+		aqueduct_requested = true
 	elif not claimed and receiver_reached and player.distance_to(ARCHIVE) < 28.0:
 		restore_archive()
 		status = "Unbound names recovered. These people were never the crown’s to keep."

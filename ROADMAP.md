@@ -11,3 +11,4 @@ The continuous clean-slot barracks-to-credits simulation is covered. The title, 
 
 Chapter 8 now includes an optional timed service hatch, the workers' register and a distinct homecoming callback. Next dungeon work should add a longer linked route with choices, not just another single-room detour.
 The night-crew side route now pays off in the final encounter as an optional timed interaction. The next production priority remains a linked dungeon expansion.
+The Forgotten Kingdom now has a linked optional Archive → Return Aqueduct → Echo Workshop route, with fast timed and longer risk-free crossings. Next, deepen the side route with a distinct encounter or a route-exclusive reward before adding more shortcuts elsewhere.
