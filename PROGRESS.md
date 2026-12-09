@@ -238,3 +238,5 @@
 - **Tested:** 61 headless suites / 1,881 assertions, including three new comparison and no-mutation checks. Native visual review and physical phone testing remain pending. Private preview remains v10.
 
 - **Guard comparison:** Field Pack now adds the normal-block stamina cost of a labelled 24-damage example. The actual combat routine and preview share exactly the same cost calculation; perfect guards are excluded. All 61 headless suites passed (1,882 assertions), including the Ashworks Plate's 12-to-7 stamina comparison. Native visual review pending; v10 phone preview unchanged.
+
+- **Gear comparison layout check:** All six armour comparisons fit the actual 505px interior at the selected font size. 61 headless suites / 1,888 assertions passed. Native visual capture was blocked by missing display support in this session; physical iPhone testing remains pending.
