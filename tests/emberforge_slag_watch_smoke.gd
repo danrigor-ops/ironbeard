@@ -119,6 +119,7 @@ func _initialize() -> void:
 	old.version = 52
 	old.erase("vault_crew_register")
 	old.erase("aqueduct_harness")
+	old.erase("aqueduct_riveter")
 	check(Gear.PLATE not in Ledger.new().body_armour_ids(),"fresh hero does not own plate")
 	check(not Ledger.normalize(old).is_empty(),"v52 earned slag award migrates")
 	old.body_armour = Gear.PLATE

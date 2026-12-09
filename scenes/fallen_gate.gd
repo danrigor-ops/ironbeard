@@ -684,17 +684,28 @@ func _draw() -> void:
 		var latched: bool = (route as Gallery).rail_lit
 		draw_signal_latch(Gallery.LATCH,latched)
 		draw_texture(RAIL,Gallery.BELL_DOOR-Vector2(16,22),Color("#bc9d78") if latched else Color("#61514d"))
-	elif court == null and mine == null and canal == null and den == null and bastion == null and granary == null and hall == null and sluice == null and boulevard == null and memorial == null and furnace == null and pouring == null and patterns == null and casting == null and slag == null and terrace == null and triage == null and wings == null and command == null and archive == null and works == null and shop == null and warden == null and vault == null and throne == null and home == null and shift == null and freight == null and loft == null and quarry == null:
+	elif court == null and mine == null and canal == null and den == null and bastion == null and granary == null and hall == null and sluice == null and boulevard == null and memorial == null and furnace == null and pouring == null and patterns == null and casting == null and slag == null and terrace == null and triage == null and wings == null and command == null and archive == null and aqueduct == null and works == null and shop == null and warden == null and vault == null and throne == null and home == null and shift == null and freight == null and loft == null and quarry == null:
 		draw_rect(Rect2(Route.WINCH+Vector2(-10,5),Vector2(20,4)),Color("#222025"))
 		draw_rect(Rect2(Route.WINCH+Vector2(-9,-7),Vector2(18,13)),Color("#51464a"))
 		draw_line(Route.WINCH+Vector2(-5,3),Route.WINCH+Vector2(4,-13),Color("#b59a6c"),3)
 		draw_texture(OPEN_COFFER if route.claimed else COFFER,Route.CHEST-Vector2(16,19))
 	var player: Vector2 = route.player.round()
 	var enemy: Vector2 = route.enemy.round()
-	if route.foe_state == Route.Sentry.WINDUP and not gallery and court == null and cable == null and den == null and bastion == null and hall == null and memorial == null and furnace == null and pouring == null and patterns == null and casting == null and slag == null and terrace == null and triage == null and wings == null and command == null and archive == null and works == null and shop == null and warden == null and vault == null and throne == null and home == null and shift == null and freight == null and loft == null and quarry == null:
+	if route.foe_state == Route.Sentry.WINDUP and not gallery and court == null and cable == null and den == null and bastion == null and hall == null and memorial == null and furnace == null and pouring == null and patterns == null and casting == null and slag == null and terrace == null and triage == null and wings == null and command == null and archive == null and aqueduct == null and works == null and shop == null and warden == null and vault == null and throne == null and home == null and shift == null and freight == null and loft == null and quarry == null:
 		var end := enemy + route.foe_direction * 58.0
 		draw_line(enemy,end.round(),Color("#8c4734"),6)
 		draw_line(enemy,end.round(),Color("#ffc778"),2 if clock%12 < 7 else 1)
+	if aqueduct != null and aqueduct.foe_state == Route.Sentry.WINDUP:
+		var reach := 0.0
+		for step in range(1,ceili(aqueduct.thrust_length())+1):
+			if not Aqueduct.BOUT.has_point(enemy+aqueduct.foe_direction*step):
+				break
+			reach = float(step)
+		var tip := enemy+aqueduct.foe_direction*reach
+		var side := aqueduct.foe_direction.orthogonal()*Aqueduct.RIVETER_WIDTH
+		var tint := Color("#edac77") if aqueduct.live_thrust else Color("#c1cfaa")
+		draw_colored_polygon(PackedVector2Array([enemy-side,enemy+side,tip+side,tip-side]),Color(tint,0.22))
+		draw_line(enemy,tip,tint,2)
 	if triage != null and triage.medic.y < player.y:
 		draw_nera(triage)
 	var foe_behind := enemy.y < player.y or (casting != null and enemy.y <= player.y+6.0)
@@ -719,7 +730,7 @@ func _draw() -> void:
 		for i in range(8):
 			var jerk := Vector2.from_angle(float(i)*TAU/8.0)*float(29-den.dust)
 			draw_rect(Rect2((enemy+jerk).round(),Vector2(4,3)),Color("#caa587"))
-	if route.foe_state == Route.Sentry.DEAD and not landing and brake == null and bell == null and mine == null and canal == null and granary == null and sluice == null and boulevard == null and memorial == null and furnace == null and pouring == null and patterns == null and casting == null and terrace == null and triage == null and wings == null and command == null and archive == null and works == null and shop == null and warden == null and vault == null and throne == null and home == null and shift == null and freight == null and loft == null and quarry == null:
+	if route.foe_state == Route.Sentry.DEAD and not landing and brake == null and bell == null and mine == null and canal == null and granary == null and sluice == null and boulevard == null and memorial == null and furnace == null and pouring == null and patterns == null and casting == null and terrace == null and triage == null and wings == null and command == null and archive == null and aqueduct == null and works == null and shop == null and warden == null and vault == null and throne == null and home == null and shift == null and freight == null and loft == null and quarry == null:
 		draw_texture_rect(KNIGHT if hall != null else (ARCHER if bastion != null else (DEVOURER if den != null else (HAULER if cable != null else SENTINEL))),Rect2(enemy-Vector2(14,9),Vector2(28,12)),false,Color("#656071"))
 	if throne != null and throne.foe_state == Route.Sentry.DEAD:
 		draw_texture_rect(HOLLOW_KING_ART,Rect2(enemy-Vector2(16,10),Vector2(32,14)),false,Color("#856b7d"))
@@ -1532,6 +1543,11 @@ func draw_foe(p: Vector2) -> void:
 		var tone := Color("#ddb0c5") if king.act == Throne.Act.LAST else Color("#aab0c5")
 		draw_texture_rect(HOLLOW_KING_ART,Rect2(p-Vector2(64,102),Vector2(128,128)),false,tone if shade == Color.WHITE else shade)
 		return
+	if route is Aqueduct:
+		draw_texture_rect(SENTINEL,Rect2(p-Vector2(26,38),Vector2(52,52)),false,Color("#a6c7ad") if shade == Color.WHITE else shade)
+		draw_rect(Rect2(p-Vector2(16,35),Vector2(32,3)),Color("#25171a"))
+		draw_rect(Rect2(p-Vector2(16,35),Vector2(roundi(32.0*route.foe_hp/Aqueduct.RIVETER_HP),3)),Color("#c68459"))
+		return
 	if route is Warden:
 		var tone := Color("#c2d5ce") if shade == Color.WHITE else shade
 		draw_texture_rect(WARDEN_ART,Rect2(p-Vector2(64,104),Vector2(128,128)),false,tone)
@@ -1910,6 +1926,9 @@ func draw_aqueduct_tile(room: Aqueduct,t: String,p: Vector2,x: int,y: int) -> vo
 	match t:
 		"E","X":
 			draw_texture(STEP_EXIT,p,Color("#bac5a3"))
+		"P":
+			draw_texture(GRATE,p,Color("#738875"))
+			draw_texture(ASH_EYE,p+Vector2(0,-3),Color("#817c6d") if room.riveter_cleared else Color("#d2ac72"))
 		"G":
 			draw_texture(COFFER,p,Color("#b7cdaa") if room.discharged else Color("#a38f66"))
 		"C":

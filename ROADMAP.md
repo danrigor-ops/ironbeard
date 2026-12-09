@@ -13,3 +13,4 @@ Chapter 8 now includes an optional timed service hatch, the workers' register an
 The night-crew side route now pays off in the final encounter as an optional timed interaction. The next production priority remains a linked dungeon expansion.
 The Forgotten Kingdom now has a linked optional Archive → Return Aqueduct → Echo Workshop route, with fast timed and longer risk-free crossings. Next, deepen the side route with a distinct encounter or a route-exclusive reward before adding more shortcuts elsewhere.
 The Return Aqueduct now has a route-exclusive gear reward and a safe fitting point; the next content expansion should add an authored combat encounter with its own decision.
+The Return Aqueduct supports an optional two-mode riveter encounter with a persistent, one-time win. Later content should add enemies with reusable authored behaviours and varied arena layouts, not require repeated fights on the same route.

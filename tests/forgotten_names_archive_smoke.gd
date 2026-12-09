@@ -82,6 +82,54 @@ func test_aqueduct(ex: Expedition, a: Names) -> void:
 	ex.reset_or_drill()
 	check(ex.route is Works and ex.route.player == Works.OUTLET,"workshop's usual exit returns to the connected First Works")
 
+func check_riveter() -> void:
+	var ex := Expedition.new(path)
+	var a := visit_archive(ex)
+	if a == null or not walk_to(a,Names.AQUEDUCT_STAIR):
+		check(false,"return to the side encounter from a saved archive")
+		return
+	ex.field_tick(Vector2.ZERO,"interact",false)
+	var r := ex.route as Aqueduct
+	if r == null:
+		check(false,"accessible aqueduct after reload")
+		return
+	check(walk_to(r,Aqueduct.LUG) and r.foe_state == Route.Sentry.DEAD,"the riveter does not ambush ordinary travellers")
+	ex.field_tick(Vector2.ZERO,"interact",false)
+	check(r.foe_state == Route.Sentry.WINDUP and r.live_thrust and not ex.armour_changes_safe(),"opt in to live thrust with gear changes disabled")
+	check(r.thrust_hits(Vector2(560,124)) and not r.thrust_hits(Vector2(582,124)) and not r.thrust_hits(Vector2(560,140)),"the lane is fixed, narrow and bounded by the alcove")
+	var opening_hp := r.foe_hp
+	r.resolve_hit(90,true)
+	check(r.foe_hp == opening_hp,"armoured ram rejects attacks during windup")
+	check(walk_to(r,Vector2(560,144)) and r.foe_state == Route.Sentry.DEAD and not r.riveter_cleared,"stepping out is a retreat, not a victory")
+	check(walk_to(r,Aqueduct.SHOE),"reach the grounding shoe after retreat")
+	ex.field_tick(Vector2.ZERO,"interact",false)
+	check(walk_to(r,Aqueduct.LUG),"return to the grounded riveter")
+	ex.field_tick(Vector2.ZERO,"interact",false)
+	check(not r.live_thrust and r.foe_ticks == 25 and not r.thrust_hits(Vector2(560,124)) and not ex.armour_changes_safe(),"grounding gives a shorter parryable thrust and still locks gear")
+	var xp := ex.ledger.experience()
+	var health := r.fighter.hp
+	for bout in range(14):
+		if r.riveter_cleared: break
+		for tick in range(80):
+			if r.foe_state == Route.Sentry.WINDUP: break
+			ex.field_tick(Vector2.ZERO,"",false)
+		if r.foe_state != Route.Sentry.WINDUP: break
+		while r.foe_ticks > 1:
+			ex.field_tick(Vector2.ZERO,"",false)
+		r.fighter.aim(Vector2.UP)
+		ex.field_tick(Vector2.ZERO,"",true)
+		if bout == 0:
+			check(r.foe_state == Route.Sentry.STAGGER and r.fighter.hp == health,"grounded thrust can be perfect-blocked for a clean opening")
+		ex.field_tick(Vector2.ZERO,"light",false)
+		for tick in range(22): ex.field_tick(Vector2.ZERO,"",false)
+	check(r.riveter_cleared and ex.ledger.data.aqueduct_riveter and not ex.dirty and ex.ledger.experience() == xp+70,"real light attacks defeat the ram and save a one-time reward")
+	ex.field_tick(Vector2.ZERO,"interact",false)
+	check(r.foe_state == Route.Sentry.DEAD and ex.ledger.experience() == xp+70,"cleared riveter cannot be farmed")
+	var cold := Expedition.new(path)
+	check(cold.ledger.data.aqueduct_riveter,"defeat survives a cold reload")
+	var prior := old_save(58)
+	check(Ledger.normalize(prior).get("aqueduct_riveter",true) == false,"older saves never acquire the win on upgrade")
+
 func _initialize() -> void:
 	var a := Names.new()
 	for row: String in Names.MAP:
@@ -134,6 +182,7 @@ func _initialize() -> void:
 	a = visit_archive(cold)
 	check(a != null and a.claimed and a.shortcut_open and a.receiver_reached,"cold reload restores the powered door")
 	test_aqueduct(cold,a)
+	check_riveter()
 	cold._open_homecoming()
 	var home := cold.route as Home
 	check(home.unbound_names and walk_to(home,Home.WITNESS),"the later witness wall is reachable")
