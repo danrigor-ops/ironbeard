@@ -99,6 +99,32 @@ func check_signatures() -> void:
 
 func run() -> void:
 	check_signatures()
+	var return_step := Fighter.new(Ledger.STOCK,Ledger.Fittings.NONE,Ledger.Gear.NONE,Discipline.STEP|Discipline.RETURN_STEP)
+	check(return_step.dodge(Vector2.DOWN),"return step begins a paid roll")
+	return_step.step()
+	return_step.step()
+	check(return_step.take_damage(20,Vector2.UP) == "evaded" and return_step.stamina == 82,"successful roll refunds six stamina")
+	check(return_step.take_damage(20,Vector2.UP) == "evaded" and return_step.stamina == 82,"multiple contacts cannot multiply the refund")
+	for i in range(18): return_step.step()
+	check(return_step.dodge(Vector2.DOWN),"another paid roll is available")
+	return_step.step()
+	return_step.step()
+	var before_roll := return_step.stamina
+	check(return_step.take_damage(20,Vector2.UP) == "evaded" and return_step.stamina == before_roll+6,"new roll permits a single new reward")
+	var r := Ledger.new()
+	r.capture_route(true,true,true,true)
+	r.capture_signal()
+	r.capture_shift_log()
+	r.capture_gatekeeper()
+	check(not r.learn(Discipline.RETURN_STEP) and r.learn(Discipline.STEP) and r.learn(Discipline.RETURN_STEP),"return step requires late step and a second point")
+	var old_return := r.snapshot()
+	old_return.version = 54
+	check(Ledger.normalize(old_return).is_empty(),"v54 cannot claim return step")
+	old_return.discipline_mask = Discipline.STEP
+	check(Ledger.normalize(old_return).get("discipline_mask") == Discipline.STEP,"v54 retains existing late step")
+	var bad_return := r.snapshot()
+	bad_return.discipline_mask = Discipline.RETURN_STEP
+	check(not Ledger.valid(bad_return),"return step without prerequisite rejected")
 	var breath := Fighter.new(Ledger.STOCK,Ledger.Fittings.NONE,Ledger.Gear.NONE,Discipline.HEW|Discipline.BREATH)
 	var plain := Fighter.new(Ledger.STOCK)
 	breath.stamina = 40
@@ -167,7 +193,7 @@ func run() -> void:
 	await tap("light")
 	check(game.pack.open and game.pack.training_page and game.expedition.at_forge,"training tab opens without attacking")
 	await tap("move_up")
-	check(game.pack.training_selection == 4,"training can cycle backward to the breath row")
+	check(game.pack.training_selection == 5,"training can cycle backward to the return step row")
 	await tap("interact")
 	check(game.expedition.ledger.training_points() == 2,"locked breath cannot spend a point through the UI")
 	await tap("move_down")

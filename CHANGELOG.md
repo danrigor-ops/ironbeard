@@ -97,3 +97,5 @@
 - Added a free, two-press training reset at the forge. Refund invested skill points without changing experience or equipment.
 
 - Added rare Ashworks Plate as a Slag Yard reward, with a normal-guard stamina discount and costlier dodges; compatible with legitimately earned older awards.
+
+- Added Return Step, a second-tier evasion technique; checkpoint schema 55.

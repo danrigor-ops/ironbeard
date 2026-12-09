@@ -323,3 +323,5 @@ Exported `287f5a7` with the same mobile controls, URL and checkpoint name. Verif
 61 headless suites / 1,881 assertions passed. Three new checks verify current/selected roll and heavy costs and that preview does not mutate the active fighter. No visual or human QA claimed.
 - Guard comparison: 61 suites, 1,882 assertions; normal guard costs use the same combat routine and a clearly labelled 24-damage sample.
 - Comparison panel layout: all six body armour comparison strings fit within 505 pixels at the actual 12px font size. 61 headless suites / 1,888 assertions. Native capture attempted but this session has no X11/Wayland display or xvfb-run; no rendered frame claimed.
+
+- Return Step: all 61 headless suites passed (1,897 assertions), covering roll cost, one refund per successful dodge, prerequisite, legacy rejection and six-row selection. Native visual and physical iPhone validation pending.

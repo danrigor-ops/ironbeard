@@ -153,7 +153,7 @@ func take_damage(amount: int, source: Vector2) -> String:
 	if amount <= 0 or hp <= 0:
 		return "ignored"
 	if phase == Phase.DODGE and dodge_age >= 2 and dodge_age < (12 if discipline_mask & Discipline.STEP else 10):
-		var refund := int(Gear.BODY.get(body_armour,{}).get("evade_refund",0))
+		var refund := int(Gear.BODY.get(body_armour,{}).get("evade_refund",0))+(6 if discipline_mask & Discipline.RETURN_STEP else 0)
 		if refund > 0 and not evade_refunded:
 			evade_refunded = true
 			stamina = mini(MAX_STAMINA,stamina+refund)

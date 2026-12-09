@@ -14,8 +14,9 @@ const STEP := 2
 const HEW := 4
 const SIGNATURE := 8
 const BREATH := 16
-const IDS := [BRACE, STEP, HEW, SIGNATURE, BREATH]
-const ALL := BRACE | STEP | HEW | SIGNATURE | BREATH
+const RETURN_STEP := 32
+const IDS := [BRACE, STEP, HEW, SIGNATURE, BREATH, RETURN_STEP]
+const ALL := BRACE | STEP | HEW | SIGNATURE | BREATH | RETURN_STEP
 const REQUIREMENTS := {"borin":BRACE,"durgan":STEP,"thrain":HEW}
 const SIGNATURES := {
 	"borin":["Iron Reprisal","Perfect guard empowers your next heavy hit (+8 for 1 second)."],
@@ -23,6 +24,7 @@ const SIGNATURES := {
 	"thrain":["Deep Inscription","An active rune ward absorbs up to 14 weapon damage."]
 }
 const DATA := {
+	RETURN_STEP: ["Return Step","A successful roll refunds 6 stamina once per dodge."],
 	BREATH: ["Measured Breath","Recover stamina faster while ready; not during attacks or guard."],
 	BRACE: ["Shield Timing","Perfect guard stays open 2 frames longer."],
 	STEP: ["Late Step","Roll immunity lasts 2 more frames."],
@@ -60,7 +62,7 @@ static func prerequisite(hero: String) -> int:
 	return int(REQUIREMENTS.get(hero,BRACE))
 
 static func unlocked(id: int, hero: String, mask: int) -> bool:
-	return (mask & required(id,hero)) != 0 if id in [SIGNATURE,BREATH] else true
+	return (mask & required(id,hero)) != 0 if id in [SIGNATURE,BREATH,RETURN_STEP] else true
 
 static func required(id: int, hero: String) -> int:
-	return HEW if id == BREATH else prerequisite(hero)
+	return STEP if id == RETURN_STEP else (HEW if id == BREATH else prerequisite(hero))
