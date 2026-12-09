@@ -17,3 +17,4 @@ The Return Aqueduct supports an optional two-mode riveter encounter with a persi
 The Journal now tracks five previously hidden side routes and supports a scrollable six-row layout. Remaining content priorities are broader authored dungeon routes, distinct enemies, class progression, and an observed first-time playtest.
 The eighth training choice is class-specific and introduces a different combat decision for each dwarf. Full three-branch trees remain outstanding.
 The spillway rescue now links forward through the Bellway to the Drowned King's memorial. Next, build another substantial linked route or a consequence that uses the Sunken Halls' water levels.
+The upstream drain now exposes the bell-ringers' stone walk as an alternate Bellway approach. Next, add a distinct encounter or quest to a connected campaign wing rather than another water shortcut.

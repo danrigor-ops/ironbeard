@@ -736,6 +736,7 @@ func _enter_bellway(spillway: Spillway) -> void:
 	bellway_return = spillway
 	var room := Bellway.new()
 	room.fighter = spillway.fighter
+	room.configure(spillway_return.mode)
 	route = room
 
 func _leave_bellway() -> void:

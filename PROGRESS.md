@@ -274,3 +274,6 @@
 
 - **Sunken Bellway:** The rescued spillway keeper opens a forward connection to the Drowned King's memorial. A three-landing counterweight puzzle alternates two real collision-bearing gangways. The original boulevard approach and memorial fight remain intact; the wedge is retained. No new save fields.
 - **Tested:** Godot editor import and 61 headless suites / 2,054 assertions, including 62 focused spillway and bellway tests. Forward route, reversible crossings, actual collision and the uncleared boss handoff were verified. Private preview v12 unchanged; no new physical or visual playtest.
+
+- **Bell-ringers' walk:** Draining the Sunken Halls now exposes two southern stone sills below the Bellway, plus the bell-ringers' inscription. It's a different route to the real memorial, not a boss skip. The pressure route still uses the gangway wheels. No new save fields.
+- **Tested:** Godot editor import and 61 headless suites / 2,063 assertions. The focused suite operated the upstream regulator, cold-loaded the saved drain state and crossed the lower path without moving a wheel. Private preview v12 unchanged; no new physical or visual playtest.

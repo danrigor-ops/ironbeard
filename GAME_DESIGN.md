@@ -107,3 +107,5 @@ Class mastery follows the signature as a separate paid training choice. Borin ma
 
 ### Sunken Halls: Bellway
 The rescued keeper opens a forward path from the far spillway bank. A counterweight can lower either the north gangway from the west bank to the central island or the south gangway from the island to the east bank. Three dry-land wheels make both directions recoverable. The far stair takes the player to the real memorial with the keeper's wedge, without requiring a return through the boulevard or bypassing the boss. The original boulevard route remains independent.
+
+If the player drains the upstream sluice, it also exposes the bell-ringers' low stone walk. Use the two southern sills to pass below the counterweight, or stick with the gangways. A stone inscription explains the second bell: bring a neighbour. Under pressure the sills are physically blocked. The bellway reads the boulevard's water level on entry; it has no independent switch or new save flag.

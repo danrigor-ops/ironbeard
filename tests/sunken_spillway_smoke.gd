@@ -28,6 +28,7 @@ func check_bellway(ex: Expedition, b: Boulevard) -> void:
 	check(room.fighter == b.fighter and room.fighter == refuge.fighter,"the expedition carries the same fighter through the forward route")
 	for row: String in Bellway.MAP:
 		check(row.length() == 20,"bellway fits the native viewport")
+	check(not room.drained and not room.walkable(Bellway.WEST_SILL) and not room.walkable(Bellway.EAST_SILL),"pressurized chambers really block the two stone sills")
 	check(room.walkable(Bellway.NORTH_BRIDGE) and not room.walkable(Bellway.SOUTH_BRIDGE) and not walk_to(room,Bellway.OUTLET),"only the north gangway is down; the exit cannot be reached directly")
 	check(walk_to(room,Bellway.WEST_WHEEL),"west wheel is reachable from entrance")
 	ex.field_tick(Vector2.ZERO,"interact",false)
@@ -55,6 +56,39 @@ func check_bellway(ex: Expedition, b: Boulevard) -> void:
 	check(memorial != null and memorial.has_wedge and memorial.fighter == b.fighter and not ex.ledger.data.drowned_king,"real memorial fight is intact with no invented victory")
 	ex.reset_or_drill()
 	check(ex.route == b and b.player == Boulevard.OUTLET,"memorial retreat lands at the usual boulevard door")
+
+func check_drained_bellway(ex: Expedition, b: Boulevard) -> void:
+	check(walk_to(b,Boulevard.ENTRY),"return to the upstream regulator")
+	ex.field_tick(Vector2.ZERO,"interact",false)
+	var sluice := ex.route as Sluice
+	if sluice == null:
+		check(false,"expect upstream sluice")
+		return
+	check(walk_to(sluice,Sluice.EAST),"east regulator accessible")
+	ex.field_tick(Vector2.ZERO,"interact",false)
+	check(Store.new(path).load_checkpoint().sluice_mode == Sluice.DRAINED,"normal regulator interaction saves drained water")
+	var reloaded := Expedition.new(path)
+	b = enter_boulevard(reloaded)
+	if b == null or not walk_to(b,Boulevard.SPILLWAY):
+		check(false,"cold-loaded drained boulevard retains west stair")
+		return
+	reloaded.field_tick(Vector2.ZERO,"interact",false)
+	var refuge := reloaded.route as Spillway
+	if refuge == null or not walk_to(refuge,Spillway.BELLWAY):
+		check(false,"cold-loaded rescue opens bellway")
+		return
+	reloaded.field_tick(Vector2.ZERO,"interact",false)
+	var room := reloaded.route as Bellway
+	if room == null:
+		check(false,"cold-loaded route enters bellway")
+		return
+	check(room.drained and room.walkable(Bellway.WEST_SILL) and room.walkable(Bellway.EAST_SILL),"drain lowers both channels to real stone crossings")
+	check(walk_to(room,Bellway.WEST_SILL) and walk_to(room,Bellway.INSCRIPTION),"reach old walking route without using the wheels")
+	reloaded.field_tick(Vector2.ZERO,"interact",false)
+	check(room.status.contains("bring a neighbour") and room.north_down,"drained route exposes a lore interaction without moving the gangway")
+	check(walk_to(room,Bellway.EAST_SILL) and walk_to(room,Bellway.OUTLET) and room.fighter.hp == 100,"walk the lower route to the east stair on stock gear")
+	reloaded.field_tick(Vector2.ZERO,"interact",false)
+	check(reloaded.route is Memorial and not reloaded.ledger.data.drowned_king,"same live boss awaits after taking the stone walk")
 
 func _initialize() -> void:
 	var r := Spillway.new()
@@ -155,6 +189,7 @@ func _initialize() -> void:
 	check(not hall.tide_threatens(Memorial.SOUTH_REFUGE.get_center()) and hall.tide_threatens(Memorial.SOUTH_REFUGE.get_center()+Vector2(40,0)),"shelf changes actual damaging tide boundaries, not just visuals")
 	cold.reset_or_drill()
 	check_bellway(cold,b)
+	check_drained_bellway(cold,b)
 	_finish()
 
 func _finish() -> void:

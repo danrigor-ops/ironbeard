@@ -107,7 +107,7 @@ func interact() -> void:
 		bellway_requested = true
 	elif player.distance_to(KEEPER) < 31.0:
 		if shortcut_open:
-			status = "KEEPER: The south pilaster can carry a refuge shelf. Use my wedge."
+			status = "KEEPER: The upstream drain uncovers the old bell-ringers' path."
 		else:
 			restore_keeper()
 			status = "KEEPER: Pin those grates! Take my wedge to the south pilaster."

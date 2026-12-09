@@ -1184,7 +1184,9 @@ func draw_bellway_tile(room: Bellway,t: String,p: Vector2,x: int,y: int) -> void
 		for i in range(3):
 			var at := Vector2((i*11+x+int(clock/3))%32,5+i*10)
 			draw_line(p+at,p+Vector2(minf(at.x+8,32),at.y),Color("#637e81"),1)
-		if room.tile(Vector2i(x,y)) in ["A","B"]:
+		if t == "L":
+			draw_texture(FLOOR,p,Color("#95a98b"))
+		elif t in ["A","B"]:
 			draw_texture(GRATE,p,Color("#b6b392"))
 		elif p+Vector2(16,16) in [Bellway.NORTH_BRIDGE,Bellway.SOUTH_BRIDGE]:
 			draw_texture(RAIL,p,Color("#657278"))
@@ -1195,6 +1197,8 @@ func draw_bellway_tile(room: Bellway,t: String,p: Vector2,x: int,y: int) -> void
 	draw_texture(FLOOR if (x+y)%4 == 0 else FLOOR_PLAIN,p,Color("#8b9b90"))
 	if t in ["E","X"]:
 		draw_texture(STEP_EXIT,p,Color("#bdbe96"))
+	if t == "I":
+		draw_signal_latch(p+Vector2(16,16),true)
 	if t == "W":
 		draw_ratchet(p+Vector2(16,16),0 if room.north_down else 1,true)
 
