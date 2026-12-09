@@ -318,3 +318,6 @@ Exported `287f5a7` with the same mobile controls, URL and checkpoint name. Verif
 - Ashworks Plate v53: 61 suites / 1,872 assertions, including 34 Slag Watch checks. Valid old award, invalid old equipped ID, forge equip, cold reload, unchanged parry/chip, and actual stamina tradeoff checked. Alternate Durgan/Thrain stock and forged campaigns passed 594 further assertions. Six-row inventory visual review pending; no human time inferred.
 
 - Private v10: source 7b8b061, 268 exact export-source assertions, streamed WASM and 15 simulated touch mappings verified. v52 migration preserved progress, class and earned active time; plate ownership from the earned award, equipping and skill reset survived cold reload. Owner-only Site v10 deployment verified; actual Safari/device persistence remains pending.
+
+### Field Pack comparison
+61 headless suites / 1,881 assertions passed. Three new checks verify current/selected roll and heavy costs and that preview does not mutate the active fighter. No visual or human QA claimed.

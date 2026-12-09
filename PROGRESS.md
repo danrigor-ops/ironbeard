@@ -233,3 +233,6 @@
 
 - **Measured Breath (v54):** A fifth training choice, shared by all three dwarves, requires Economy of Iron and a second earned point. Ready-state stamina regeneration increases from one per three ticks to one per two; no recovery while locked in an attack or guard. The five-row training layout retains the requirement and respec controls. v53 saves retain older skills and cannot claim the new one.
 - **Tested:** 61 Godot headless suites / 1,878 assertions, including 67 training checks. Native visual review, full skill trees, human duration and iPhone validation remain pending. Private preview remains v10.
+
+- **Live gear comparison:** Field Pack now compares currently equipped and selected body armour for actual dodge and heavy-swing stamina costs, including equipped weapon, fitting and learned techniques. Preview creates isolated fighters and never changes live equipment or stamina. Existing armour descriptions still cover conditional effects.
+- **Tested:** 61 headless suites / 1,881 assertions, including three new comparison and no-mutation checks. Native visual review and physical phone testing remain pending. Private preview remains v10.

@@ -1,4 +1,5 @@
 extends SceneTree
+const Pack = preload("res://scenes/field_pack.gd")
 const Game = preload("res://scenes/fallen_gate.tscn")
 const Expedition = preload("res://progression/expedition.gd")
 const Ledger = preload("res://progression/run_ledger.gd")
@@ -75,6 +76,11 @@ func run() -> void:
 	check(ex.ledger.body_armour_ids().size() == 2 and ex.ledger.iron() == 1,"repeated use does not duplicate or consume unrelated stock")
 	check(ex.equip_body_armour(Gear.HAUBERK) and court.fighter.dodge_cost() == 28,"equip in cleared court changes the live roll cost")
 	var f := court.fighter
+	var pack := Pack.new()
+	var stamina_before := f.stamina
+	check(pack.stamina_comparison(ex,Gear.NONE) == "Stamina   Roll 28 > 24   |   Heavy %d > %d" % [f.attack_cost(1),f.attack_cost(1)],"comparison reflects current armour and selected stock cost")
+	check(pack.stamina_comparison(ex,Gear.MANTLE).ends_with("Heavy %d > %d" % [f.attack_cost(1),f.attack_cost(1)-3]),"comparison shows selected heavy discount")
+	check(f.body_armour == Gear.HAUBERK and f.stamina == stamina_before,"preview does not alter live gear or stamina")
 	f.aim(Vector2.RIGHT)
 	f.guard(true)
 	for i in range(10):

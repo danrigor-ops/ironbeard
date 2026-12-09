@@ -3,6 +3,7 @@ extends RefCounted
 const Clinic = preload("res://progression/clinic_kit.gd")
 const Journal = preload("res://progression/contract_journal.gd")
 const SCROLL = preload("res://art/vendor/spritecook/scroll.png")
+const Fighter = preload("res://combat/fighter.gd")
 const Gear = preload("res://progression/field_gear.gd")
 const Discipline = preload("res://progression/discipline.gd")
 const Expedition = preload("res://progression/expedition.gd")
@@ -102,6 +103,13 @@ func title(id: String) -> String:
 func line(canvas: Node2D,x: int,y: int,message: String,size := 14,color := PALE) -> void:
 	canvas.draw_string(ThemeDB.fallback_font,Vector2(x,y),message,HORIZONTAL_ALIGNMENT_LEFT,-1,size,color)
 
+## Use the same combat cost functions as the active fighter, without mutating it.
+func stamina_comparison(ex: Expedition, armour_id: String) -> String:
+	var data := ex.ledger.data
+	var worn := Fighter.new(ex.ledger.equipped(),data.fitting,data.body_armour,data.discipline_mask,data.hero)
+	var candidate := Fighter.new(ex.ledger.equipped(),data.fitting,armour_id,data.discipline_mask,data.hero)
+	return "Stamina   Roll %d > %d   |   Heavy %d > %d" % [worn.dodge_cost(),candidate.dodge_cost(),worn.attack_cost(1),candidate.attack_cost(1)]
+
 func paint(canvas: Node2D,ex: Expedition) -> void:
 	var ids := ex.ledger.body_armour_ids()
 	canvas.draw_rect(Rect2(0,0,640,360),Color(0.03,0.03,0.05,0.74))
@@ -175,6 +183,7 @@ func paint(canvas: Node2D,ex: Expedition) -> void:
 	else:
 		line(canvas,67,249,"Stock protection   •   No extra roll cost",14,GOLD)
 		line(canvas,67,270,"Fit armour at the forge, cleared Gate Court, or canal banks.",13,MUTED)
+	line(canvas,67,287,stamina_comparison(ex,id),12,PALE)
 	var footer := "W / S or stick: Select   ·   E / B: Equip" if ex.armour_changes_safe() else "Fit armour at the forge, cleared Gate Court, or canal banks."
 	if not ex.note.is_empty() and (ex.note.contains("checkpoint") or ex.note.contains("Checkpoint")):
 		footer = ex.note
