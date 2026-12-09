@@ -257,3 +257,6 @@
 
 - **Return Aqueduct:** The Names Archive now has a forward route to the Echo Workshop. Cross the timed north grate, or take the longer dry stair; the east grounding shoe allows a safe return during that visit. The existing direct workshop route remains unchanged and the echo puzzle is never bypassed. The archive reward and save format are unchanged.
 - **Tested:** project import plus 61 Godot headless suites / 1,955 assertions. The 87 focused archive assertions include live damage, an undamaged walking crossing, safe alternate, defeat recovery and workshop link. Phone preview remains v11; human duration and native visual review remain pending.
+
+- **Counterflow Harness (v58):** Ground the Return Aqueduct and revisit its south-west rack for a rare armour sidegrade. The harness saves six stamina per heavy swing and costs up to four extra on normal blocks. Dodges, chip damage, and perfect guards are unchanged; equip while the bridge is grounded. The seven-item Field Pack list is compacted to retain the comparison panel.
+- **Tested:** 61 headless suites / 1,966 assertions. Aqueduct coverage includes the sealed rack, failed-write rollback, one-time recovery, saved equipment and exact stamina tradeoff; Field Pack string fits the native panel in a font-width check. Physical iPhone, visual review and human duration remain unverified; private preview stays v11.

@@ -1010,6 +1010,7 @@ func _enter_aqueduct(archive: NamesArchive) -> void:
 	aqueduct_return = archive
 	var aqueduct := Aqueduct.new()
 	aqueduct.fighter = archive.fighter
+	aqueduct.mantle_taken = ledger.data.aqueduct_harness
 	route = aqueduct
 
 func _leave_aqueduct() -> void:
@@ -1296,6 +1297,19 @@ func field_tick(heading: Vector2, action: String, guard: bool) -> void:
 			_leave_workshop()
 		return
 	if route is Aqueduct:
+		if route.mantle_requested:
+			var aqueduct := route as Aqueduct
+			aqueduct.mantle_requested = false
+			var prior := ledger.snapshot()
+			if ledger.recover_aqueduct_harness():
+				if store.save_checkpoint(ledger.snapshot()):
+					aqueduct.mantle_taken = true
+					aqueduct.status = "Counterflow Harness recovered. Equip it here while the bridge is grounded."
+					note = ""
+					dirty = false
+				else:
+					ledger.restore(prior)
+					note = store.issue
 		if route.workshop_requested and ledger.data.unbound_names:
 			_enter_workshop_from_aqueduct()
 			return
@@ -1907,7 +1921,7 @@ func _take_court_armour(court: Court) -> bool:
 	return true
 
 func armour_changes_safe() -> bool:
-	return at_forge or (route.fighter.hp > 0 and ((route is Court and route.foe_state == Route.Sentry.DEAD) or (route is Canal and (route as Canal).travel != Canal.Travel.RIDING)))
+	return at_forge or (route.fighter.hp > 0 and ((route is Court and route.foe_state == Route.Sentry.DEAD) or (route is Canal and (route as Canal).travel != Canal.Travel.RIDING) or (route is Aqueduct and (route as Aqueduct).discharged)))
 
 func equip_body_armour(id: String) -> bool:
 	if not armour_changes_safe():

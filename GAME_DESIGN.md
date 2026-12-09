@@ -96,3 +96,5 @@ The register also identifies the throne room's south service brake. It lights du
 
 ### Forgotten Kingdom: Return Aqueduct
 After reading the Names Archive, the east stair opens a forward route to the Echo Workshop instead of requiring the player to retrace the archive. The short north grate cycles quiet, amber warning and live; the winding south stair is always dry. The east grounding shoe makes the north grate safe for the way back during that visit. The forward outlet lands at the real Workshop entrance, never beyond the echo seal. The direct First Works route remains available without the archive.
+
+Grounding the aqueduct opens a sealed rack at the south-west stair. Its Counterflow Harness trades heavier ordinary blocks for cheaper heavy swings. It suits a fighter who reads openings and moves instead of holding guard. The dry route can still bypass the rack and the piece is never required. The player can fit it while the current is grounded.

@@ -1912,6 +1912,8 @@ func draw_aqueduct_tile(room: Aqueduct,t: String,p: Vector2,x: int,y: int) -> vo
 			draw_texture(STEP_EXIT,p,Color("#bac5a3"))
 		"G":
 			draw_texture(COFFER,p,Color("#b7cdaa") if room.discharged else Color("#a38f66"))
+		"C":
+			draw_texture(OPEN_COFFER if room.mantle_taken else COFFER,p,Color("#b9c7a6") if room.discharged else Color("#806e56"))
 		"~":
 			draw_texture(GRATE,p,Color("#edbd88") if room.warning() else Color("#a7c9ae"))
 			if room.live():

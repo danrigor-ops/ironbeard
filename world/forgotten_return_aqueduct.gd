@@ -9,11 +9,12 @@ const MAP := [
 	"#.E......##..G...X.#",
 	"#...######...##....#",
 	"#...#....##........#",
-	"#...#....##....#...#",
+	"#...#.C..##....#...#",
 	"#..................#",
 	"####################",
 ]
 const ENTRY := Vector2(80,144)
+const COFFER := Vector2(208,240)
 const SHOE := Vector2(432,144)
 const OUTLET := Vector2(560,144)
 const BRIDGE_RECT := Rect2(256,64,128,32)
@@ -25,6 +26,8 @@ var ticks := 0
 var discharged := false
 var workshop_requested := false
 var surge_claimed := false
+var mantle_requested := false
+var mantle_taken := false
 
 func _init() -> void:
 	player = ENTRY
@@ -61,6 +64,8 @@ func hint() -> String:
 		return "E / B: Back to the archive"
 	if player.distance_to(SHOE) < 27.0:
 		return "Bridge grounded" if discharged else "E / B: Ground the bridge"
+	if player.distance_to(COFFER) < 27.0:
+		return "Rack emptied" if mantle_taken else ("E / B: Recover the counterflow harness" if discharged else "Rack seals under pressure. Ground the bridge.")
 	if player.distance_to(OUTLET) < 27.0:
 		return "E / B: Enter the Echo Workshop"
 	return ""
@@ -72,6 +77,8 @@ func interact() -> void:
 		returned = true
 	elif player.distance_to(SHOE) < 27.0 and not discharged:
 		discharged = true
-		status = "The grounding shoe takes the surge. The bridge is safe."
+		status = "Bridge grounded. The return rack opened at the south-west stair." if not mantle_taken else "Bridge grounded. The grate is safe."
+	elif discharged and not mantle_taken and player.distance_to(COFFER) < 27.0:
+		mantle_requested = true
 	elif player.distance_to(OUTLET) < 27.0:
 		workshop_requested = true

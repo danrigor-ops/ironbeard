@@ -78,12 +78,13 @@ func run() -> void:
 	var f := court.fighter
 	var pack := Pack.new()
 	var stamina_before := f.stamina
-	for id in [Gear.NONE,Gear.HAUBERK,Gear.JACK,Gear.MANTLE,Gear.COAT,Gear.PLATE]:
+	for id in [Gear.NONE,Gear.HAUBERK,Gear.JACK,Gear.MANTLE,Gear.COAT,Gear.PLATE,Gear.HARNESS]:
 		var comparison := pack.stamina_comparison(ex,id)
 		check(ThemeDB.fallback_font.get_string_size(comparison,HORIZONTAL_ALIGNMENT_LEFT,-1,12).x <= 505,"comparison fits the native 640px panel: "+id)
 	check(pack.stamina_comparison(ex,Gear.NONE) == "Stamina   Roll 28 > 24   |   Heavy %d > %d   |   Guard¹ 12 > 12" % [f.attack_cost(1),f.attack_cost(1)],"comparison reflects current armour and selected stock cost")
 	check(pack.stamina_comparison(ex,Gear.MANTLE).contains("Heavy %d > %d" % [f.attack_cost(1),f.attack_cost(1)-3]),"comparison shows selected heavy discount")
 	check(pack.stamina_comparison(ex,Gear.PLATE).ends_with("Guard¹ 12 > 7"),"plate preview shows actual normal guard cost against example hit")
+	check(pack.stamina_comparison(ex,Gear.HARNESS).ends_with("Guard¹ 12 > 16"),"harness preview exposes the guard tradeoff")
 	check(f.body_armour == Gear.HAUBERK and f.stamina == stamina_before,"preview does not alter live gear or stamina")
 	f.aim(Vector2.RIGHT)
 	f.guard(true)
